@@ -1,0 +1,205 @@
+{
+  "version": "1.0.0",
+  "app_name": "SankatSaathi",
+  "default_department_id": "municipal",
+  "supported_languages": [
+    {
+      "code": "hi-IN",
+      "label": "Hindi / Hinglish",
+      "native_label": "हिन्दी / Hinglish",
+      "tts_speaker": "meera"
+    },
+    {
+      "code": "bn-IN",
+      "label": "Bengali",
+      "native_label": "বাংলা",
+      "tts_speaker": "meera"
+    },
+    {
+      "code": "en-IN",
+      "label": "English",
+      "native_label": "English (India)",
+      "tts_speaker": "meera"
+    }
+  ],
+  "departments": [
+    {
+      "id": "municipal",
+      "name": "Municipal Corporation / Municipality / Panchayat",
+      "short_name": "Municipality / Civic Body",
+      "regional_names": {
+        "hi-IN": "नगर निगम / नगर पालिका / पंचायत",
+        "bn-IN": "পৌরসভা / পুরনিগম / পঞ্চায়েত",
+        "en-IN": "Municipal Corporation / Municipality / Panchayat"
+      },
+      "scope": "Garbage, drains, water leaks, neighborhood streetlights",
+      "examples": [
+        "Overflowing garbage dumps & missed collection",
+        "Clogged drains, sewage backup & waterlogging",
+        "Water supply pipeline leaks or dirty water",
+        "Broken neighborhood streetlights & dark lanes"
+      ],
+      "sla_hours": 72,
+      "escalation_target": "Ward Councillor / Municipal Commissioner",
+      "regional_escalation_targets": {
+        "hi-IN": "वार्ड पार्षद / नगर आयुक्त",
+        "bn-IN": "ওয়ার্ড কাউন্সিলর / পুর কমিশনার",
+        "en-IN": "Ward Councillor / Municipal Commissioner"
+      },
+      "helpline": "1800-11-4000 (Swachhata)",
+      "portal_hint": "Swachhata App / Municipal Grievance Portal",
+      "accent": "emerald",
+      "high_urgency_keywords": [
+        "sewage overflow", "contaminated", "dirty water", "pipe burst", "flooding",
+        "waterlogging", "ganda paani", "dengue", "mosquito", "hospital", "school",
+        "main pipe", "no water", "paani band", "जलभराव", "নর্দমা", "দূষিত জল"
+      ],
+      "keywords": [
+        "garbage", "trash", "waste", "rubbish", "litter", "dump", "dustbin", "bin",
+        "smell", "stink", "kachra", "kuda", "kooda", "gandagi", "safai", "sweeper",
+        "drain", "drainage", "gutter", "sewer", "sewage", "naali", "nali", "nala",
+        "waterlog", "waterlogging", "overflow", "water leak", "leak", "leakage",
+        "pipe", "pipeline", "water supply", "paani", "pani", "tap", "contaminated",
+        "streetlight", "street light", "lamp post", "lamppost", "dark lane", "gali",
+        "batti", "andhera", "bulb", "mosquito", "dengue", "sanitation", "toilet",
+        "dead animal", "tree fallen", "branch", "park", "municipality", "municipal",
+        "panchayat", "ward", "corporation", "swachhata", "foaming", "sludge",
+        "कचरा", "कूड़ा", "गंदगी", "नाली", "सीवर", "पानी", "लीक", "स्ट्रीट लाइट",
+        "बत्ती", "मच्छर", "बदबू", "ময়লা", "আবর্জনা", "ড্রেন", "নর্দমা", "জল",
+        "পাইপ", "রাস্তার আলো", "অন্ধকার", "পৌরসভা", "দুর্গন্ধ"
+      ]
+    },
+    {
+      "id": "electricity",
+      "name": "Electricity Board / DISCOM (e.g., WBSEDCL, CESC, BESCOM)",
+      "short_name": "Electricity Board / DISCOM",
+      "regional_names": {
+        "hi-IN": "बिजली बोर्ड / डिस्कॉम (DISCOM)",
+        "bn-IN": "বিদ্যুৎ পর্ষদ / ডিসকম (WBSEDCL / CESC)",
+        "en-IN": "Electricity Board / DISCOM (e.g., WBSEDCL, CESC, BESCOM)"
+      },
+      "scope": "Power outage, sparking transformer, hanging live wire",
+      "examples": [
+        "Prolonged power outages & phase failures",
+        "Sparking, smoking or exploding transformers",
+        "Low-hanging, snapped or exposed live wires",
+        "Short circuits, electric shocks & pole hazards"
+      ],
+      "sla_hours": 24,
+      "escalation_target": "Executive Engineer / District Control Room",
+      "regional_escalation_targets": {
+        "hi-IN": "अधिशासी अभियंता (Executive Engineer) / जिला नियंत्रण कक्ष",
+        "bn-IN": "এক্সিকিউটিভ ইঞ্জিনিয়ার / জেলা কন্ট্রোল রুম",
+        "en-IN": "Executive Engineer / District Control Room"
+      },
+      "helpline": "1912 (Power Helpline)",
+      "portal_hint": "State DISCOM Fault Portal / 1912 Helpline",
+      "accent": "amber",
+      "high_urgency_keywords": [
+        "spark", "sparking", "fire", "smoke", "live wire", "hanging wire", "snapped wire",
+        "shock", "electrocution", "short circuit", "explode", "blast", "transformer",
+        "bare wire", "fallen pole", "aag", "chingari", "nangi taar", "खतरा", "चिंगारी",
+        "আগুন", "শক", "খোলা তার", "ঝুলন্ত তার"
+      ],
+      "keywords": [
+        "power", "electricity", "electric", "outage", "blackout", "power cut", "powercut",
+        "no power", "no electricity", "bijli", "bijlee", "light chali", "current",
+        "transformer", "spark", "sparking", "fire", "smoke", "live wire", "hanging wire",
+        "wire", "wires", "cable", "overhead cable", "pole", "electric pole", "taar", "tar",
+        "shock", "electrocution", "short circuit", "voltage", "fluctuation", "surge",
+        "substation", "feeder", "phase", "meter", "discom", "wbsedcl", "cesc", "bescom",
+        "bses", "tpddl", "msedcl", "tangedco", "uppcl", "tata power", "inverter", "dead",
+        "बिजली", "लाइट", "ट्रांसफार्मर", "चिंगारी", "तार", "करंट", "खंभा", "शॉर्ट सर्किट",
+        "वोल्टेज", "বিদ্যুৎ", "কারেন্ট", "লোডশেডিং", "ট্রান্সফরমার", "তার", "স্পার্ক",
+        "শর্ট সার্কিট", "খুঁটি", "ভোল্টেজ"
+      ]
+    },
+    {
+      "id": "pwd",
+      "name": "Public Works Department (PWD) / NHAI",
+      "short_name": "PWD / NHAI",
+      "regional_names": {
+        "hi-IN": "लोक निर्माण विभाग (PWD) / NHAI",
+        "bn-IN": "পূর্ত দপ্তর (PWD) / NHAI",
+        "en-IN": "Public Works Department (PWD) / NHAI"
+      },
+      "scope": "Major potholes, broken dividers, damaged highways/bridges",
+      "examples": [
+        "Deep, accident-prone potholes & road craters",
+        "Broken medians, dividers & guardrails",
+        "Damaged highways, flyovers & bridge joints",
+        "Road cave-ins, sinkholes & washed-out asphalt"
+      ],
+      "sla_hours": 120,
+      "escalation_target": "Superintending Engineer / State Grievance Portal",
+      "regional_escalation_targets": {
+        "hi-IN": "अधीक्षण अभियंता (Superintending Engineer) / राज्य शिकायत पोर्टल",
+        "bn-IN": "সুপারিনটেন্ডিং ইঞ্জিনিয়ার / রাজ্য অভিযোগ পোর্টাল",
+        "en-IN": "Superintending Engineer / State Grievance Portal"
+      },
+      "helpline": "1033 (Highway Helpline)",
+      "portal_hint": "NHAI Rajmargyatra / State PWD Portal",
+      "accent": "orange",
+      "high_urgency_keywords": [
+        "sinkhole", "cave-in", "collapsed", "bridge crack", "accident", "crater",
+        "highway", "flyover", "deep pothole", "guardrail broken", "bada gaddha",
+        "গভীর গর্ত", "ভাঙা ব্রিজ", "धंस", "गहरा गड्ढा", "हादसा"
+      ],
+      "keywords": [
+        "pothole", "potholes", "crater", "gaddha", "gadda", "road", "roads", "sadak",
+        "rasta", "broken road", "damaged road", "highway", "expressway", "nhai", "nh",
+        "bridge", "flyover", "overpass", "underpass", "culvert", "divider", "median",
+        "guardrail", "railing", "footpath", "pavement", "asphalt", "tarmac", "tar",
+        "concrete", "sinkhole", "cave in", "cave-in", "collapse", "crack", "pwd",
+        "construction", "uneven", "bumpy", "manhole cover missing", "speed breaker",
+        "road damage", "skid", "bike slip", "গর্ত", "ভাঙা রাস্তা", "রাস্তা", "মহাসড়ক",
+        "হাইওয়ে", "ব্রিজ", "ফ্লাইওভার", "ডিভাইডার", "सेतु", "गड्ढा", "सड़क", "हाईवे",
+        "पुल", "फ्लाईओवर", "डिवाइडर", "खराब सड़क", "फुटपाथ"
+      ]
+    },
+    {
+      "id": "traffic",
+      "name": "Traffic Police / Local Police",
+      "short_name": "Traffic Police / Local Police",
+      "regional_names": {
+        "hi-IN": "ट्रैफिक पुलिस / स्थानीय पुलिस",
+        "bn-IN": "ট্রাফিক পুলিশ / স্থানীয় থানা",
+        "en-IN": "Traffic Police / Local Police"
+      },
+      "scope": "Broken traffic signals, illegal parking, lane blockage",
+      "examples": [
+        "Non-functioning or stuck traffic signals",
+        "Illegal, double or footpath parking",
+        "Lane blockages, wrong-side driving hazards",
+        "Severe junction gridlock & emergency lane obstruction"
+      ],
+      "sla_hours": 24,
+      "escalation_target": "ACP Traffic / District Magistrate",
+      "regional_escalation_targets": {
+        "hi-IN": "एसीपी ट्रैफिक (ACP Traffic) / जिला मजिस्ट्रेट",
+        "bn-IN": "এসিপি ট্রাফিক / জেলা শাসক (DM)",
+        "en-IN": "ACP Traffic / District Magistrate"
+      },
+      "helpline": "1095 / 112 (Traffic & Emergency)",
+      "portal_hint": "Traffic Police e-Complaint / mParivahan",
+      "accent": "rose",
+      "high_urgency_keywords": [
+        "ambulance", "emergency lane", "signal dead", "signal broken", "junction",
+        "accident", "complete block", "gridlock", "wrong side", "school crossing",
+        "সিগন্যাল খারাপ", "অ্যাম্বুলেন্স", "सिग्नल बंद", "एम्बुलेंस", "जाम"
+      ],
+      "keywords": [
+        "traffic", "signal", "signals", "traffic light", "red light", "green light",
+        "blinking", "stuck signal", "junction", "crossing", "intersection", "chowk",
+        "parking", "illegal parking", "double park", "double parking", "no parking",
+        "wrong parking", "parked", "lane", "blocked", "blockage", "roadblock", "jam",
+        "gridlock", "congestion", "choked", "wrong side", "wrong-side", "police",
+        "traffic police", "constable", "zebra crossing", "auto stand", "truck parked",
+        "overspeeding", "rash driving", "horn", "no entry", "encroachment", "bus stop",
+        "ambulance", "track", "ট্রাফিক", "সিগন্যাল", "পার্কিং", "জ্যাম", "রাস্তা বন্ধ",
+        "থানা", "পুলিশ", "ट्रैफिक", "सिग्नल", "लाल बत्ती", "पार्किंग", "जाम", "गलत दिशा",
+        "पुलिस", "चौक", "लेन ब्लॉक"
+      ]
+    }
+  ]
+}
