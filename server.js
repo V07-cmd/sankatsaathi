@@ -177,13 +177,19 @@ app.get('/api/rules', (req, res) => {
 // ---------------------------------------------------------------------------
 app.get('/api/media/status', (req, res) => {
   const mediaDir = path.join(__dirname, 'public', 'media');
+  const entDir = path.join(mediaDir, 'entities');
   const has = (name) => fs.existsSync(path.join(mediaDir, name));
+  const entities = fs.existsSync(entDir)
+    ? fs.readdirSync(entDir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)).map((f) => `/media/entities/${f}`)
+    : [];
   res.json({
     civic_montage: has('civic_montage.mp4'),
     justice_montage: has('justice_montage.mp4'),
     theme: has('theme.mp3'),
+    dark_metal: has('dark_metal.mp3'),
     intro_narration: has('intro_narration.mp3'),
-    intro_cues: has('intro_cues.json')
+    intro_cues: has('intro_cues.json'),
+    entities
   });
 });
 

@@ -7,12 +7,14 @@ const { execFileSync } = require('child_process');
 const { callSarvamTTS, callSarvamVoiceClone, getConfig, isApiKeyConfigured } = require('../lib/sarvam');
 
 const MEDIA_DIR = path.join(__dirname, '..', 'public', 'media');
-const TMP_DIR = path.join(MEDIA_DIR, '_beats_v4');
+const TMP_DIR = path.join(MEDIA_DIR, '_beats_v6');
 
 /**
- * Each short line is synthesized separately with controlled silence gaps,
- * using native Devanagari for Hindi beats so Sarvam pronounces naturally
- * while showing punchy readable subtitles in intro_cues.json.
+ * v6.0 — Naturalness-first horror narration:
+ * - No internal silenceremove (preserves natural human micro-breaths & cadence!)
+ * - Phase 1: Pure, warm, natural priya delivery (restrained frustration)
+ * - Phase 2: Subtle menacing shadow layer (-2 semitones, NOT muddy monster) +
+ *            clean dark hall tail so the voice stays crystal-clear & genuinely chilling.
  */
 const PHASE1_LINES = [
   {
@@ -20,28 +22,28 @@ const PHASE1_LINES = [
     lang: 'en-IN',
     tts: 'India. One billion people.',
     subtitle: 'India. One billion people.',
-    gapAfter: 0.68
+    gapAfter: 0.65
   },
   {
     id: 'p1_2',
     lang: 'en-IN',
     tts: 'Yeah, we grew fast. Big cities. Big promises.',
     subtitle: 'Yeah, we grew fast. Big cities. Big promises.',
-    gapAfter: 0.62
+    gapAfter: 0.6
   },
   {
     id: 'p1_3',
     lang: 'en-IN',
     tts: 'And outside your gate? Same broken roads. Same silent offices. Same excuses.',
     subtitle: 'And outside your gate? Same broken roads. Same silent offices. Same excuses.',
-    gapAfter: 0.68
+    gapAfter: 0.72
   },
   {
     id: 'p1_4',
     lang: 'hi-IN',
     tts: 'हर बार बस एक ही जवाब... कल आना।',
     subtitle: 'Har baar bas ek hi jawaab... "kal aana."',
-    gapAfter: 0.35
+    gapAfter: 0.32
   }
 ];
 
@@ -49,22 +51,37 @@ const PHASE2_LINES = [
   {
     id: 'p2_1',
     lang: 'hi-IN',
-    tts: 'बस। बहुत हो गया।',
-    subtitle: 'BAS. BOHOT HO GAYA.',
-    gapAfter: 0.52
+    tts: 'बस... बहुत हो गया।',
+    subtitle: 'Bas... bohot ho gaya.',
+    gapAfter: 0.65,
+    triggersThemeAfter: true
   },
   {
     id: 'p2_2',
     lang: 'hi-IN',
-    tts: 'हर लापरवाही... हर झूठे वादे...',
-    subtitle: 'Har laparwahi... har jhoothe vaade...',
-    gapAfter: 0.42
+    tts: 'हर टूटी सड़क, हर लटकते तार, हर बंद दफ़्तर की फ़ाइल...',
+    subtitle: 'Har tooti sadak, har latakte taar, har band daftar ki file...',
+    gapAfter: 0.5
   },
   {
     id: 'p2_3',
     lang: 'hi-IN',
-    tts: 'का चुन-चुन कर हिसाब होगा।',
-    subtitle: 'ka chun-chun kar HISAAB hoga.',
+    tts: 'तुम्हें लगा कोई नहीं देख रहा? तुम्हें लगा कोई हिसाब नहीं माँगेगा?',
+    subtitle: 'Tumhe laga koi nahi dekh raha? Tumhe laga koi hisaab nahi maangega?',
+    gapAfter: 0.52
+  },
+  {
+    id: 'p2_4',
+    lang: 'hi-IN',
+    tts: 'हर लापरवाही, हर झूठे वादे, हर साइन किए गए घोटाले का...',
+    subtitle: 'Har laparwahi, har jhoothe vaade, har sign kiye gaye ghotaale ka...',
+    gapAfter: 0.45
+  },
+  {
+    id: 'p2_5',
+    lang: 'hi-IN',
+    tts: 'चुन-चुन कर हिसाब होगा।',
+    subtitle: 'chun-chun kar hisaab hoga.',
     gapAfter: 0.0
   }
 ];
@@ -100,12 +117,12 @@ function concatWavs(wavPaths, outPath) {
   execFileSync('ffmpeg', args, { stdio: 'pipe' });
 }
 
-function buildSubBassImpactWav(filePath) {
-  // Massive cinematic riser (0.9s) -> thunderclap sub-drop + metallic anvil clang (2.4s)
+function buildImpactWav(filePath) {
+  // Subtle eerie riser (0.75s) -> tight sub-bass dread drop (2.2s)
   const sr = 24000;
-  const dur = 3.3;
+  const dur = 2.95;
   const n = Math.floor(sr * dur);
-  const hitAt = 0.9;
+  const hitAt = 0.75;
   const buf = Buffer.alloc(44 + n * 2);
   buf.write('RIFF', 0);
   buf.writeUInt32LE(36 + n * 2, 4);
@@ -125,23 +142,14 @@ function buildSubBassImpactWav(filePath) {
     const t = i / sr;
     let v = 0;
     if (t < hitAt) {
-      // Eerie reverse tension riser into impact
       const p = t / hitAt;
-      const swell = Math.pow(p, 2.6);
-      const rFreq = 58 + 260 * p * p;
-      const noise = (Math.random() * 2 - 1) * 0.25;
-      v = (Math.sin(2 * Math.PI * rFreq * t) * 0.28 + noise) * swell;
+      const swell = Math.pow(p, 2.8);
+      v = (Math.sin(2 * Math.PI * (52 + 190 * p * p) * t) * 0.24 + (Math.random() * 2 - 1) * 0.14) * swell;
     } else {
       const dt = t - hitAt;
-      const subFreq = 32 + 108 * Math.exp(-dt * 6.5);
-      const boom = Math.sin(2 * Math.PI * subFreq * dt) * Math.exp(-dt * 1.45) * 0.82;
-      const crack = (Math.random() * 2 - 1) * Math.exp(-dt * 24) * 0.42;
-      // Metallic gavel / anvil clang overtones
-      const clang =
-        (Math.sin(2 * Math.PI * 196 * dt) * 0.14 +
-          Math.sin(2 * Math.PI * 412 * dt) * 0.08 +
-          Math.sin(2 * Math.PI * 739 * dt) * 0.05) *
-        Math.exp(-dt * 3.1);
+      const boom = Math.sin(2 * Math.PI * (34 + 86 * Math.exp(-dt * 7.2)) * dt) * Math.exp(-dt * 1.75) * 0.72;
+      const crack = (Math.random() * 2 - 1) * Math.exp(-dt * 28) * 0.28;
+      const clang = (Math.sin(2 * Math.PI * 196 * dt) * 0.08 + Math.sin(2 * Math.PI * 392 * dt) * 0.04) * Math.exp(-dt * 3.4);
       v = boom + crack + clang;
     }
     buf.writeInt16LE(Math.round(Math.max(-0.98, Math.min(0.98, v)) * 32767), 44 + i * 2);
@@ -150,9 +158,8 @@ function buildSubBassImpactWav(filePath) {
 }
 
 function buildFinalSlamWav(filePath) {
-  // Final verdict slam after "ka chun-chun kar HISAAB hoga."
   const sr = 24000;
-  const dur = 1.6;
+  const dur = 1.5;
   const n = Math.floor(sr * dur);
   const buf = Buffer.alloc(44 + n * 2);
   buf.write('RIFF', 0);
@@ -171,29 +178,32 @@ function buildFinalSlamWav(filePath) {
 
   for (let i = 0; i < n; i++) {
     const t = i / sr;
-    const f = 30 + 95 * Math.exp(-t * 9);
-    const boom = Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 2.2) * 0.78;
-    const grit = (Math.random() * 2 - 1) * Math.exp(-t * 32) * 0.3;
-    const v = Math.max(-0.98, Math.min(0.98, boom + grit));
-    buf.writeInt16LE(Math.round(v * 32767), 44 + i * 2);
+    const boom = Math.sin(2 * Math.PI * (31 + 88 * Math.exp(-t * 9.5)) * t) * Math.exp(-t * 2.3) * 0.68;
+    const grit = (Math.random() * 2 - 1) * Math.exp(-t * 32) * 0.2;
+    buf.writeInt16LE(Math.round(Math.max(-0.98, Math.min(0.98, boom + grit)) * 32767), 44 + i * 2);
   }
   fs.writeFileSync(filePath, buf);
 }
 
-/**
- * Builds the scary triple-layer Aparichit vocal chain for one Phase 2 line:
- *   1. Lead commanding voice (slightly slower, compressed, chest + blade presence)
- *   2. Shadow sub-octave growl (-3 semitones, lowpassed, blended underneath)
- *   3. Ghost courtroom whisper/slap echo (highpassed multi-tap reverb)
- */
-function shapeScaryAparichitLine(rawWav, outWav, usedClone) {
-  const leadTempo = usedClone ? 'atempo=0.92' : 'asetrate=24000*0.86,aresample=24000,atempo=1.06';
+function shapePhase1Line(rawWav, outWav) {
+  // Keep natural cadence intact — only trim excessive silence at very start, warm chest subtly
+  const af =
+    'aresample=24000,aformat=channel_layouts=mono,silenceremove=start_periods=1:start_threshold=-46dB,equalizer=f=210:t=q:w=1.2:g=1.8,loudnorm=I=-16:TP=-1.5:LRA=11';
+  execFileSync('ffmpeg', ['-y', '-i', rawWav, '-af', af, '-ar', '24000', '-ac', '1', outWav], { stdio: 'pipe' });
+}
+
+function shapePhase2NaturalMenace(rawWav, outWav, usedClone) {
+  // Naturalness-first demonic presence:
+  // - Lead stays crisp & human (0.97x, gentle compression, warm low-mid, crisp diction)
+  // - Subtle shadow double (-2 semitones, lowpassed, 0.24 mix — felt more than heard!)
+  // - Clean tight dark room tail (no muddy triple-tap echo)
+  const leadTempo = usedClone ? 'atempo=0.97' : 'asetrate=24000*0.91,aresample=24000,atempo=1.06';
   const filterGraph = [
-    `[0:a]aresample=24000,aformat=channel_layouts=mono,silenceremove=stop_periods=-1:stop_duration=0.14:stop_threshold=-42dB,asplit=3[s1][s2][s3]`,
-    `[s1]${leadTempo},equalizer=f=145:t=q:w=1.0:g=5,equalizer=f=2800:t=q:w=1.4:g=4.5,acompressor=threshold=-20dB:ratio=5:attack=4:release=90:makeup=5,volume=1.05[lead]`,
-    `[s2]asetrate=24000*0.79,aresample=24000,atempo=1.16,lowpass=f=680,equalizer=f=110:t=q:w=1.1:g=6,volume=0.44[shadow]`,
-    `[s3]${leadTempo},highpass=f=850,lowpass=f=4800,aecho=0.72:0.82:90|195|310:0.34|0.22|0.12,volume=0.34[ghost]`,
-    `[lead][shadow][ghost]amix=inputs=3:duration=longest:normalize=0,alimiter=limit=0.94,loudnorm=I=-13:TP=-0.8:LRA=8[out]`
+    `[0:a]aresample=24000,aformat=channel_layouts=mono,silenceremove=start_periods=1:start_threshold=-46dB,asplit=3[s1][s2][s3]`,
+    `[s1]${leadTempo},equalizer=f=150:t=q:w=1.1:g=3.2,equalizer=f=2900:t=q:w=1.3:g=2.5,acompressor=threshold=-22dB:ratio=3:attack=8:release=120:makeup=3,volume=1.08[lead]`,
+    `[s2]asetrate=24000*0.87,aresample=24000,atempo=1.11,lowpass=f=760,equalizer=f=120:t=q:w=1.1:g=4,volume=0.26[shadow]`,
+    `[s3]${leadTempo},highpass=f=600,lowpass=f=4200,aecho=0.55:0.65:82:0.22,volume=0.18[hall]`,
+    `[lead][shadow][hall]amix=inputs=3:duration=longest:normalize=0,alimiter=limit=0.95,loudnorm=I=-14.5:TP=-1.0:LRA=9[out]`
   ].join(';');
 
   execFileSync(
@@ -203,7 +213,7 @@ function shapeScaryAparichitLine(rawWav, outWav, usedClone) {
   );
 }
 
-async function synthLine(line, { useClone, voiceId, rawOut, wavOut, af, scaryStack = false }) {
+async function synthLine(line, { useClone, voiceId, rawOut, wavOut, isPhase2 = false }) {
   let cloned = false;
   if (useClone && voiceId) {
     const res = await callSarvamVoiceClone({ text: line.tts, languageCode: line.lang, voiceId });
@@ -222,10 +232,10 @@ async function synthLine(line, { useClone, voiceId, rawOut, wavOut, af, scarySta
     }
     fs.writeFileSync(rawOut, Buffer.from(res.audio_base64, 'base64'));
   }
-  if (scaryStack) {
-    shapeScaryAparichitLine(rawOut, wavOut, cloned);
+  if (isPhase2) {
+    shapePhase2NaturalMenace(rawOut, wavOut, cloned);
   } else {
-    execFileSync('ffmpeg', ['-y', '-i', rawOut, '-af', af, wavOut], { stdio: 'pipe' });
+    shapePhase1Line(rawOut, wavOut);
   }
   return cloned;
 }
@@ -248,15 +258,12 @@ async function main() {
   const p2Wavs = [];
   const cues = [];
 
-  console.log('[1/4] Rendering Phase 1 (calm, restrained — bulbul:v3 / priya)...');
+  console.log('[1/4] Rendering Phase 1 (natural human priya delivery)...');
   let t1 = 0;
   for (const line of PHASE1_LINES) {
     const raw = path.join(TMP_DIR, `${line.id}_raw.wav`);
     const wav = path.join(TMP_DIR, `${line.id}.wav`);
-    // Slight warmth + clean compression + trim trailing dead air
-    const p1Filter =
-      'aresample=24000,aformat=channel_layouts=mono,silenceremove=stop_periods=-1:stop_duration=0.18:stop_threshold=-42dB,equalizer=f=220:t=q:w=1.2:g=2,loudnorm=I=-16:TP=-1.5:LRA=10';
-    await synthLine(line, { useClone: false, voiceId: null, rawOut: raw, wavOut: wav, af: p1Filter });
+    await synthLine(line, { useClone: false, voiceId: null, rawOut: raw, wavOut: wav, isPhase2: false });
     const d = getDurationSec(wav);
     cues.push({
       id: line.id,
@@ -280,16 +287,15 @@ async function main() {
   concatWavs(p1Wavs, p1Master);
   const p1Total = getDurationSec(p1Master);
 
-  // Start the 0.9s riser BEFORE Phase 1 ends so the thunderclap lands cleanly right after "kal aana."!
-  const riserStartSec = Math.max(0, p1Total - 0.85);
-  const hitAtSec = riserStartSec + 0.9;
-  const p2StartSec = hitAtSec + 0.18;
+  const riserStartSec = Math.max(0, p1Total - 0.7);
+  const hitAtSec = riserStartSec + 0.75;
+  const p2StartSec = hitAtSec + 0.16;
   const riserMs = Math.round(riserStartSec * 1000);
   const p2StartMs = Math.round(p2StartSec * 1000);
 
-  console.log(`[2/4] Rendering Phase 2 (triple-layer scary Aparichit — ${hasClone ? `Sarvam Clone ${cfg.customVoiceId}` : 'deep aditya'})...`);
-
+  console.log(`[2/4] Rendering Phase 2 (extended natural menacing monologue — ${hasClone ? cfg.customVoiceId : 'aditya'})...`);
   let t2 = p2StartSec;
+  let themeStartSec = null;
   for (const line of PHASE2_LINES) {
     const raw = path.join(TMP_DIR, `${line.id}_raw.wav`);
     const wav = path.join(TMP_DIR, `${line.id}.wav`);
@@ -298,8 +304,7 @@ async function main() {
       voiceId: cfg.customVoiceId,
       rawOut: raw,
       wavOut: wav,
-      af: '',
-      scaryStack: true
+      isPhase2: true
     });
     if (usedClone) cloneHits += 1;
     const d = getDurationSec(wav);
@@ -313,30 +318,32 @@ async function main() {
     });
     p2Wavs.push(wav);
     t2 += d;
+    if (line.triggersThemeAfter) {
+      themeStartSec = Number(t2.toFixed(2));
+    }
     if (line.gapAfter > 0) {
       const sil = path.join(TMP_DIR, `${line.id}_gap.wav`);
       makeSilenceWav(sil, line.gapAfter);
       p2Wavs.push(sil);
       t2 += line.gapAfter;
     }
-    console.log(`  ✓ ${line.id} (${d.toFixed(2)}s, clone=${usedClone}, triple-layer)`);
+    console.log(`  ✓ ${line.id} (${d.toFixed(2)}s, clone=${usedClone})${line.triggersThemeAfter ? ` [THEME @ ${themeStartSec}s]` : ''}`);
   }
 
   const p2Master = path.join(MEDIA_DIR, 'part2_dramatic.wav');
   concatWavs(p2Wavs, p2Master);
 
   const dropWav = path.join(TMP_DIR, 'sub_drop.wav');
-  buildSubBassImpactWav(dropWav);
-
+  buildImpactWav(dropWav);
   const slamWav = path.join(TMP_DIR, 'final_slam.wav');
   buildFinalSlamWav(slamWav);
-  const slamMs = Math.max(0, Math.round((t2 - 0.12) * 1000));
+  const slamMs = Math.max(0, Math.round((t2 - 0.1) * 1000));
 
-  const totalEst = t2 + 1.45;
+  const totalEst = t2 + 1.35;
   const finalMp3 = path.join(MEDIA_DIR, 'intro_narration.mp3');
   const cuesPath = path.join(MEDIA_DIR, 'intro_cues.json');
 
-  console.log(`[3/4] Mixing voices + riser/thunderclap @ ${hitAtSec.toFixed(2)}s + tritone horror drone -> ${finalMp3}`);
+  console.log(`[3/4] Mixing voices + subtle riser/drop @ ${hitAtSec.toFixed(2)}s -> ${finalMp3}`);
   execFileSync(
     'ffmpeg',
     [
@@ -348,12 +355,12 @@ async function main() {
       '-f', 'lavfi', '-t', totalEst.toFixed(2), '-i', 'sine=frequency=36.71:sample_rate=24000',
       '-f', 'lavfi', '-t', totalEst.toFixed(2), '-i', 'sine=frequency=51.91:sample_rate=24000',
       '-filter_complex',
-      `[0:a]aresample=24000,afade=t=out:st=${Math.max(0, p1Total - 0.35).toFixed(2)}:d=0.35[v1];` +
-      `[1:a]aresample=24000,volume=0.82,adelay=${riserMs}|${riserMs}[hit];` +
-      `[2:a]aresample=24000,volume=1.18,adelay=${p2StartMs}|${p2StartMs}[v2];` +
-      `[3:a]aresample=24000,volume=0.78,adelay=${slamMs}|${slamMs}[slam];` +
-      `[4:a]volume='if(lt(t,${hitAtSec.toFixed(2)}),0.06,0.16)':eval=frame,afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(0, totalEst - 1.3).toFixed(2)}:d=1.3[d1];` +
-      `[5:a]volume='if(lt(t,${hitAtSec.toFixed(2)}),0.0,0.095)':eval=frame,afade=t=out:st=${Math.max(0, totalEst - 1.3).toFixed(2)}:d=1.3[d2];` +
+      `[0:a]aresample=24000,afade=t=out:st=${Math.max(0, p1Total - 0.3).toFixed(2)}:d=0.3[v1];` +
+      `[1:a]aresample=24000,volume=0.68,adelay=${riserMs}|${riserMs}[hit];` +
+      `[2:a]aresample=24000,volume=1.12,adelay=${p2StartMs}|${p2StartMs}[v2];` +
+      `[3:a]aresample=24000,volume=0.65,adelay=${slamMs}|${slamMs}[slam];` +
+      `[4:a]volume='if(lt(t,${hitAtSec.toFixed(2)}),0.04,0.11)':eval=frame,afade=t=in:st=0:d=1.2,afade=t=out:st=${Math.max(0, totalEst - 1.2).toFixed(2)}:d=1.2[d1];` +
+      `[5:a]volume='if(lt(t,${hitAtSec.toFixed(2)}),0.0,0.06)':eval=frame,afade=t=out:st=${Math.max(0, totalEst - 1.2).toFixed(2)}:d=1.2[d2];` +
       `[v1][hit][v2][slam][d1][d2]amix=inputs=6:duration=longest:normalize=0,alimiter=limit=0.95[out]`,
       '-map', '[out]',
       '-codec:a', 'libmp3lame',
@@ -367,11 +374,12 @@ async function main() {
   const cut = (n) => Number(((p1Total / 4) * n).toFixed(2));
   const manifest = {
     generated_at: new Date().toISOString(),
-    script_version: '5.0-scary-triple-layer',
+    script_version: '7.0-extended-theme-cue',
     used_cloned_voice: cloneHits > 0,
     custom_voice_id: cloneHits > 0 ? cfg.customVoiceId : null,
     total_duration_sec: Number(finalDur.toFixed(2)),
     overlap_start_sec: Number(hitAtSec.toFixed(2)),
+    theme_start_sec: themeStartSec !== null ? themeStartSec : Number(p2StartSec.toFixed(2)),
     video_cuts: [
       { scene: 'crowded_indian_streets', start_sec: 0, end_sec: cut(1) },
       { scene: 'illegal_encroachment_construction', start_sec: cut(1), end_sec: cut(2) },

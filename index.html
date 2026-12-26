@@ -25,16 +25,16 @@
   </script>
   <style>
     :root {
-      --bg: #050505;
-      --surface: #0b0809;
-      --surface-2: #120b0c;
-      --border: #2c1214;
-      --border-hi: #6b1a1f;
-      --crimson: #dc2626;
-      --crimson-bright: #ff2b2b;
-      --bone: #f2ece1;
-      --muted: #9a9085;
-      --dim: #5e554d;
+      --bg: #020101;
+      --surface: #070304;
+      --surface-2: #0f0506;
+      --border: #3a0e12;
+      --border-hi: #8a141c;
+      --crimson: #b91c1c;
+      --crimson-bright: #ff1e27;
+      --bone: #e9dfd2;
+      --muted: #8c7b72;
+      --dim: #4c3f3b;
       --ok: #22c55e;
     }
 
@@ -256,12 +256,46 @@
       100% { transform: translateY(-120%); }
     }
     .credits-scroll {
-      animation: creditsRoll 34s linear infinite;
+      animation: creditsRoll 52s linear infinite;
     }
     .intro-dissolve {
       opacity: 0 !important;
       pointer-events: none !important;
       transition: opacity 0.9s ease;
+    }
+
+    /* Horror Psychology: Breathing Dread Vignette & Subliminal Entity Flash */
+    @keyframes dreadBreathe {
+      0%, 100% { opacity: 0.42; box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.92), inset 0 0 38px rgba(127, 29, 29, 0.25); }
+      50% { opacity: 0.78; box-shadow: inset 0 0 190px rgba(0, 0, 0, 0.98), inset 0 0 75px rgba(185, 28, 28, 0.42); }
+    }
+    .dread-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 32;
+      animation: dreadBreathe 7.5s ease-in-out infinite;
+    }
+    @keyframes entityFlashAnim {
+      0% { opacity: 0; transform: scale(1.06); filter: contrast(1.8) saturate(1.4); }
+      18% { opacity: 0.92; transform: scale(1.0); }
+      52% { opacity: 0.72; transform: translate(-3px, 2px) scale(1.02); }
+      75% { opacity: 0.88; transform: translate(2px, -2px) scale(1.01); }
+      100% { opacity: 0; transform: scale(1.05); }
+    }
+    .entity-flash-active {
+      animation: entityFlashAnim 0.29s steps(3, end) both;
+    }
+    @keyframes anxiousPulse {
+      0%, 100% { border-color: #4f1619; box-shadow: none; }
+      50% { border-color: #dc2626; box-shadow: 0 0 16px rgba(220, 38, 38, 0.35); }
+    }
+    .input-anxious:focus {
+      animation: anxiousPulse 2.4s ease-in-out infinite;
+    }
+    .anxiety-strip {
+      letter-spacing: 0.28em;
+      text-shadow: 0 0 12px rgba(220, 38, 38, 0.5);
     }
 
     /* Scrollbar */
@@ -300,6 +334,15 @@
 
       <!-- Right Controls -->
       <div class="flex items-center gap-2 shrink-0 text-[11px]">
+        <button
+          type="button"
+          id="dreadToggleBtn"
+          onclick="toggleDreadMode()"
+          class="hidden sm:inline-flex btn-ghost px-2.5 py-1 uppercase tracking-wider text-[10px] border-[#6b1a1f] text-[#ef4444]"
+          title="Toggle dark metal background audio and rare demonic entity pop-ups"
+        >
+          Dread: ON
+        </button>
         <button
           type="button"
           id="replayIntroBtn"
@@ -579,8 +622,12 @@
       </div>
 
       <!-- Pinned Input Bar -->
-      <div class="fixed bottom-0 inset-x-0 z-30 bg-[#050505]/95 backdrop-blur-md border-t border-[#4f1619]">
-        <div class="max-w-4xl mx-auto px-4 pt-2.5 pb-3 space-y-2">
+      <div class="fixed bottom-0 inset-x-0 z-30 bg-[#030101]/96 backdrop-blur-md border-t border-[#5c1218]">
+        <div class="max-w-4xl mx-auto px-4 pt-2 pb-3 space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[10px] uppercase tracking-[0.2em]">
+            <span id="anxietyWhisper" class="text-[#b91c1c] italic min-h-[14px] transition-opacity">think carefully before you write.</span>
+            <span class="hidden sm:inline text-[#5c4846] anxiety-strip">he reads every draft</span>
+          </div>
           <div id="chatQuickReplies" class="flex flex-wrap gap-1.5"></div>
           <form onsubmit="handleChatSubmit(event)" class="flex items-center gap-2">
             <label class="btn-ghost px-2.5 py-2.5 text-[10px] uppercase tracking-wider cursor-pointer shrink-0" title="Attach photo evidence">
@@ -592,9 +639,10 @@
               id="chatInput"
               type="text"
               autocomplete="off"
+              oninput="handleAnxiousTyping()"
               onkeydown="handleChatInputKey(event)"
-              placeholder="Speak freely, file a complaint, ask who built an asset, scan news, or draft an RTI…"
-              class="input-dark flex-1 px-3.5 py-2.5 text-xs sm:text-sm"
+              placeholder="Write carefully... every careless word stays on the ledger."
+              class="input-dark input-anxious flex-1 px-3.5 py-2.5 text-xs sm:text-sm"
             />
             <button type="submit" id="chatSendBtn" class="btn-solid-red px-4 py-2.5 text-[11px] uppercase tracking-[0.16em] shrink-0 disabled:opacity-45">
               SEND ↵
@@ -845,19 +893,60 @@
         Score: ON
       </button>
       <!-- Rolling Credits Column -->
-      <div class="hidden lg:block lg:col-span-6 relative h-[78vh] overflow-hidden pointer-events-none">
-        <div class="credits-scroll text-left space-y-12 font-mono pr-6">
+      <div class="hidden lg:block lg:col-span-6 relative h-[82vh] overflow-hidden pointer-events-none">
+        <div class="credits-scroll text-left space-y-11 font-mono pr-6">
           <div class="space-y-2">
             <p class="text-[11px] tracking-[0.38em] text-[#dc2626] uppercase">MADE WITH SARVAM AI</p>
-            <h3 class="font-display text-2xl tracking-[0.16em] text-[#f2ece1]">SOVEREIGN VOICE STACK</h3>
-            <ul class="text-xs text-[#b8afa3] space-y-1.5 pt-2">
-              <li>Sarvam Saaras (saaras:v1 STT)</li>
-              <li>Sarvam LLM (sarvam-105b-conversations)</li>
-              <li>Sarvam Bulbul (bulbul:v3 TTS)</li>
-              <li>Sarvam Instant Voice Cloning</li>
-              <li>Sarvam Vision</li>
+            <h3 class="font-display text-2xl tracking-[0.16em] text-[#f2ece1]">SOVEREIGN VOICE &amp; AI STACK</h3>
+            <ul class="text-xs text-[#b8afa3] space-y-1.5 pt-2 leading-relaxed">
+              <li><strong class="text-[#e9dfd2]">Sarvam Saaras (saaras:v1)</strong> — Multilingual STT + live translation</li>
+              <li><strong class="text-[#e9dfd2]">Sarvam LLM (sarvam-105b-conversations)</strong> — Direct chat &amp; targeted legal/RTI drafting</li>
+              <li><strong class="text-[#e9dfd2]">Sarvam Bulbul (bulbul:v3)</strong> — Natural regional TTS confirmation</li>
+              <li><strong class="text-[#e9dfd2]">Sarvam Instant Voice Cloning</strong> — /voices/create &amp; /voices/clone persona</li>
+              <li><strong class="text-[#e9dfd2]">Sarvam Vision (sarvam-vision)</strong> — Site photo ID &amp; hazard extraction</li>
             </ul>
           </div>
+
+          <div class="space-y-2">
+            <p class="text-[11px] tracking-[0.38em] text-[#dc2626] uppercase">BACKEND ENGINE &amp; APIs</p>
+            <h3 class="font-display text-xl tracking-[0.14em] text-[#f2ece1]">NODE.JS + EXPRESS CORE</h3>
+            <ul class="text-[11px] text-[#a99e92] space-y-1.5 pt-2 leading-relaxed">
+              <li><span class="text-[#ef4444]">POST /api/report</span> — STT/Vision → lookup → cluster → conditional LLM → outbox + TTS</li>
+              <li><span class="text-[#ef4444]">POST /api/chat</span> — 3-mode intent gate (CHAT · DRAFT_COMPLAINT · TASK)</li>
+              <li><span class="text-[#ef4444]">POST /api/escalate</span> — 4-stage Ungli Tedhi escalation (S1 → S4 RTI)</li>
+              <li><span class="text-[#ef4444]">POST /api/signals/scan &amp; /ingest</span> — Google News RSS + post audit</li>
+              <li><span class="text-[#ef4444]">GET/POST /api/feed/*</span> — Reddit-style feed, votes, replies (0 tokens)</li>
+              <li><span class="text-[#ef4444]">GET /api/complaints · /assets · /outbox</span> — Live structured ledgers</li>
+              <li><span class="text-[#ef4444]">/api/auth/*</span> — Register, Login, Session Check, Logout</li>
+              <li><span class="text-[#ef4444]">/api/config/*</span> — Localhost-only masked Dev Keys &amp; live ping</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-[11px] tracking-[0.38em] text-[#dc2626] uppercase">ZERO-TOKEN DETERMINISTIC CORE</p>
+            <h3 class="font-display text-xl tracking-[0.14em] text-[#f2ece1]">NO HALLUCINATION MODULES</h3>
+            <ul class="text-[11px] text-[#a99e92] space-y-1.5 pt-2 leading-relaxed">
+              <li><strong class="text-[#e9dfd2]">lib/assets.js</strong> — Pre-coded ward, contractor &amp; officer registry + hotspots</li>
+              <li><strong class="text-[#e9dfd2]">lib/clustering.js</strong> — Geo/asset dedupe, traffic counts &amp; emergency override</li>
+              <li><strong class="text-[#e9dfd2]">lib/escalation.js</strong> — Stage 1–4 selector + compact ~150-token LLM payload</li>
+              <li><strong class="text-[#e9dfd2]">lib/signals.js</strong> — 3-layer spam, location &amp; keyword anti-hallucination filter</li>
+              <li><strong class="text-[#e9dfd2]">lib/outbox.js</strong> — Simulated dispatch log + optional SMTP mailer</li>
+              <li><strong class="text-[#e9dfd2]">lib/feed.js</strong> — Zero-token civic feed aggregator &amp; spam guard</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-[11px] tracking-[0.38em] text-[#dc2626] uppercase">SECURITY &amp; CINEMA PIPELINE</p>
+            <h3 class="font-display text-xl tracking-[0.14em] text-[#f2ece1]">HARDENING &amp; AUDIO/VISUAL</h3>
+            <ul class="text-[11px] text-[#a99e92] space-y-1.5 pt-2 leading-relaxed">
+              <li>Salted <strong class="text-[#e9dfd2]">crypto.scryptSync</strong> + HMAC-SHA256 HttpOnly sessions</li>
+              <li><strong class="text-[#e9dfd2]">crypto.getRandomValues</strong> CSPRNG password generator</li>
+              <li><strong class="text-[#e9dfd2]">FFmpeg DSP</strong> — Multi-layer vocal morph, sub-bass drop &amp; 35mm grain</li>
+              <li>Procedural Canvas grain + Web Audio black-metal tension engine</li>
+              <li>5 Departments: Municipal · DISCOM · PWD · Traffic · Ration/PDS</li>
+            </ul>
+          </div>
+
           <div class="space-y-2">
             <p class="text-[11px] tracking-[0.38em] text-[#dc2626] uppercase">MADE BY NEURAL NOMADS</p>
             <h3 class="font-display text-2xl tracking-[0.16em] text-[#f2ece1]">CREDITS</h3>
@@ -867,12 +956,7 @@
               <li>Sudhanshu Jha <span class="text-[#dc2626]">(billu)</span></li>
             </ul>
           </div>
-          <div class="space-y-2">
-            <p class="text-[11px] tracking-[0.38em] text-[#dc2626] uppercase">ZERO-TOKEN CORE</p>
-            <p class="text-xs text-[#9a9085] leading-relaxed">
-              Civic Asset Registry · Repeat-Failure Hotspots · Traffic Clustering · 3-Layer Anti-Hallucination Signal Scanner · 4-Stage RTI Escalation
-            </p>
-          </div>
+
           <div class="space-y-1">
             <p class="font-display text-lg tracking-[0.25em] text-[#ef4444]">SANKATSAATHI</p>
             <p class="text-[11px] text-[#6e645b]">Every carelessness leaves a paper trail.</p>
@@ -972,6 +1056,13 @@
       </div>
     </div>
   </div>
+
+  <!-- Horror Psychology Layers: Breathing Dread Vignette + Subliminal Entity Flash + Dark Metal Audio -->
+  <div id="dreadVignette" class="dread-vignette"></div>
+  <div id="entityPopupOverlay" class="hidden fixed inset-0 z-[100] pointer-events-none flex items-center justify-center bg-black/90">
+    <img id="entityPopupImg" src="" alt="" class="w-full h-full object-cover opacity-90 mix-blend-lighten" />
+  </div>
+  <audio id="darkMetalAudio" loop preload="none"></audio>
 
   <script>
     // -----------------------------------------------------------------------
@@ -2404,10 +2495,23 @@
       }
       if (!usingRealAudio) startAmbientDrone();
 
+      window.__phase2EntityFlashed = false;
+      window.__themeTriggeredEarly = false;
+      const themeStartSec =
+        typeof introCues?.theme_start_sec === 'number'
+          ? introCues.theme_start_sec
+          : Number(introCues?.overlap_start_sec) || 18;
+
       if (cueTimerId) clearInterval(cueTimerId);
       cueTimerId = setInterval(() => {
         const elapsed = usingRealAudio && !narr.paused ? narr.currentTime : (performance.now() - startTs) / 1000;
         if (barEl) barEl.style.width = `${Math.min(100, (elapsed / total) * 100)}%`;
+
+        // Drop the Aparichit theme score RIGHT AFTER "Bas... bohot ho gaya."!
+        if (!window.__themeTriggeredEarly && elapsed >= themeStartSec) {
+          window.__themeTriggeredEarly = true;
+          startIntroThemeScore();
+        }
 
         const active = (introCues?.cues || []).filter((c) => c.text && elapsed >= c.start_sec && elapsed <= c.end_sec).pop();
         if (active && subEl) {
@@ -2419,6 +2523,10 @@
           subEl.classList.toggle('font-display', isMorph);
           subEl.classList.toggle('text-[#f2ece1]', !isMorph);
           if (phaseTag) phaseTag.textContent = isMorph ? 'TRANSMISSION · DOUBLE VOICE' : 'TRANSMISSION · 01';
+          if (isMorph && !window.__phase2EntityFlashed) {
+            window.__phase2EntityFlashed = true;
+            triggerEntityFlash();
+          }
         }
 
         const ended = usingRealAudio ? narr.ended || elapsed >= total + 0.5 : elapsed >= total;
@@ -2466,6 +2574,21 @@
       enterStage3JusticeAndSignup();
     }
 
+    function startIntroThemeScore() {
+      const theme = document.getElementById('introThemeAudio');
+      if (mediaStatus.theme && theme) {
+        if (!theme.paused) return; // keep playing seamlessly across Stage 1 -> 2 -> 3
+        if (!theme.src || !theme.src.endsWith('/media/theme.mp3')) {
+          theme.src = '/media/theme.mp3';
+        }
+        theme.volume = 0.58;
+        theme.muted = themeMuted;
+        theme.play().catch(() => startJusticeThemeSynth());
+      } else if (!themeLoopTimer) {
+        startJusticeThemeSynth();
+      }
+    }
+
     function enterStage3JusticeAndSignup() {
       showIntroStage('introStage3');
       document.getElementById('introCrimsonPulse').classList.add('hidden');
@@ -2481,15 +2604,8 @@
         document.getElementById('introFallbackJustice').classList.remove('hidden');
       }
 
-      const theme = document.getElementById('introThemeAudio');
-      if (mediaStatus.theme && theme) {
-        theme.src = '/media/theme.mp3';
-        theme.volume = 0.55;
-        theme.muted = themeMuted;
-        theme.play().catch(() => startJusticeThemeSynth());
-      } else {
-        startJusticeThemeSynth();
-      }
+      // Ensure score keeps rolling smoothly (if user skipped Stage 1, start it now)
+      startIntroThemeScore();
 
       introAuthMode = 'signup';
       syncIntroAuthModeUI();
@@ -2728,11 +2844,234 @@
       return false;
     }
 
+    // -----------------------------------------------------------------------
+    // Demonic Horror Psychology: Subliminal Entity Pop-ups + Black Metal BG
+    // (Zero YouTube page/popup ever shown — pure audio + optional local mp3)
+    // -----------------------------------------------------------------------
+    let dreadEnabled = true;
+    let entityImages = [
+      '/media/entities/entity_eyes.jpg',
+      '/media/entities/entity_glare.jpg',
+      '/media/entities/entity_static.jpg'
+    ];
+    let entityTimerId = null;
+    let anxiousIdleTimer = null;
+    let metalCtx = null;
+    let metalGain = null;
+    let metalTimer = null;
+    let metalStarted = false;
+
+    const ANXIOUS_WHISPERS = [
+      'Why did you stop typing?',
+      'Choose your words carefully. There is no undo.',
+      'Are you sure you want to wake that desk?',
+      'Silence is safer. Unless you mean it.',
+      'He already saw the draft.',
+      'Write the truth. Nothing less.'
+    ];
+
+    function handleAnxiousTyping() {
+      const el = document.getElementById('anxietyWhisper');
+      if (!el || !dreadEnabled) return;
+      el.textContent = 'recording keystrokes...';
+      el.style.opacity = '0.9';
+      if (anxiousIdleTimer) clearTimeout(anxiousIdleTimer);
+      anxiousIdleTimer = setTimeout(() => {
+        if (!dreadEnabled) return;
+        const msg = ANXIOUS_WHISPERS[Math.floor(Math.random() * ANXIOUS_WHISPERS.length)];
+        el.textContent = msg;
+        if (Math.random() < 0.12) triggerEntityFlash(); // rare low-temp surprise
+      }, 2600);
+    }
+
+    function playEntityScareSting() {
+      if (!dreadEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(62, now);
+        osc.frequency.exponentialRampToValueAtTime(24, now + 0.34);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + 0.38);
+        setTimeout(() => ctx.close().catch(() => {}), 500);
+      } catch {}
+    }
+
+    function triggerEntityFlash() {
+      if (!dreadEnabled || !entityImages.length) return;
+      const wrap = document.getElementById('entityPopupOverlay');
+      const img = document.getElementById('entityPopupImg');
+      if (!wrap || !img) return;
+      const pick = entityImages[Math.floor(Math.random() * entityImages.length)];
+      img.src = pick;
+      wrap.classList.remove('hidden', 'entity-flash-active');
+      void wrap.offsetWidth; // restart animation cleanly
+      wrap.classList.add('entity-flash-active');
+      playEntityScareSting();
+      setTimeout(() => {
+        wrap.classList.add('hidden');
+        wrap.classList.remove('entity-flash-active');
+      }, 310);
+    }
+
+    function scheduleRareEntityPopups() {
+      if (entityTimerId) clearTimeout(entityTimerId);
+      // Low temperature / unpredictable interval: 26s–58s, ~35% chance to fire
+      const waitMs = 26000 + Math.random() * 32000;
+      entityTimerId = setTimeout(() => {
+        if (dreadEnabled && Math.random() < 0.35) {
+          triggerEntityFlash();
+        }
+        scheduleRareEntityPopups();
+      }, waitMs);
+    }
+
+    function makeDistortionCurve(amount = 85) {
+      const n = 2048;
+      const curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    /**
+     * Background Dark Black-Metal Engine (no YouTube UI/page ever shown!).
+     * Uses public/media/dark_metal.mp3 if placed locally, otherwise synthesizes
+     * raw tremolo-picked drop-D black metal fuzz + blast-beat kick in Web Audio API.
+     */
+    function startDarkMetalEngine() {
+      if (!dreadEnabled || metalStarted) return;
+      metalStarted = true;
+
+      const localEl = document.getElementById('darkMetalAudio');
+      if (mediaStatus && mediaStatus.dark_metal && localEl) {
+        localEl.src = '/media/dark_metal.mp3';
+        localEl.volume = 0.22;
+        localEl.loop = true;
+        localEl.play().catch(() => { metalStarted = false; });
+        return;
+      }
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        metalCtx = new AudioCtx();
+        metalGain = metalCtx.createGain();
+        metalGain.gain.setValueAtTime(0.001, metalCtx.currentTime);
+        metalGain.gain.linearRampToValueAtTime(0.11, metalCtx.currentTime + 2.2);
+        metalGain.connect(metalCtx.destination);
+
+        const shaper = metalCtx.createWaveShaper();
+        shaper.curve = makeDistortionCurve(110);
+        const guitarLp = metalCtx.createBiquadFilter();
+        guitarLp.type = 'lowpass';
+        guitarLp.frequency.value = 1850;
+        shaper.connect(guitarLp);
+        guitarLp.connect(metalGain);
+
+        // Cold abyssal feedback drone
+        const drone = metalCtx.createOscillator();
+        const droneG = metalCtx.createGain();
+        drone.type = 'sawtooth';
+        drone.frequency.value = 36.71; // D1
+        droneG.gain.value = 0.16;
+        drone.connect(droneG); droneG.connect(shaper);
+        drone.start();
+
+        const chords = [73.42, 73.42, 77.78, 65.41, 73.42, 69.30, 58.27, 61.74]; // D minor/dim black metal progression
+        let step = 0;
+
+        // Raw 16th-note tremolo picking (~172 BPM) + double-kick rumble
+        metalTimer = setInterval(() => {
+          if (!metalCtx || metalCtx.state !== 'running' || !dreadEnabled) return;
+          const now = metalCtx.currentTime;
+          const bar = Math.floor(step / 16) % chords.length;
+          const root = chords[bar];
+
+          // Duck slightly whenever narration or OG theme is actively playing
+          const narr = document.getElementById('introNarrationAudio');
+          const theme = document.getElementById('introThemeAudio');
+          const busy = (narr && !narr.paused) || (theme && !theme.paused);
+          metalGain.gain.setTargetAtTime(busy ? 0.025 : 0.11, now, 0.18);
+
+          // Tremolo power chord (root + 5th)
+          [root, root * 1.498].forEach((freq) => {
+            const osc = metalCtx.createOscillator();
+            const g = metalCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(freq, now);
+            g.gain.setValueAtTime(0.085, now);
+            g.gain.exponentialRampToValueAtTime(0.004, now + 0.095);
+            osc.connect(g); g.connect(shaper);
+            osc.start(now); osc.stop(now + 0.1);
+          });
+
+          // Double-kick blast pulse
+          if (step % 2 === 0) {
+            const kick = metalCtx.createOscillator();
+            const kg = metalCtx.createGain();
+            kick.type = 'sine';
+            kick.frequency.setValueAtTime(105, now);
+            kick.frequency.exponentialRampToValueAtTime(32, now + 0.075);
+            kg.gain.setValueAtTime(0.22, now);
+            kg.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            kick.connect(kg); kg.connect(metalGain);
+            kick.start(now); kick.stop(now + 0.09);
+          }
+
+          step += 1;
+        }, 88); // ~172 BPM 16th-note pulse
+      } catch {}
+    }
+
+    function stopDarkMetalEngine() {
+      if (metalTimer) { clearInterval(metalTimer); metalTimer = null; }
+      if (metalCtx) { try { metalCtx.close(); } catch {} metalCtx = null; metalGain = null; }
+      const localEl = document.getElementById('darkMetalAudio');
+      if (localEl) { localEl.pause(); localEl.currentTime = 0; }
+      metalStarted = false;
+    }
+
+    function toggleDreadMode() {
+      dreadEnabled = !dreadEnabled;
+      const btn = document.getElementById('dreadToggleBtn');
+      if (btn) btn.textContent = dreadEnabled ? 'Dread: ON' : 'Dread: OFF';
+      const vig = document.getElementById('dreadVignette');
+      if (vig) vig.classList.toggle('hidden', !dreadEnabled);
+      if (!dreadEnabled) {
+        stopDarkMetalEngine();
+        const w = document.getElementById('anxietyWhisper');
+        if (w) w.textContent = '';
+      } else {
+        startDarkMetalEngine();
+      }
+    }
+
+    // Unlock dark metal cleanly on first user interaction
+    window.addEventListener('pointerdown', () => {
+      if (dreadEnabled && !metalStarted) startDarkMetalEngine();
+    }, { once: true });
+
     (async function init() {
       setFeedSort('hot');
       switchLedgerTab('complaints');
       switchView('portal');
       loadHealthStats();
+      try {
+        const ms = await (await fetch(`${API_BASE}/api/media/status`)).json();
+        mediaStatus = ms;
+        if (Array.isArray(ms.entities) && ms.entities.length) entityImages = ms.entities;
+      } catch {}
+      scheduleRareEntityPopups();
       if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
       const authed = await checkAuthOnBoot();
       if (!authed) {

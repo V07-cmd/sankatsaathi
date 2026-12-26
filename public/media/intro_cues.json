@@ -1,30 +1,31 @@
 {
-  "generated_at": "2026-12-26T16:12:10.474Z",
-  "script_version": "5.0-scary-triple-layer",
+  "generated_at": "2026-12-26T16:49:29.384Z",
+  "script_version": "7.0-extended-theme-cue",
   "used_cloned_voice": true,
   "custom_voice_id": "svc-e7d0f1f2-0bea-4992-932a-2239ee3d55c9",
-  "total_duration_sec": 25.78,
-  "overlap_start_sec": 16.28,
+  "total_duration_sec": 40.82,
+  "overlap_start_sec": 16.84,
+  "theme_start_sec": 19.66,
   "video_cuts": [
     {
       "scene": "crowded_indian_streets",
       "start_sec": 0,
-      "end_sec": 4.06
+      "end_sec": 4.2
     },
     {
       "scene": "illegal_encroachment_construction",
-      "start_sec": 4.06,
-      "end_sec": 8.11
+      "start_sec": 4.2,
+      "end_sec": 8.39
     },
     {
       "scene": "broken_flooded_roads_accidents",
-      "start_sec": 8.11,
-      "end_sec": 12.17
+      "start_sec": 8.39,
+      "end_sec": 12.59
     },
     {
       "scene": "dark_stalled_govt_queues",
-      "start_sec": 12.17,
-      "end_sec": 16.23
+      "start_sec": 12.59,
+      "end_sec": 16.79
     }
   ],
   "cues": [
@@ -32,59 +33,75 @@
       "id": "p1_1",
       "phase": "phase1_female",
       "start_sec": 0,
-      "end_sec": 1.78,
+      "end_sec": 1.91,
       "text": "India. One billion people."
     },
     {
       "id": "p1_2",
       "phase": "phase1_female",
-      "start_sec": 2.46,
-      "end_sec": 5.72,
+      "start_sec": 2.56,
+      "end_sec": 6.74,
       "text": "Yeah, we grew fast. Big cities. Big promises."
     },
     {
       "id": "p1_3",
       "phase": "phase1_female",
-      "start_sec": 6.34,
-      "end_sec": 12.79,
+      "start_sec": 7.34,
+      "end_sec": 12.95,
       "text": "And outside your gate? Same broken roads. Same silent offices. Same excuses."
     },
     {
       "id": "p1_4",
       "phase": "phase1_female",
-      "start_sec": 13.47,
-      "end_sec": 15.88,
+      "start_sec": 13.67,
+      "end_sec": 16.47,
       "text": "Har baar bas ek hi jawaab... \"kal aana.\""
     },
     {
       "id": "phase2_double_morph",
       "beat_id": "p2_1",
       "phase": "phase2_double_morph",
-      "start_sec": 16.46,
-      "end_sec": 18.96,
-      "text": "BAS. BOHOT HO GAYA."
+      "start_sec": 17,
+      "end_sec": 19.66,
+      "text": "Bas... bohot ho gaya."
     },
     {
       "id": "phase2_double_morph",
       "beat_id": "p2_2",
       "phase": "phase2_double_morph",
-      "start_sec": 19.48,
-      "end_sec": 21.72,
-      "text": "Har laparwahi... har jhoothe vaade..."
+      "start_sec": 20.31,
+      "end_sec": 25.04,
+      "text": "Har tooti sadak, har latakte taar, har band daftar ki file..."
     },
     {
       "id": "phase2_double_morph",
       "beat_id": "p2_3",
       "phase": "phase2_double_morph",
-      "start_sec": 22.14,
-      "end_sec": 24.28,
-      "text": "ka chun-chun kar HISAAB hoga."
+      "start_sec": 25.54,
+      "end_sec": 30.64,
+      "text": "Tumhe laga koi nahi dekh raha? Tumhe laga koi hisaab nahi maangega?"
+    },
+    {
+      "id": "phase2_double_morph",
+      "beat_id": "p2_4",
+      "phase": "phase2_double_morph",
+      "start_sec": 31.16,
+      "end_sec": 36.56,
+      "text": "Har laparwahi, har jhoothe vaade, har sign kiye gaye ghotaale ka..."
+    },
+    {
+      "id": "phase2_double_morph",
+      "beat_id": "p2_5",
+      "phase": "phase2_double_morph",
+      "start_sec": 37.01,
+      "end_sec": 39.4,
+      "text": "chun-chun kar hisaab hoga."
     },
     {
       "id": "fade_to_black_gate",
       "phase": "gate",
-      "start_sec": 25.78,
-      "duration_sec": 9.32
+      "start_sec": 40.82,
+      "duration_sec": 23.82
     }
   ]
 }
