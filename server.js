@@ -44,6 +44,7 @@ const {
   listSignals
 } = require('./lib/signals');
 const { handleChatTurn } = require('./lib/chatbot');
+const { buildFeed, voteFeedItem, addFeedComment, createFeedPost } = require('./lib/feed');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -376,6 +377,41 @@ app.get('/api/signals', (req, res) => {
     llm_calls: 0,
     signals
   });
+});
+
+// ---------------------------------------------------------------------------
+// Zero-Token Reddit-Style Civic Feed Endpoints
+// ---------------------------------------------------------------------------
+app.get('/api/feed', (req, res) => {
+  const { sort, community } = req.query;
+  return res.json(buildFeed({ sort, community }));
+});
+
+app.post('/api/feed/post', (req, res) => {
+  try {
+    const result = createFeedPost(req.body || {}, routingRules);
+    return res.status(201).json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Could not create post.' });
+  }
+});
+
+app.post('/api/feed/:id/vote', (req, res) => {
+  try {
+    const delta = req.body?.delta !== undefined ? Number(req.body.delta) : 1;
+    return res.json(voteFeedItem(req.params.id, delta));
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Vote failed.' });
+  }
+});
+
+app.post('/api/feed/:id/comment', (req, res) => {
+  try {
+    const { author, text } = req.body || {};
+    return res.status(201).json(addFeedComment(req.params.id, { author, text }));
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Comment failed.' });
+  }
 });
 
 app.post('/api/signals/scan', async (req, res) => {

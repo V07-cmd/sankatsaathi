@@ -302,6 +302,14 @@
           Typewriter
         </button>
         <button
+          id="tabBtnFeed"
+          onclick="switchTab('feed')"
+          class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Feed
+        </button>
+        <button
           id="tabBtnReport"
           onclick="switchTab('report')"
           class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
@@ -349,15 +357,18 @@
 
     <!-- Mobile Tab Switcher -->
     <div class="md:hidden border-t border-slate-200/70 px-4 py-2 bg-white">
-      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+      <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
         <button id="tabBtnChatMobile" onclick="switchTab('chat')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">
-          Typewriter
+          Desk
+        </button>
+        <button id="tabBtnFeedMobile" onclick="switchTab('feed')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">
+          Feed
         </button>
         <button id="tabBtnReportMobile" onclick="switchTab('report')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">
           Form
         </button>
-        <button id="tabBtnTrackerMobile" onclick="switchTab('tracker')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5">
-          Tracker
+        <button id="tabBtnTrackerMobile" onclick="switchTab('tracker')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1">
+          Track
           <span id="trackerCountBadgeMobile" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">2</span>
         </button>
       </div>
@@ -649,6 +660,71 @@
 
       <!-- Ticket Rows -->
       <div id="trackerList" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FEED: SIMPLE REDDIT-STYLE CIVIC FEED (ZERO LLM TOKENS)                -->
+    <!-- ===================================================================== -->
+    <section id="panelFeed" class="hidden max-w-3xl mx-auto space-y-3">
+      <!-- Top Control Strip -->
+      <div class="bg-white border border-slate-300 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-1" id="feedSortBtns">
+          <button type="button" data-sort="hot" onclick="setFeedSort('hot')" class="feed-sort-btn px-2.5 py-1 font-bold border border-slate-900 bg-slate-900 text-white">Hot</button>
+          <button type="button" data-sort="new" onclick="setFeedSort('new')" class="feed-sort-btn px-2.5 py-1 font-bold border border-slate-200 text-slate-700 hover:bg-slate-100">New</button>
+          <button type="button" data-sort="top" onclick="setFeedSort('top')" class="feed-sort-btn px-2.5 py-1 font-bold border border-slate-200 text-slate-700 hover:bg-slate-100">Top</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="feedCommunitySelect" onchange="loadFeed()" class="px-2 py-1 border border-slate-300 bg-white text-xs text-slate-800">
+            <option value="all">c/all</option>
+            <option value="municipal">c/municipal</option>
+            <option value="electricity">c/electricity</option>
+            <option value="pwd">c/pwd</option>
+            <option value="traffic">c/traffic</option>
+            <option value="ration_pds">c/ration_pds</option>
+            <option value="signals">c/signals (RSS)</option>
+            <option value="complaints">c/complaints</option>
+          </select>
+          <button type="button" onclick="document.getElementById('feedComposer').classList.toggle('hidden')" class="px-2.5 py-1 border border-slate-900 bg-white hover:bg-slate-100 font-bold text-slate-900">
+            + Post
+          </button>
+          <button type="button" onclick="loadFeed()" class="px-2 py-1 border border-slate-300 hover:bg-slate-100 text-slate-600" title="Refresh feed">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Minimal Collapsible New Post Composer -->
+      <form id="feedComposer" onsubmit="submitFeedPost(event)" class="hidden bg-white border border-slate-300 p-3 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800">Create Post (0 LLM tokens)</span>
+          <button type="button" onclick="document.getElementById('feedComposer').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">Close</button>
+        </div>
+        <input id="feedPostTitle" type="text" required placeholder="Title (e.g., Streetlight out near Sector 5 bus stand)" class="w-full px-2.5 py-1.5 border border-slate-300 text-xs focus:outline-none focus:border-slate-900" />
+        <textarea id="feedPostBody" rows="2" placeholder="Optional details..." class="w-full px-2.5 py-1.5 border border-slate-300 text-xs focus:outline-none focus:border-slate-900"></textarea>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="feedPostLocation" type="text" placeholder="Location (optional)" class="flex-1 min-w-[140px] px-2.5 py-1.5 border border-slate-300 text-xs" />
+          <select id="feedPostDept" class="px-2 py-1.5 border border-slate-300 text-xs bg-white">
+            <option value="auto">Auto community</option>
+            <option value="municipal">c/municipal</option>
+            <option value="electricity">c/electricity</option>
+            <option value="pwd">c/pwd</option>
+            <option value="traffic">c/traffic</option>
+            <option value="ration_pds">c/ration_pds</option>
+          </select>
+          <button type="submit" class="px-3 py-1.5 bg-slate-900 text-white font-bold">Post</button>
+        </div>
+        <p id="feedPostError" class="hidden text-[11px] text-rose-700 font-semibold"></p>
+      </form>
+
+      <!-- Meta Status Line -->
+      <div class="flex items-center justify-between text-[11px] text-slate-500 px-0.5">
+        <span id="feedMetaText">Loading feed...</span>
+        <span>0 LLM tokens · live local JSON</span>
+      </div>
+
+      <!-- Feed List -->
+      <div id="feedList" class="space-y-2"></div>
     </section>
 
     <!-- ===================================================================== -->
@@ -1484,11 +1560,13 @@ Concerned Citizen
       const reportPanel = document.getElementById('panelReport');
       const trackerPanel = document.getElementById('panelTracker');
       const chatPanel = document.getElementById('panelChat');
+      const feedPanel = document.getElementById('panelFeed');
       const footer = document.getElementById('appFooter');
 
       reportPanel.classList.toggle('hidden', tab !== 'report');
       trackerPanel.classList.toggle('hidden', tab !== 'tracker');
       if (chatPanel) chatPanel.classList.toggle('hidden', tab !== 'chat');
+      if (feedPanel) feedPanel.classList.toggle('hidden', tab !== 'feed');
       if (footer) footer.classList.toggle('hidden', tab === 'chat');
       const isTerm = tab === 'report' || tab === 'tracker';
       document.body.classList.toggle('desk-mode', tab === 'chat');
@@ -1509,6 +1587,11 @@ Concerned Citizen
         chatBtn.className =
           `tab-btn px-4 py-1.5 ${isTerm ? 'rounded-none font-mono text-xs' : 'rounded-lg text-sm'} font-semibold transition-all flex items-center gap-2 ${tab === 'chat' ? activeDesktop : inactiveDesktop}`;
       }
+      const feedBtn = document.getElementById('tabBtnFeed');
+      if (feedBtn) {
+        feedBtn.className =
+          `tab-btn px-4 py-1.5 ${isTerm ? 'rounded-none font-mono text-xs' : 'rounded-lg text-sm'} font-semibold transition-all flex items-center gap-2 ${tab === 'feed' ? activeDesktop : inactiveDesktop}`;
+      }
       document.getElementById('tabBtnReport').className =
         `tab-btn px-4 py-1.5 ${isTerm ? 'rounded-none font-mono text-xs' : 'rounded-lg text-sm'} font-semibold transition-all flex items-center gap-2 ${tab === 'report' ? activeDesktop : inactiveDesktop}`;
       document.getElementById('tabBtnTracker').className =
@@ -1519,13 +1602,21 @@ Concerned Citizen
         chatBtnM.className =
           `tab-btn-m py-2 ${isTerm ? 'rounded-none font-mono' : 'rounded-lg'} text-xs font-bold transition-all ${tab === 'chat' ? activeDesktop : inactiveDesktop}`;
       }
+      const feedBtnM = document.getElementById('tabBtnFeedMobile');
+      if (feedBtnM) {
+        feedBtnM.className =
+          `tab-btn-m py-2 ${isTerm ? 'rounded-none font-mono' : 'rounded-lg'} text-xs font-bold transition-all ${tab === 'feed' ? activeDesktop : inactiveDesktop}`;
+      }
       document.getElementById('tabBtnReportMobile').className =
         `tab-btn-m py-2 ${isTerm ? 'rounded-none font-mono' : 'rounded-lg'} text-xs font-bold transition-all ${tab === 'report' ? activeDesktop : inactiveDesktop}`;
       document.getElementById('tabBtnTrackerMobile').className =
-        `tab-btn-m py-2 ${isTerm ? 'rounded-none font-mono' : 'rounded-lg'} text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'tracker' ? activeDesktop : inactiveDesktop}`;
+        `tab-btn-m py-2 ${isTerm ? 'rounded-none font-mono' : 'rounded-lg'} text-xs font-bold transition-all flex items-center justify-center gap-1 ${tab === 'tracker' ? activeDesktop : inactiveDesktop}`;
 
       if (tab === 'tracker') {
         renderTracker();
+      }
+      if (tab === 'feed') {
+        loadFeed();
       }
       if (tab === 'chat' && !chatInitialized) {
         initChatSession();
@@ -3087,6 +3178,192 @@ Concerned Citizen
         setDevFeedback(`Save failed: ${err.message}`, true);
       } finally {
         if (btn) btn.disabled = false;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // Zero-Token Reddit-Style Civic Feed (/api/feed)
+    // -----------------------------------------------------------------------
+    let feedSort = 'hot';
+    const openFeedComments = {};
+
+    function setFeedSort(sort) {
+      feedSort = sort;
+      document.querySelectorAll('.feed-sort-btn').forEach((btn) => {
+        const active = btn.dataset.sort === sort;
+        btn.className = active
+          ? 'feed-sort-btn px-2.5 py-1 font-bold border border-slate-900 bg-slate-900 text-white'
+          : 'feed-sort-btn px-2.5 py-1 font-bold border border-slate-200 text-slate-700 hover:bg-slate-100';
+      });
+      loadFeed();
+    }
+
+    function timeAgoSimple(iso) {
+      const ts = Date.parse(iso || '');
+      if (!Number.isFinite(ts)) return '';
+      const mins = Math.max(1, Math.floor((Date.now() - ts) / 60000));
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
+    }
+
+    async function loadFeed() {
+      const listEl = document.getElementById('feedList');
+      const metaEl = document.getElementById('feedMetaText');
+      const comm = document.getElementById('feedCommunitySelect')?.value || 'all';
+      if (!listEl) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/feed?sort=${encodeURIComponent(feedSort)}&community=${encodeURIComponent(comm)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+
+        if (metaEl) {
+          metaEl.textContent = `${data.count} post${data.count === 1 ? '' : 's'} · sort: ${data.sort} · c/${data.community}`;
+        }
+
+        if (!data.posts || data.posts.length === 0) {
+          listEl.innerHTML = `<div class="bg-white border border-slate-300 p-6 text-center text-xs text-slate-500">No posts in c/${escapeHtml(data.community)} yet. Click <strong>+ Post</strong> above or file a complaint in Typewriter.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = data.posts.map((p) => {
+          const isOpen = Boolean(openFeedComments[p.id]);
+          const tagsHtml = (p.tags || []).map((t) => `<span class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 text-[10px] font-bold text-slate-700">${escapeHtml(t)}</span>`).join(' ');
+          const commentsHtml = (p.comments || []).map((c) => `
+            <div class="border-l-2 border-slate-200 pl-2.5 py-1 text-xs">
+              <div class="text-[10px] text-slate-500"><strong>${escapeHtml(c.author)}</strong> · ${escapeHtml(timeAgoSimple(c.created_at))}</div>
+              <p class="text-slate-800 whitespace-pre-wrap">${escapeHtml(c.text)}</p>
+            </div>`).join('');
+
+          return `
+            <article class="bg-white border border-slate-300 flex hover:border-slate-400 transition-colors">
+              <!-- Vote Rail -->
+              <div class="w-11 shrink-0 bg-slate-50 border-r border-slate-200 flex flex-col items-center justify-start py-2.5 gap-0.5 text-xs select-none">
+                <button type="button" onclick="voteFeedPost('${escapeHtml(p.id)}', 1)" class="text-slate-500 hover:text-slate-900 font-bold leading-none px-1" title="Upvote">▲</button>
+                <span class="font-bold text-slate-800 text-[11px]">${Number(p.votes) || 0}</span>
+                <button type="button" onclick="voteFeedPost('${escapeHtml(p.id)}', -1)" class="text-slate-400 hover:text-slate-800 font-bold leading-none px-1" title="Downvote">▼</button>
+              </div>
+
+              <!-- Post Body -->
+              <div class="flex-1 min-w-0 p-3 space-y-1.5">
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                  <strong class="text-slate-900">${escapeHtml(p.community)}</strong>
+                  <span>·</span>
+                  <span>${escapeHtml(p.author)}</span>
+                  <span>·</span>
+                  <span>${escapeHtml(timeAgoSimple(p.created_at))}</span>
+                  ${p.location ? `<span>· ${escapeHtml(p.location)}</span>` : ''}
+                  ${p.asset_id ? `<span class="font-mono text-slate-700">${escapeHtml(p.asset_id)}</span>` : ''}
+                </div>
+
+                <h3 class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(p.title)}</h3>
+                ${p.body ? `<p class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(p.body)}</p>` : ''}
+
+                <div class="flex flex-wrap items-center gap-1.5 pt-0.5">${tagsHtml}</div>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1 text-[11px] font-bold text-slate-500">
+                  <button type="button" onclick="toggleFeedComments('${escapeHtml(p.id)}')" class="hover:text-slate-900">${p.comment_count} Comment${p.comment_count === 1 ? '' : 's'}</button>
+                  <button type="button" data-copy="${escapeHtml(p.id)}" onclick="copyText(this.dataset.copy, 'Post ID copied')" class="hover:text-slate-900">Copy ID</button>
+                  ${p.source_url ? `<a href="${escapeHtml(p.source_url)}" target="_blank" rel="noopener noreferrer" class="hover:text-slate-900 underline">Source</a>` : ''}
+                  ${p.kind === 'complaint' && (p.escalation_stage || 1) < 4 ? `<button type="button" onclick="escalateFromFeed('${escapeHtml(p.id)}')" class="text-rose-700 hover:underline">Escalate</button>` : ''}
+                </div>
+
+                <!-- Inline Comments Thread -->
+                ${isOpen ? `
+                  <div class="pt-2 mt-2 border-t border-slate-200 space-y-2">
+                    ${commentsHtml || '<p class="text-[11px] text-slate-400">No comments yet.</p>'}
+                    <form onsubmit="submitFeedComment(event, '${escapeHtml(p.id)}')" class="flex gap-1.5 pt-1">
+                      <input type="text" name="comment" required placeholder="Add a comment..." class="flex-1 px-2 py-1 border border-slate-300 text-xs focus:outline-none focus:border-slate-900" />
+                      <button type="submit" class="px-2.5 py-1 bg-slate-900 text-white text-[11px] font-bold">Reply</button>
+                    </form>
+                  </div>` : ''}
+              </div>
+            </article>`;
+        }).join('');
+      } catch (err) {
+        if (metaEl) metaEl.textContent = 'Feed offline';
+        listEl.innerHTML = `<div class="bg-white border border-rose-300 p-4 text-xs text-rose-700">Could not load /api/feed (${escapeHtml(err.message)}). Make sure <code>npm start</code> is running.</div>`;
+      }
+    }
+
+    async function voteFeedPost(id, delta) {
+      await fetch(`${API_BASE}/api/feed/${encodeURIComponent(id)}/vote`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ delta })
+      });
+      loadFeed();
+    }
+
+    function toggleFeedComments(id) {
+      openFeedComments[id] = !openFeedComments[id];
+      loadFeed();
+    }
+
+    async function submitFeedComment(event, id) {
+      event.preventDefault();
+      const input = event.target.querySelector('input[name="comment"]');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+      const res = await fetch(`${API_BASE}/api/feed/${encodeURIComponent(id)}/comment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        showToast(d.error || 'Comment rejected');
+        return;
+      }
+      openFeedComments[id] = true;
+      loadFeed();
+    }
+
+    async function submitFeedPost(event) {
+      event.preventDefault();
+      const errEl = document.getElementById('feedPostError');
+      if (errEl) errEl.classList.add('hidden');
+      const payload = {
+        title: document.getElementById('feedPostTitle').value.trim(),
+        body: document.getElementById('feedPostBody').value.trim(),
+        location: document.getElementById('feedPostLocation').value.trim(),
+        department: document.getElementById('feedPostDept').value
+      };
+      const res = await fetch(`${API_BASE}/api/feed/post`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        if (errEl) {
+          errEl.textContent = data.error || 'Could not create post.';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+      document.getElementById('feedPostTitle').value = '';
+      document.getElementById('feedPostBody').value = '';
+      document.getElementById('feedPostLocation').value = '';
+      document.getElementById('feedComposer').classList.add('hidden');
+      showToast('Post published (0 LLM tokens)');
+      loadFeed();
+    }
+
+    async function escalateFromFeed(ticketId) {
+      const res = await fetch(`${API_BASE}/api/escalate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticket_id: ticketId, skip_tts: true })
+      });
+      if (res.ok) {
+        const d = await res.json();
+        showToast(`Escalated ${ticketId} -> Stage ${d.escalation_stage}`);
+        loadFeed();
+      } else {
+        showToast('Escalation failed');
       }
     }
 
