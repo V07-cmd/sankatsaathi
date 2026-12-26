@@ -2897,10 +2897,18 @@ Concerned Citizen
             </div>`).join('')}</div>`;
         }
 
+        const stamp =
+          data.mode === 'CHAT'
+            ? 'CHAT'
+            : data.mode === 'DRAFT_COMPLAINT'
+              ? `COMPLAINT · ${(data.action_taken || 'draft').replace(/_/g, ' ')}`
+              : data.mode === 'TASK'
+                ? `TASK · ${(data.action_taken || 'run').replace(/_/g, ' ')}`
+                : (data.action_taken || '').replace(/_/g, ' ');
         const isImportant = Boolean(data.report || data.escalation || data.data || data.action_taken === 'greet');
         await appendTypedEntry('bot', data.reply || 'Done.', cardHtml, {
           animate: true,
-          stampLabel: (data.action_taken || '').replace(/_/g, ' '),
+          stampLabel: stamp,
           bellOnDone: isImportant
         });
         renderChatQuickReplies(data.quick_replies || []);
