@@ -232,5 +232,23 @@
     "dispatch_mode": "simulated",
     "smtp_message_id": null,
     "dispatch_note": null
+  },
+  {
+    "outbox_id": "OB-1798301358566-364",
+    "dispatched_at": "2026-12-26T16:09:18.566Z",
+    "ticket_id": "SS-2026-1539",
+    "department_id": "electricity",
+    "asset_id": "TR-W21-104",
+    "ward": "Ward 21",
+    "stage": 3,
+    "type": "escalation",
+    "recipient_name": "Rajeev Nair",
+    "recipient_role": "Executive Engineer, Central Power Circle",
+    "recipient_email": "ee.central@discom.gov.in",
+    "subject": "Escalation Notice: Persistent Power Supply Failures in Ward 21 (Ticket SS-2026-1539; Asset TR-W21-104) – VoltGrid Electricals Co.",
+    "body": "Dear Shri Rajeev Nair, Executive Engineer, Central Power Circle,\n\nThis is to formally notify you that despite three prior unresolved complaints, the electricity supply issue in Park Street, Ward 21 (Asset ID: TR-W21-104), remains unaddressed under Ticket ID SS-2026-1539. The contractor, VoltGrid Electricals Co., has failed to restore reliable service within the stipulated 24-hour SLA, resulting in repeated disruptions that now constitute a clear public safety liability and expose the DISCOM to regulatory accountability.\n\nGiven the 2 documented traffic incidents and the impact on 36 affected citizens, you are hereby directed to ensure a physical inspection of the asset within 48 hours and submit a root-cause remediation report. Continued non-compliance will compel us to escalate this matter to the higher regulatory authority for disciplinary action against the defaulting contractor.",
+    "dispatch_mode": "simulated",
+    "smtp_message_id": null,
+    "dispatch_note": null
   }
 ]

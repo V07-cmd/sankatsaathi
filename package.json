@@ -5,7 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "voice:clone": "node scripts/clone_voice.js",
+    "voice:intro": "node scripts/generate_intro_audio.js"
   },
   "engines": {
     "node": ">=18.0.0"

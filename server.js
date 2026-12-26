@@ -45,6 +45,13 @@ const {
 } = require('./lib/signals');
 const { handleChatTurn } = require('./lib/chatbot');
 const { buildFeed, voteFeedItem, addFeedComment, createFeedPost } = require('./lib/feed');
+const {
+  registerUser,
+  loginUser,
+  getUserFromRequest,
+  setSessionCookie,
+  clearSessionCookie
+} = require('./lib/auth');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -68,6 +75,7 @@ const LANGUAGE_MAP = {
 app.use(cors());
 app.use(express.json({ limit: '4mb' }));
 app.use(express.urlencoded({ extended: true, limit: '4mb' }));
+app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.static(__dirname));
 
 const upload = multer({
@@ -162,6 +170,55 @@ app.get('/api/health', (req, res) => {
 
 app.get('/api/rules', (req, res) => {
   res.json(routingRules);
+});
+
+// ---------------------------------------------------------------------------
+// Intro Media Availability Status (avoids noisy 404s before media is built)
+// ---------------------------------------------------------------------------
+app.get('/api/media/status', (req, res) => {
+  const mediaDir = path.join(__dirname, 'public', 'media');
+  const has = (name) => fs.existsSync(path.join(mediaDir, name));
+  res.json({
+    civic_montage: has('civic_montage.mp4'),
+    justice_montage: has('justice_montage.mp4'),
+    theme: has('theme.mp3'),
+    intro_narration: has('intro_narration.mp3'),
+    intro_cues: has('intro_cues.json')
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Secure Auth Endpoints (Salted scrypt + HMAC HttpOnly Session Cookie)
+// ---------------------------------------------------------------------------
+app.post('/api/auth/register', (req, res) => {
+  try {
+    const user = registerUser(req.body || {});
+    setSessionCookie(res, user.user_id);
+    return res.status(201).json({ ok: true, user });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Registration failed.' });
+  }
+});
+
+app.post('/api/auth/login', (req, res) => {
+  try {
+    const user = loginUser(req.body || {});
+    setSessionCookie(res, user.user_id);
+    return res.json({ ok: true, user });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Login failed.' });
+  }
+});
+
+app.get('/api/auth/me', (req, res) => {
+  const user = getUserFromRequest(req);
+  if (!user) return res.status(401).json({ authenticated: false, user: null });
+  return res.json({ authenticated: true, user });
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  clearSessionCookie(res);
+  return res.json({ ok: true });
 });
 
 // ---------------------------------------------------------------------------
@@ -1026,8 +1083,9 @@ app.post(
       const audioFile = req.files?.audio?.[0] || null;
       const photoFile = req.files?.photo?.[0] || null;
       const sessionId = (req.body.session_id || '').trim() || null;
+      const authUser = getUserFromRequest(req);
       const message = (req.body.message || req.body.text || '').trim();
-      const location = (req.body.location || '').trim();
+      const location = (req.body.location || '').trim() || authUser?.address || '';
       const rawLang = String(req.body.language_code || 'auto').trim();
       const languageCode = rawLang === 'auto' ? 'auto' : normalizeLanguageCode(rawLang, 'auto');
       const confirm = parseBooleanFlag(req.body.confirm);
@@ -1091,8 +1149,9 @@ app.post(
     try {
       const audioFile = req.files?.audio?.[0] || null;
       const photoFile = req.files?.photo?.[0] || null;
+      const authUser = getUserFromRequest(req);
       const rawText = (req.body.text || '').trim();
-      const location = (req.body.location || '').trim() || 'Location not specified';
+      const location = (req.body.location || '').trim() || authUser?.address || 'Location not specified';
       const explicitAssetId = (req.body.asset_id || '').trim() || null;
       const languageCode = normalizeLanguageCode(req.body.language_code);
       const forceLlm = parseBooleanFlag(req.body.force_llm);
