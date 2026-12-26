@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SankatSaathi — Voice & Photo Civic Complaint Router | Powered by Sarvam AI</title>
+  <title>SankatSaathi — Civic Dispatch Typewriter | Powered by Sarvam AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Special+Elite&display=swap"
     rel="stylesheet"
   />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -85,6 +85,86 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Archival Typewriter Desk Theme (active on first page) */
+    body.desk-mode {
+      background-color: #ece6d9;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(255, 252, 244, 0.75) 0%, transparent 50%),
+        radial-gradient(circle at 80% 10%, rgba(214, 202, 180, 0.45) 0%, transparent 55%),
+        repeating-linear-gradient(0deg, rgba(120, 105, 82, 0.025) 0px, rgba(120, 105, 82, 0.025) 1px, transparent 1px, transparent 3px);
+      color: #1f1c18;
+    }
+    .font-typewriter {
+      font-family: "Courier Prime", "Noto Sans Devanagari", "Noto Sans Bengali", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .font-stamp {
+      font-family: "Special Elite", "Courier Prime", serif;
+    }
+    .paper-sheet {
+      background-color: #faf6ed;
+      background-image:
+        linear-gradient(90deg, transparent 0px, transparent 48px, rgba(185, 28, 28, 0.14) 48px, rgba(185, 28, 28, 0.14) 49px, transparent 49px),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          rgba(120, 107, 86, 0.09) 31px,
+          rgba(120, 107, 86, 0.09) 32px
+        );
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 18px 40px -22px rgba(42, 34, 22, 0.35),
+        0 2px 6px rgba(42, 34, 22, 0.08);
+      border: 1px solid rgba(154, 138, 112, 0.38);
+    }
+    @media (max-width: 640px) {
+      .paper-sheet {
+        background-image:
+          repeating-linear-gradient(
+            to bottom,
+            transparent 0px,
+            transparent 31px,
+            rgba(120, 107, 86, 0.08) 31px,
+            rgba(120, 107, 86, 0.08) 32px
+          );
+      }
+    }
+    .rubber-stamp {
+      border: 1.5px solid currentColor;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      transform: rotate(-1.6deg);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .tw-caret {
+      display: inline-block;
+      width: 0.55em;
+      height: 1.05em;
+      background-color: #b91c1c;
+      vertical-align: -0.14em;
+      margin-left: 2px;
+      animation: caretBlink 0.85s steps(1, end) infinite;
+    }
+    @keyframes stampDown {
+      0% { opacity: 0; transform: scale(1.06) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .stamp-in {
+      animation: stampDown 0.24s cubic-bezier(0.2, 0.85, 0.35, 1) both;
+    }
+    .tw-entry-line {
+      line-height: 1.75;
+    }
+    .paper-roller {
+      height: 10px;
+      background: linear-gradient(180deg, #2c2825 0%, #524c45 38%, #1e1b18 100%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -120,12 +200,20 @@
       <!-- Desktop Tab Switcher -->
       <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" aria-label="Primary">
         <button
+          id="tabBtnChat"
+          onclick="switchTab('chat')"
+          class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          Typewriter
+        </button>
+        <button
           id="tabBtnReport"
           onclick="switchTab('report')"
           class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-          Report Issue
+          Report Form
         </button>
         <button
           id="tabBtnTracker"
@@ -133,13 +221,22 @@
           class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          Tracker Dashboard
+          Tracker
           <span id="trackerCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">2</span>
         </button>
       </nav>
 
-      <!-- Live / Mock Toggle -->
+      <!-- Dev Keys + Live / Mock Toggle -->
       <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="openDevKeysModal()"
+          class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition"
+          title="Configure your own Sarvam AI or SMTP API keys locally"
+        >
+          <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+          <span class="hidden sm:inline">Dev Keys</span>
+        </button>
         <button
           id="apiModeToggle"
           type="button"
@@ -158,9 +255,12 @@
 
     <!-- Mobile Tab Switcher -->
     <div class="md:hidden border-t border-slate-200/70 px-4 py-2 bg-white">
-      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+        <button id="tabBtnChatMobile" onclick="switchTab('chat')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">
+          Typewriter
+        </button>
         <button id="tabBtnReportMobile" onclick="switchTab('report')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">
-          Report Issue
+          Form
         </button>
         <button id="tabBtnTrackerMobile" onclick="switchTab('tracker')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5">
           Tracker
@@ -519,13 +619,135 @@
       <div id="trackerList" class="space-y-4"></div>
     </section>
 
+    <!-- ===================================================================== -->
+    <!-- FIRST PAGE: CIVIC DISPATCH TYPEWRITER (ACTION AGENT)                  -->
+    <!-- ===================================================================== -->
+    <section id="panelChat" class="pb-40">
+      <div class="max-w-3xl mx-auto">
+
+        <!-- Compact Typewriter Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
+          <div class="flex items-center gap-2 text-xs font-typewriter text-[#4b4338]">
+            <span class="rubber-stamp inline-block px-2 py-0.5 text-[10px] font-bold text-[#b91c1c]">LIVE DESK</span>
+            <span id="chatStepLabel" class="font-bold uppercase tracking-wide text-[#2c261f]">ready</span>
+            <span id="chatLangBadge" class="px-1.5 py-0.5 border border-[#b6a68c] bg-[#faf6ed] text-[10px] font-bold text-[#4b4338]">EN</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="twSoundBtn"
+              onclick="toggleTypewriterSound()"
+              class="px-2.5 py-1 rounded border border-[#b6a68c] bg-[#faf6ed] hover:bg-[#f2ebdc] text-[11px] font-typewriter font-bold text-[#2c261f] flex items-center gap-1.5 transition"
+              title="Toggle mechanical typewriter sound effects"
+            >
+              <span id="twSoundDot" class="w-1.5 h-1.5 rounded-full bg-[#166534]"></span>
+              <span id="twSoundLabel">Sound: ON</span>
+            </button>
+            <select
+              id="chatLangSelect"
+              onchange="chatLanguageMode = this.value"
+              class="px-2 py-1 rounded border border-[#b6a68c] bg-[#faf6ed] text-[11px] font-typewriter font-bold text-[#2c261f] focus:outline-none focus:border-[#b91c1c]"
+              title="Chat language (Auto defaults to English and detects Hindi/Bengali)"
+            >
+              <option value="auto" selected>Auto (EN)</option>
+              <option value="en-IN">English</option>
+              <option value="hi-IN">हिन्दी</option>
+              <option value="bn-IN">বাংলা</option>
+            </select>
+            <button
+              type="button"
+              onclick="resetChatSession()"
+              class="px-2.5 py-1 rounded border border-[#b6a68c] bg-[#faf6ed] hover:bg-[#f2ebdc] text-[11px] font-typewriter font-bold text-[#5c5142] transition"
+            >
+              New Sheet
+            </button>
+          </div>
+        </div>
+
+        <!-- Archival Paper Sheet -->
+        <div class="paper-roller rounded-t-md"></div>
+        <article
+          id="typewriterSheet"
+          class="paper-sheet rounded-b-sm px-5 sm:pl-16 sm:pr-10 py-8 min-h-[58vh] cursor-text"
+          onclick="finishActiveTyping()"
+        >
+          <!-- Letterhead -->
+          <header class="border-b-2 border-[#2c261f]/80 pb-4 mb-6 font-typewriter">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="font-stamp text-xl sm:text-2xl tracking-wider text-[#1f1c18]">
+                SANKATSAATHI DISPATCH SHEET
+              </h2>
+              <span id="twDateStamp" class="text-[11px] uppercase tracking-widest text-[#6b5e4d]"></span>
+            </div>
+            <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5e5344]">
+              <span>Ref: <span id="chatSessionLabel" class="font-bold text-[#2c261f]">NEW-SHEET</span></span>
+              <span>Civic Registry · Clustering · RSS Scanner · 4-Stage RTI</span>
+            </div>
+          </header>
+
+          <!-- Continuous Typed Dispatch Log -->
+          <div id="chatMessages" class="space-y-6 font-typewriter text-[14.5px] sm:text-[15px] text-[#1f1c18]"></div>
+
+          <!-- Paper Margin End Indicator -->
+          <div id="twTypingStatus" class="hidden mt-5 text-[11px] font-typewriter italic text-[#7a6d59]">
+            [typing… click sheet or press Esc to finish instantly]
+          </div>
+        </article>
+      </div>
+
+      <!-- Sticky Bottom Typewriter Carriage Bar -->
+      <div id="twCarriageBar" class="fixed bottom-0 inset-x-0 z-30 border-t-2 border-[#2c261f] bg-[#e5dcc9]/95 backdrop-blur-md">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 pt-2.5 pb-3 space-y-2">
+          <!-- Concise Action Chips -->
+          <div id="chatQuickReplies" class="flex flex-wrap gap-1.5"></div>
+
+          <form id="chatForm" onsubmit="sendChatMessage(event)" class="flex items-center gap-2">
+            <label
+              class="px-2.5 py-2.5 rounded border border-[#9f8f76] bg-[#faf6ed] hover:bg-[#f1e8d6] text-xs font-typewriter font-bold text-[#2c261f] cursor-pointer shrink-0 transition"
+              title="Attach optional photo evidence"
+            >
+              + Photo
+              <input id="chatPhotoInput" type="file" accept="image/*" class="sr-only" onchange="onChatPhotoSelected(this)" />
+            </label>
+            <span id="chatPhotoTag" class="hidden text-[11px] font-typewriter font-bold text-[#166534] bg-[#eef7ef] border border-[#86efac] px-2 py-1 rounded shrink-0"></span>
+            <input
+              id="chatInput"
+              type="text"
+              autocomplete="off"
+              onkeydown="handleTypewriterInputKey(event)"
+              placeholder="Type a complaint, ask who built an asset, scan news, or draft an RTI..."
+              class="flex-1 px-3.5 py-2.5 rounded border border-[#8e7f67] bg-[#faf6ed] font-typewriter text-sm text-[#1f1c18] placeholder:text-[#867966] focus:outline-none focus:border-[#b91c1c] focus:ring-1 focus:ring-[#b91c1c]/40"
+            />
+            <button
+              type="submit"
+              id="chatSendBtn"
+              class="px-4 py-2.5 rounded bg-[#b91c1c] hover:bg-[#991b1b] active:translate-y-[1px] text-[#faf6ed] font-typewriter text-xs font-bold tracking-wider uppercase shadow-sm transition shrink-0 disabled:opacity-50"
+            >
+              Return ↵
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
   </main>
 
+  <!-- Floating Quick-Return to Typewriter Button (shown only on other tabs) -->
+  <button
+    id="fabChatBtn"
+    type="button"
+    onclick="switchTab('chat')"
+    class="hidden fixed bottom-5 left-5 z-40 px-4 py-2.5 rounded-full bg-[#1f1c18] hover:bg-[#363029] text-[#faf6ed] font-typewriter text-xs font-bold shadow-lift flex items-center gap-2 transition"
+    title="Back to SankatSaathi Typewriter Desk"
+  >
+    Typewriter Desk
+  </button>
+
   <!-- Minimal Footer -->
-  <footer class="border-t border-slate-200/80 bg-white/70 py-4 mt-10">
+  <footer id="appFooter" class="border-t border-slate-200/80 bg-white/70 py-4 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p><strong class="text-slate-700">SankatSaathi</strong> · Voice-and-photo-first civic grievance routing for India</p>
-      <p>Powered by <span class="font-semibold text-slate-700">Sarvam AI</span> (<code class="font-mono">saaras:v1</code> · <code class="font-mono">sarvam-m</code> · <code class="font-mono">bulbul:v1</code>)</p>
+      <p><strong class="text-slate-700">SankatSaathi</strong> · Civic grievance action desk for India</p>
+      <p>Powered by <span class="font-semibold text-slate-700">Sarvam AI</span> (<code class="font-mono">saaras:v1</code> · <code class="font-mono">sarvam-105b-conversations</code> · <code class="font-mono">bulbul:v3</code>)</p>
     </div>
   </footer>
 
@@ -533,6 +755,83 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lift flex items-center gap-2 animate-in">
     <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
     <span id="toastText"></span>
+  </div>
+
+  <!-- Compact Local Dev Keys Modal -->
+  <div id="devKeysModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4" onclick="if(event.target===this) closeDevKeysModal()">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lift overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Dev Space · Local API Keys</h3>
+          <p class="text-[11px] text-slate-500">Plug in your own keys if you cloned this repo (localhost only).</p>
+        </div>
+        <button type="button" onclick="closeDevKeysModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-1">&times;</button>
+      </div>
+
+      <form onsubmit="saveDevKeys(event)" class="p-5 space-y-3 text-xs">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <span class="font-semibold text-slate-600">Sarvam Key Status</span>
+          <span id="devKeyStatusPill" class="font-mono font-bold text-slate-700">Checking...</span>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">SARVAM_API_KEY</label>
+          <div class="flex gap-1.5">
+            <input id="devSarvamKey" type="password" placeholder="sk_... (leave blank to keep current)" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:outline-none focus:border-civic-600" />
+            <button type="button" onclick="const i=document.getElementById('devSarvamKey'); i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';" class="px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-600">Show</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">SARVAM_BASE_URL</label>
+          <input id="devBaseUrl" type="text" placeholder="https://api.sarvam.ai" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:outline-none focus:border-civic-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">LLM Model</label>
+            <input id="devLlmModel" type="text" placeholder="sarvam-105b-conversations" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">TTS Model / Speaker</label>
+            <div class="flex gap-1">
+              <input id="devTtsModel" type="text" placeholder="bulbul:v3" class="w-1/2 px-2 py-1.5 rounded-lg border border-slate-200 font-mono text-[11px]" />
+              <input id="devTtsSpeaker" type="text" placeholder="priya" class="w-1/2 px-2 py-1.5 rounded-lg border border-slate-200 font-mono text-[11px]" />
+            </div>
+          </div>
+        </div>
+
+        <details class="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2">
+          <summary class="font-bold text-slate-700 cursor-pointer select-none">Optional SMTP Dispatch (for real emails)</summary>
+          <div class="mt-2.5 space-y-2">
+            <div class="grid grid-cols-3 gap-2">
+              <input id="devSmtpHost" type="text" placeholder="smtp.gmail.com" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px]" />
+              <input id="devSmtpPort" type="text" placeholder="587" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="devSmtpUser" type="text" placeholder="SMTP user (optional)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px]" />
+              <input id="devSmtpPass" type="password" placeholder="SMTP password" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px]" />
+            </div>
+            <input id="devSmtpFrom" type="text" placeholder="From address (e.g., alerts@yourdomain.com)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px]" />
+          </div>
+        </details>
+
+        <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+          <input id="devPersistEnv" type="checkbox" checked class="rounded border-slate-300" />
+          Save to local <code class="font-mono text-slate-800">.env</code> (gitignored — never commit real keys)
+        </label>
+
+        <p id="devKeyFeedback" class="hidden rounded-lg px-3 py-2 text-[11px] font-semibold"></p>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="testDevSarvamKey()" id="devTestBtn" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 transition">Test Key</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeDevKeysModal()" class="px-3 py-2 rounded-lg text-slate-500 hover:text-slate-800 font-semibold">Close</button>
+            <button type="submit" id="devSaveBtn" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold transition">Save Keys</button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- ======================================================================= -->
@@ -1152,18 +1451,36 @@ Concerned Citizen
       currentTab = tab;
       const reportPanel = document.getElementById('panelReport');
       const trackerPanel = document.getElementById('panelTracker');
+      const chatPanel = document.getElementById('panelChat');
+      const footer = document.getElementById('appFooter');
 
       reportPanel.classList.toggle('hidden', tab !== 'report');
       trackerPanel.classList.toggle('hidden', tab !== 'tracker');
+      if (chatPanel) chatPanel.classList.toggle('hidden', tab !== 'chat');
+      if (footer) footer.classList.toggle('hidden', tab === 'chat');
+      document.body.classList.toggle('desk-mode', tab === 'chat');
+
+      const fab = document.getElementById('fabChatBtn');
+      if (fab) fab.classList.toggle('hidden', tab === 'chat');
 
       const activeDesktop = 'bg-white text-slate-900 shadow-sm';
       const inactiveDesktop = 'text-slate-600 hover:text-slate-900';
 
+      const chatBtn = document.getElementById('tabBtnChat');
+      if (chatBtn) {
+        chatBtn.className =
+          `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'chat' ? activeDesktop : inactiveDesktop}`;
+      }
       document.getElementById('tabBtnReport').className =
         `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'report' ? activeDesktop : inactiveDesktop}`;
       document.getElementById('tabBtnTracker').className =
         `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'tracker' ? activeDesktop : inactiveDesktop}`;
 
+      const chatBtnM = document.getElementById('tabBtnChatMobile');
+      if (chatBtnM) {
+        chatBtnM.className =
+          `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'chat' ? activeDesktop : inactiveDesktop}`;
+      }
       document.getElementById('tabBtnReportMobile').className =
         `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'report' ? activeDesktop : inactiveDesktop}`;
       document.getElementById('tabBtnTrackerMobile').className =
@@ -1172,7 +1489,10 @@ Concerned Citizen
       if (tab === 'tracker') {
         renderTracker();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'chat' && !chatInitialized) {
+        initChatSession();
+      }
+      window.scrollTo({ top: 0, behavior: tab === 'chat' ? 'auto' : 'smooth' });
     }
 
     function updateTabBadges() {
@@ -2286,15 +2606,609 @@ Concerned Citizen
     }
 
     // -----------------------------------------------------------------------
-    // Bootstrap
+    // Typewriter Audio Engine (Web Audio API — zero external files)
+    // -----------------------------------------------------------------------
+    let twSoundEnabled = true;
+    let twAudioCtx = null;
+    let twNoiseBuffer = null;
+    let lastScrollTickMs = 0;
+    let activeTypingFinish = null;
+    let entryCounter = 0;
+
+    function ensureTwAudio() {
+      if (!twSoundEnabled) return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!twAudioCtx) {
+        twAudioCtx = new AudioCtx();
+        const sr = twAudioCtx.sampleRate;
+        twNoiseBuffer = twAudioCtx.createBuffer(1, Math.floor(sr * 0.045), sr);
+        const data = twNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.008));
+        }
+      }
+      if (twAudioCtx.state === 'suspended') {
+        twAudioCtx.resume().catch(() => {});
+      }
+      return twAudioCtx;
+    }
+
+    function playTwKey(kind = 'char') {
+      const ctx = ensureTwAudio();
+      if (!ctx || ctx.state !== 'running' || !twNoiseBuffer) return;
+      const now = ctx.currentTime;
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = twNoiseBuffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value =
+        kind === 'space' ? 950 + Math.random() * 140
+          : kind === 'return' ? 760
+            : kind === 'scroll' ? 1450 + Math.random() * 250
+              : 1750 + Math.random() * 650;
+      filter.Q.value = kind === 'scroll' ? 2.8 : 1.6;
+
+      const gain = ctx.createGain();
+      const vol =
+        kind === 'scroll' ? 0.03
+          : kind === 'space' ? 0.075
+            : kind === 'return' ? 0.14
+              : 0.095 + Math.random() * 0.03;
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (kind === 'return' ? 0.06 : 0.036));
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 0.05);
+
+      // Subtle mechanical body thud for real keystrokes
+      if (kind !== 'scroll') {
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(kind === 'return' ? 120 : kind === 'space' ? 145 : 195 + Math.random() * 45, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.03);
+        og.gain.setValueAtTime(kind === 'return' ? 0.09 : 0.04, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.connect(og);
+        og.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+    }
+
+    function playCarriageBell() {
+      const ctx = ensureTwAudio();
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      [2180, 4360].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(idx === 0 ? 0.06 : 0.022, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.65);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.7);
+      });
+    }
+
+    function toggleTypewriterSound() {
+      twSoundEnabled = !twSoundEnabled;
+      const lbl = document.getElementById('twSoundLabel');
+      const dot = document.getElementById('twSoundDot');
+      if (lbl) lbl.textContent = twSoundEnabled ? 'Sound: ON' : 'Sound: OFF';
+      if (dot) {
+        dot.classList.toggle('bg-[#166534]', twSoundEnabled);
+        dot.classList.toggle('bg-[#9ca3af]', !twSoundEnabled);
+      }
+      if (twSoundEnabled) playCarriageBell();
+    }
+
+    function handleTypewriterInputKey(event) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === 'Enter') {
+        playTwKey('return');
+      } else if (event.key === ' ') {
+        playTwKey('space');
+      } else if (event.key.length === 1 || event.key === 'Backspace') {
+        playTwKey('char');
+      }
+    }
+
+    function finishActiveTyping() {
+      if (typeof activeTypingFinish === 'function') {
+        activeTypingFinish();
+      }
+    }
+
+    function scrollSheetToEnd(smooth = true) {
+      const target = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: target, behavior: smooth ? 'smooth' : 'auto' });
+    }
+
+    // Gentle paper-feed click as user scrolls through the dispatch sheet
+    window.addEventListener('scroll', () => {
+      if (currentTab !== 'chat' || !twSoundEnabled) return;
+      const now = performance.now();
+      if (now - lastScrollTickMs > 165) {
+        lastScrollTickMs = now;
+        playTwKey('scroll');
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeTypingFinish) finishActiveTyping();
+    });
+
+    // Unlock AudioContext softly on first interaction
+    window.addEventListener('pointerdown', () => {
+      if (twSoundEnabled) ensureTwAudio();
+    }, { once: true });
+
+    // -----------------------------------------------------------------------
+    // SankatSaathi Typewriter Action Agent (/api/chat)
+    // -----------------------------------------------------------------------
+    let chatSessionId = null;
+    let chatInitialized = false;
+    let chatPhotoFile = null;
+    let chatLanguageMode = 'auto';
+
+    function formatStampTime() {
+      return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function appendTypedEntry(role, text, extraHtml = '', { animate = true, stampLabel = '', bellOnDone = false } = {}) {
+      const box = document.getElementById('chatMessages');
+      if (!box) return Promise.resolve();
+
+      entryCounter += 1;
+      const entryNo = String(entryCounter).padStart(2, '0');
+      const isUser = role === 'user';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = isUser
+        ? 'border-l-2 border-[#b91c1c] pl-4 py-1 stamp-in'
+        : 'border-t border-dashed border-[#c7b9a1] pt-5';
+
+      const headerLabel = isUser ? `CITIZEN · #${entryNo}` : `DISPATCH · #${entryNo}`;
+      const stampColor = isUser
+        ? 'text-[#b91c1c]'
+        : 'text-[#166534]';
+
+      wrapper.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-[11px] uppercase tracking-widest">
+          <span class="font-bold ${stampColor}">${headerLabel}</span>
+          <span class="text-[#7c6f5c]">${stampLabel ? `<span class="rubber-stamp inline-block px-1.5 py-0.2 mr-2 text-[9px] font-bold text-[#92400e]">${escapeHtml(stampLabel)}</span>` : ''}${formatStampTime()}</span>
+        </div>
+        <p class="tw-entry-line whitespace-pre-wrap break-words ${isUser ? 'font-bold text-[#2a1d17]' : 'text-[#1f1c18]'}"><span class="tw-body"></span><span class="tw-caret hidden"></span></p>
+        <div class="tw-card hidden mt-3"></div>
+      `;
+
+      const bodyEl = wrapper.querySelector('.tw-body');
+      const caretEl = wrapper.querySelector('.tw-caret');
+      const cardEl = wrapper.querySelector('.tw-card');
+      const statusEl = document.getElementById('twTypingStatus');
+
+      box.appendChild(wrapper);
+
+      if (!animate || !text) {
+        bodyEl.textContent = text || '';
+        if (extraHtml) {
+          cardEl.innerHTML = extraHtml;
+          cardEl.classList.remove('hidden');
+          cardEl.classList.add('stamp-in');
+        }
+        scrollSheetToEnd(true);
+        return Promise.resolve();
+      }
+
+      // Finish any previous typing animation immediately
+      finishActiveTyping();
+
+      caretEl.classList.remove('hidden');
+      if (statusEl) statusEl.classList.remove('hidden');
+
+      const total = text.length;
+      const charDelay = total > 260 ? 6 : total > 120 ? 11 : 19;
+      let idx = 0;
+      let timerId = null;
+      let done = false;
+
+      return new Promise((resolve) => {
+        const finalize = () => {
+          if (done) return;
+          done = true;
+          if (timerId) clearTimeout(timerId);
+          bodyEl.textContent = text;
+          caretEl.classList.add('hidden');
+          if (statusEl) statusEl.classList.add('hidden');
+          if (extraHtml) {
+            cardEl.innerHTML = extraHtml;
+            cardEl.classList.remove('hidden');
+            cardEl.classList.add('stamp-in');
+          }
+          if (bellOnDone) playCarriageBell();
+          scrollSheetToEnd(true);
+          activeTypingFinish = null;
+          resolve();
+        };
+
+        activeTypingFinish = finalize;
+
+        const step = () => {
+          if (done) return;
+          const chunk = total > 260 ? 2 : 1;
+          idx = Math.min(total, idx + chunk);
+          bodyEl.textContent = text.slice(0, idx);
+
+          const ch = text[idx - 1];
+          if (ch === '\n') playTwKey('return');
+          else if (ch === ' ') playTwKey('space');
+          else if (idx % (total > 220 ? 3 : 2) === 0) playTwKey('char');
+
+          // Auto-roll paper down smoothly as lines progress
+          if (idx % 10 === 0 || ch === '\n') {
+            scrollSheetToEnd(false);
+          }
+
+          if (idx >= total) {
+            finalize();
+          } else {
+            const pause = ch === '.' || ch === '?' || ch === '!' ? 70 : ch === '\n' ? 90 : charDelay;
+            timerId = setTimeout(step, pause);
+          }
+        };
+
+        step();
+      });
+    }
+
+    function renderChatQuickReplies(list) {
+      const wrap = document.getElementById('chatQuickReplies');
+      if (!wrap) return;
+      wrap.innerHTML = (list || [])
+        .map((label) => `<button type="button" data-reply="${escapeHtml(label)}" onclick="sendQuickChat(this.dataset.reply)" class="px-2.5 py-1 rounded border border-[#a8987f] bg-[#faf6ed] hover:bg-[#1f1c18] hover:text-[#faf6ed] hover:border-[#1f1c18] font-typewriter text-[11px] font-bold text-[#3b3329] transition">${escapeHtml(label)}</button>`)
+        .join('');
+    }
+
+    function onChatPhotoSelected(input) {
+      chatPhotoFile = input.files && input.files[0] ? input.files[0] : null;
+      const tag = document.getElementById('chatPhotoTag');
+      if (!tag) return;
+      if (chatPhotoFile) {
+        tag.textContent = `📎 ${chatPhotoFile.name.slice(0, 14)}`;
+        tag.classList.remove('hidden');
+      } else {
+        tag.classList.add('hidden');
+      }
+    }
+
+    async function callChatApi(messageText, { confirm = false } = {}) {
+      const sendBtn = document.getElementById('chatSendBtn');
+      if (sendBtn) sendBtn.disabled = true;
+
+      try {
+        let resp;
+        if (chatPhotoFile) {
+          const fd = new FormData();
+          if (chatSessionId) fd.append('session_id', chatSessionId);
+          fd.append('message', messageText);
+          fd.append('language_code', chatLanguageMode || 'auto');
+          if (confirm) fd.append('confirm', 'true');
+          fd.append('photo', chatPhotoFile);
+          resp = await fetch(`${API_BASE}/api/chat`, { method: 'POST', body: fd });
+          chatPhotoFile = null;
+          const tag = document.getElementById('chatPhotoTag');
+          const inp = document.getElementById('chatPhotoInput');
+          if (tag) tag.classList.add('hidden');
+          if (inp) inp.value = '';
+        } else {
+          resp = await fetch(`${API_BASE}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: chatSessionId,
+              message: messageText,
+              language_code: chatLanguageMode || 'auto',
+              confirm
+            })
+          });
+        }
+
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+
+        chatSessionId = data.session_id || chatSessionId;
+        const stepEl = document.getElementById('chatStepLabel');
+        const sessEl = document.getElementById('chatSessionLabel');
+        const langBadge = document.getElementById('chatLangBadge');
+        if (stepEl) stepEl.textContent = data.action_taken || data.step || 'ready';
+        if (sessEl && chatSessionId) sessEl.textContent = chatSessionId;
+        if (langBadge && data.language_code) {
+          langBadge.textContent = data.language_code.slice(0, 2).toUpperCase();
+        }
+
+        let cardHtml = '';
+        if (data.report) {
+          const r = data.report;
+          const cost = r.asset ? `₹${Number(r.asset.total_repair_cost_inr || 0).toLocaleString('en-IN')}` : 'N/A';
+          const outboxId = r.outbox_entries?.[0]?.outbox_id || '';
+          const letterId = `letter-${r.ticket_id}`;
+          cardHtml = `
+            <div class="p-3.5 bg-[#f3ede0] border border-[#9e8e74] text-xs space-y-1.5 font-typewriter">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#b8a88d] pb-1.5">
+                <span class="font-bold text-[#1f1c18]">${escapeHtml(r.ticket_id)} · ${escapeHtml(r.priority_level)} (${r.priority_score})</span>
+                <span class="rubber-stamp px-1.5 py-0.5 text-[10px] font-bold text-[#b91c1c]">STAGE ${r.escalation_stage}: ${escapeHtml(r.escalation_stage_name)}</span>
+              </div>
+              <div>AUTHORITY: <strong>${escapeHtml(r.routed_authority?.short_name || r.department_id)}</strong> · TRAFFIC: <strong>${r.traffic_count}</strong></div>
+              <div>ASSET: <strong>${escapeHtml(r.asset?.asset_id || 'Unmapped')}</strong> · CONTRACTOR: ${escapeHtml(r.asset?.built_by_contractor || 'N/A')} (${r.repeat_failure_count} failures, ${cost})</div>
+              <div>OUTBOX: ${escapeHtml(r.recipient?.name || '')} &lt;${escapeHtml(r.recipient?.email || '')}&gt; ${outboxId ? `· [${escapeHtml(outboxId)}]` : ''}</div>
+              <div class="flex flex-wrap gap-2 pt-1.5">
+                <button type="button" onclick="document.getElementById('${escapeHtml(letterId)}').classList.toggle('hidden')" class="px-2.5 py-1 border border-[#7c6f5c] bg-[#faf6ed] hover:bg-[#e7decd] text-[11px] font-bold text-[#1f1c18]">[ View Notice ]</button>
+                ${r.escalation_stage < 4 ? `<button type="button" data-reply="Escalate ${escapeHtml(r.ticket_id)} to Stage 4 (RTI)" onclick="sendQuickChat(this.dataset.reply)" class="px-2.5 py-1 bg-[#b91c1c] hover:bg-[#991b1b] text-[11px] font-bold text-[#faf6ed]">Escalate → Stage 4 (RTI)</button>` : ''}
+              </div>
+              <pre id="${escapeHtml(letterId)}" class="hidden mt-2 p-3 bg-[#faf6ed] border border-[#b8a88d] text-[11px] whitespace-pre-wrap max-h-52 overflow-y-auto text-[#1f1c18]">${escapeHtml(r.english_letter || '')}</pre>
+            </div>`;
+        } else if (data.escalation) {
+          const e = data.escalation;
+          const rtiId = `rti-${e.ticket_id}-${Date.now()}`;
+          cardHtml = `
+            <div class="p-3.5 bg-[#f9ece8] border border-[#b91c1c]/60 text-xs space-y-1.5 font-typewriter">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#b91c1c]/40 pb-1.5">
+                <span class="font-bold text-[#7f1d1d]">${escapeHtml(e.ticket_id)} · STAGE ${e.escalation_stage}: ${escapeHtml(e.escalation_stage_name)}</span>
+                <span class="rubber-stamp px-1.5 py-0.5 text-[10px] font-bold text-[#b91c1c]">DISPATCHED</span>
+              </div>
+              <div>TARGET: <strong>${escapeHtml(e.escalation_target)}</strong> &lt;${escapeHtml(e.recipient?.email || '')}&gt;</div>
+              <div class="text-[#7f1d1d]">OUTBOX ITEMS (${(e.outbox_entries || []).length}): ${escapeHtml((e.outbox_entries || []).map((x) => x.type).join(' · '))}</div>
+              <div class="flex flex-wrap gap-2 pt-1.5">
+                ${e.rti_application ? `<button type="button" onclick="document.getElementById('${escapeHtml(rtiId)}').classList.toggle('hidden')" class="px-2.5 py-1 bg-[#7f1d1d] hover:bg-[#991b1b] text-[11px] font-bold text-[#faf6ed]">[ View RTI + Alert ]</button>` : ''}
+                ${e.rti_application ? `<button type="button" data-copy="${escapeHtml(e.rti_application)}" onclick="copyText(this.dataset.copy, 'RTI application copied')" class="px-2.5 py-1 border border-[#991b1b] bg-[#faf6ed] hover:bg-[#f4e4e0] text-[11px] font-bold text-[#7f1d1d]">Copy RTI Draft</button>` : ''}
+              </div>
+              ${e.rti_application ? `<pre id="${escapeHtml(rtiId)}" class="hidden mt-2 p-3 bg-[#faf6ed] border border-[#b91c1c]/40 text-[11px] whitespace-pre-wrap max-h-60 overflow-y-auto text-[#1f1c18]">${escapeHtml(e.rti_application + (e.public_alert ? '\n\n---\n\n' + e.public_alert : ''))}</pre>` : ''}
+            </div>`;
+        } else if (data.data?.type === 'assets' && Array.isArray(data.data.items)) {
+          cardHtml = `<div class="space-y-2 font-typewriter">${data.data.items.map((a) => `
+            <div class="p-3 bg-[#f6efe0] border border-[#a8926a] text-xs space-y-0.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-[#1f1c18]">${escapeHtml(a.asset_id)} — ${escapeHtml(a.ward)}</span>
+                <span class="rubber-stamp px-1.5 py-0.2 text-[10px] font-bold text-[#92400e]">${a.repeat_failure_count} FAILURES · ₹${Number(a.total_repair_cost_inr || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <div>${escapeHtml(a.name)}</div>
+              <div>CONTRACTOR: <strong>${escapeHtml(a.built_by_contractor)}</strong> (${a.installed_year})</div>
+              <div class="text-[11px] text-[#52483b]">PRIMARY: ${escapeHtml(a.primary_officer?.name || '')} &lt;${escapeHtml(a.primary_officer?.email || '')}&gt;</div>
+              <div class="text-[11px] text-[#52483b]">ESCALATION: ${escapeHtml(a.supervising_officer?.name || '')} &lt;${escapeHtml(a.supervising_officer?.email || '')}&gt;</div>
+            </div>`).join('')}</div>`;
+        } else if (data.data?.type === 'signal_scan' || data.data?.type === 'signal_ingest') {
+          const sr = data.data.result || {};
+          const accepted = (sr.added || []).slice(0, 4);
+          const rejected = (sr.rejected || []).slice(0, 3);
+          cardHtml = `
+            <div class="p-3 bg-[#eef3ea] border border-[#5f7a56] text-xs space-y-1.5 font-typewriter">
+              <div class="font-bold text-[#166534]">ANTI-HALLUCINATION AUDIT (0 LLM TOKENS)</div>
+              <div>ACCEPTED: <strong>${sr.accepted_count || 0}</strong> · REJECTED: <strong>${sr.rejected_count || 0}</strong> · DUPLICATES: <strong>${sr.duplicate_count || 0}</strong> · BOOSTED: <strong>${(sr.boosted_clusters || []).length}</strong></div>
+              ${accepted.map((s) => `<div class="p-2 bg-[#faf6ed] border border-[#84a97b] text-[11px]">[VERIFIED · ${escapeHtml(s.department_id)}] ${escapeHtml(s.evidence_quote)}</div>`).join('')}
+              ${rejected.map((r) => `<div class="p-2 bg-[#f9ece8] border border-[#b91c1c]/50 text-[11px] text-[#7f1d1d]">[REJECTED · ${escapeHtml(r.rejected_layer)}] ${escapeHtml(r.reason)}</div>`).join('')}
+            </div>`;
+        } else if (data.data?.type === 'outbox' && Array.isArray(data.data.items) && data.data.items.length) {
+          cardHtml = `<div class="space-y-1.5 font-typewriter">${data.data.items.slice(0, 6).map((e) => `
+            <div class="p-2 bg-[#f3ede0] border border-[#b8a88d] text-[11px]">
+              <strong>${escapeHtml(e.ticket_id)}</strong> · S${e.stage} · <span class="uppercase font-bold text-[#b91c1c]">${escapeHtml(e.type)}</span> → ${escapeHtml(e.recipient_name || e.recipient_email)} [${escapeHtml(e.dispatch_mode)}]
+            </div>`).join('')}</div>`;
+        } else if (data.data?.type === 'complaints' && Array.isArray(data.data.items) && data.data.items.length) {
+          cardHtml = `<div class="space-y-1.5 font-typewriter">${data.data.items.slice(0, 6).map((c) => `
+            <div class="p-2 bg-[#f3ede0] border border-[#b8a88d] text-[11px] flex flex-wrap items-center justify-between gap-2">
+              <span><strong>${escapeHtml(c.ticket_id)}</strong> · ${escapeHtml(c.department_id)} · ${escapeHtml(c.asset_id || 'NA')} · traffic=${c.traffic_count}</span>
+              <span class="font-bold text-[#b91c1c]">${escapeHtml(c.priority_level)} S${c.escalation_stage}</span>
+            </div>`).join('')}</div>`;
+        } else if (data.data?.type === 'signals' && Array.isArray(data.data.items) && data.data.items.length) {
+          cardHtml = `<div class="space-y-1.5 font-typewriter">${data.data.items.slice(0, 5).map((s) => `
+            <div class="p-2 bg-[#eef3ea] border border-[#84a97b] text-[11px]">
+              [${escapeHtml(s.department_id)}] ${escapeHtml(s.evidence_quote)}
+            </div>`).join('')}</div>`;
+        }
+
+        const isImportant = Boolean(data.report || data.escalation || data.data || data.action_taken === 'greet');
+        await appendTypedEntry('bot', data.reply || 'Done.', cardHtml, {
+          animate: true,
+          stampLabel: (data.action_taken || '').replace(/_/g, ' '),
+          bellOnDone: isImportant
+        });
+        renderChatQuickReplies(data.quick_replies || []);
+      } catch (err) {
+        await appendTypedEntry(
+          'bot',
+          `Connection error reaching /api/chat (${err.message}). Make sure "npm start" is running at ${API_BASE}.`,
+          '',
+          { animate: true, stampLabel: 'ERROR' }
+        );
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    }
+
+    async function initChatSession() {
+      chatInitialized = true;
+      entryCounter = 0;
+      const box = document.getElementById('chatMessages');
+      if (box) box.innerHTML = '';
+      const dateEl = document.getElementById('twDateStamp');
+      if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        }).toUpperCase();
+      }
+      await callChatApi('');
+    }
+
+    function resetChatSession() {
+      finishActiveTyping();
+      chatSessionId = null;
+      chatPhotoFile = null;
+      chatInitialized = false;
+      const tag = document.getElementById('chatPhotoTag');
+      if (tag) tag.classList.add('hidden');
+      const sessEl = document.getElementById('chatSessionLabel');
+      if (sessEl) sessEl.textContent = 'NEW-SHEET';
+      playCarriageBell();
+      initChatSession();
+    }
+
+    async function sendChatMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = (input?.value || '').trim();
+      if (!text && !chatPhotoFile) return;
+      playTwKey('return');
+      await appendTypedEntry('user', text || '📎 Attached photo evidence', '', { animate: false });
+      if (input) input.value = '';
+      await callChatApi(text);
+    }
+
+    async function sendQuickChat(label) {
+      playTwKey('return');
+      await appendTypedEntry('user', label, '', { animate: false });
+      const isSubmit = /skip|submit\s*now/i.test(label);
+      await callChatApi(label, { confirm: isSubmit });
+    }
+
+    // -----------------------------------------------------------------------
+    // Local Dev Space — API Key Config Modal (/api/config)
+    // -----------------------------------------------------------------------
+    function setDevFeedback(msg, isError = false) {
+      const el = document.getElementById('devKeyFeedback');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `rounded-lg px-3 py-2 text-[11px] font-semibold ${
+        isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+      }`;
+    }
+
+    async function openDevKeysModal() {
+      const modal = document.getElementById('devKeysModal');
+      if (modal) modal.classList.remove('hidden');
+      const fb = document.getElementById('devKeyFeedback');
+      if (fb) fb.className = 'hidden';
+      const pill = document.getElementById('devKeyStatusPill');
+
+      try {
+        const res = await fetch(`${API_BASE}/api/config`);
+        const cfg = await res.json();
+        if (!res.ok) throw new Error(cfg.error || `HTTP ${res.status}`);
+        if (pill) {
+          pill.textContent = cfg.sarvam_key_configured
+            ? `Configured · ${cfg.sarvam_key_preview || '****'}`
+            : 'Not set';
+          pill.className = `font-mono font-bold ${cfg.sarvam_key_configured ? 'text-emerald-700' : 'text-amber-700'}`;
+        }
+        document.getElementById('devBaseUrl').value = cfg.sarvam_base_url || 'https://api.sarvam.ai';
+        document.getElementById('devLlmModel').value = cfg.models?.llm || 'sarvam-105b-conversations';
+        document.getElementById('devTtsModel').value = cfg.models?.tts || 'bulbul:v3';
+        document.getElementById('devTtsSpeaker').value = cfg.models?.tts_speaker || 'priya';
+        document.getElementById('devSmtpHost').value = cfg.smtp?.host || '';
+        document.getElementById('devSmtpPort').value = cfg.smtp?.port || '587';
+        document.getElementById('devSmtpFrom').value = cfg.smtp?.from || '';
+        document.getElementById('devSarvamKey').value = '';
+        document.getElementById('devSmtpPass').value = '';
+      } catch (err) {
+        if (pill) pill.textContent = 'Server offline';
+        setDevFeedback(`Could not load /api/config (${err.message}). Start server with "npm start" on localhost.`, true);
+      }
+    }
+
+    function closeDevKeysModal() {
+      const modal = document.getElementById('devKeysModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function testDevSarvamKey() {
+      const btn = document.getElementById('devTestBtn');
+      if (btn) btn.disabled = true;
+      setDevFeedback('Testing Sarvam AI key...');
+      try {
+        const res = await fetch(`${API_BASE}/api/config/test`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sarvam_api_key: document.getElementById('devSarvamKey').value.trim() || undefined,
+            sarvam_base_url: document.getElementById('devBaseUrl').value.trim() || undefined,
+            llm_model: document.getElementById('devLlmModel').value.trim() || undefined
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        setDevFeedback(`Key valid! Connected to ${data.base_url} (${data.model}, ${data.key_preview}).`);
+      } catch (err) {
+        setDevFeedback(`Key test failed: ${err.message}`, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function saveDevKeys(event) {
+      event.preventDefault();
+      const btn = document.getElementById('devSaveBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const payload = {
+          sarvam_api_key: document.getElementById('devSarvamKey').value.trim() || undefined,
+          sarvam_base_url: document.getElementById('devBaseUrl').value.trim(),
+          llm_model: document.getElementById('devLlmModel').value.trim(),
+          tts_model: document.getElementById('devTtsModel').value.trim(),
+          tts_speaker: document.getElementById('devTtsSpeaker').value.trim(),
+          smtp_host: document.getElementById('devSmtpHost').value.trim(),
+          smtp_port: document.getElementById('devSmtpPort').value.trim(),
+          smtp_user: document.getElementById('devSmtpUser').value.trim() || undefined,
+          smtp_pass: document.getElementById('devSmtpPass').value.trim() || undefined,
+          smtp_from: document.getElementById('devSmtpFrom').value.trim(),
+          persist: document.getElementById('devPersistEnv').checked
+        };
+        const res = await fetch(`${API_BASE}/api/config`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const pill = document.getElementById('devKeyStatusPill');
+        if (pill) {
+          pill.textContent = data.sarvam_key_configured
+            ? `Configured · ${data.sarvam_key_preview || '****'}`
+            : 'Not set';
+          pill.className = `font-mono font-bold ${data.sarvam_key_configured ? 'text-emerald-700' : 'text-amber-700'}`;
+        }
+        document.getElementById('devSarvamKey').value = '';
+        document.getElementById('devSmtpPass').value = '';
+        setDevFeedback(
+          data.persisted_to_env
+            ? `Applied live & saved to .env (${data.updated_keys.length} setting(s) updated).`
+            : 'Applied in memory for this server session.'
+        );
+      } catch (err) {
+        setDevFeedback(`Save failed: ${err.message}`, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // Bootstrap — Open directly on the Typewriter Action Desk!
     // -----------------------------------------------------------------------
     (function init() {
       syncApiModeUI();
-      setLanguage('hi-IN');
+      setLanguage('en-IN');
       renderRoutingMatrix();
       initDropzone();
       updateTabBadges();
-      switchTab('report');
+      switchTab('chat');
       if ('speechSynthesis' in window) {
         window.speechSynthesis.getVoices();
       }
