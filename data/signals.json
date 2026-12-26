@@ -1,0 +1,134 @@
+[
+  {
+    "signal_id": "SIG-5AFE32758B4D",
+    "source_type": "google_news_rss",
+    "location": "Kolkata",
+    "city": "Kolkata",
+    "ward": "Ward 14",
+    "asset_id": null,
+    "department_id": "municipal",
+    "department_name": "Municipality / Civic Body",
+    "matched_keywords": [
+      "waterlogging"
+    ],
+    "matched_location_terms": [
+      "kolkata"
+    ],
+    "evidence_quote": "Kolkata drenched for second straight day: Waterlogging, traffic snarls disrupt commute - Telegraph India",
+    "source_url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxOd0xReEJneDhRRnNqbzFEV2xSM082c0J2YnpmSXpTR1FwZ3BnSzBvUDNxb2NWeHdaM1ZFOXUtaEZEWGZ1SmNWOEpFc1U1Y2xjbTFldnMwbFpxNUxBYkR0QjVadXZheW55UXUwNHM1eXZUaDctem11alRJN3pSMThtbllPVzlDSU1nMjRaZWhfVEt2WkhFbElzRG5wVk83UllYRElQZmRHU2M5SnA2cmJvdDhUaFpmN2d0OGI2M3VSMjY4X0R2cGoxMzNmR01PMV81bDNZREJjNkVVeUNPdnNvVHhFOEozNTTSAewBQVVfeXFMUGpOSkhYVnJCdXRFdk43ZjczX3hmNHVQV1R2Z3F2WDlJZXZBeUpVX29QeHl0b1BWNE1MMEM2S2stZENJcF8yRjdaczNQR1gzNXhQbUNBY1hMZUNiSGVDMWlpRkdoMlM3YUJjNlhPLXBkanhBSXFxZEpWT0lIOE1ndGktUEM1RGxjX0xaY1J0aUdBQmg1TUFPMFF1Q2JUd2h1cVJhLXkwcFY0NklIZ2VMTjdlSXlwUHF0YU9zbkdJVzdjLVYta3B4ZXg4bnFvOTVnOG13MW1LaUNHeDNmaWJ6YXMycW83MnFpdV8zM2I?oc=5",
+    "published_at": "Thu, 03 Sep 2026 07:00:00 GMT",
+    "ingested_at": "2026-12-26T11:47:10.005Z",
+    "verification_status": "verified_deterministic",
+    "llm_calls": 0
+  },
+  {
+    "signal_id": "SIG-8C232A560371",
+    "source_type": "google_news_rss",
+    "location": "Kolkata",
+    "city": "Kolkata",
+    "ward": "Ward 14",
+    "asset_id": null,
+    "department_id": "municipal",
+    "department_name": "Municipality / Civic Body",
+    "matched_keywords": [
+      "waterlogging"
+    ],
+    "matched_location_terms": [
+      "kolkata"
+    ],
+    "evidence_quote": "Incessant rain pours misery on Kolkata, adjoining areas; waterlogging, traffic snarls disrupt life - The Hindu",
+    "source_url": "https://news.google.com/rss/articles/CBMi-gFBVV95cUxOQm01ZmlBWVkzc0dFUEc2MEhuRTVVcTZtZkUtZnN6dVRsOU5oeDlSWVJSZGtPdlJfSXhhQ0VNdFp6QVNKMEc0UlYtbXpZLVZwMEg0RV9WQm1TRjNySklvcWlWLTJQQnRXRlpaWFVwbnE4ZkozS0RXVjN1RUFEN0NOSmNqMW5yMmVpaXRzTFpqS0RKam5rS0lRdTYzck1DSzJrUUdtY2hOa3ViZjBZYUYyY0oxbUstYU5JZGs3UWlTZk9Vdktlem91MUpkRUVWYVRseGU3TjZ0Yk41a2J0TDBpWW5uemkzUkhnSWRmQkV4WE5STUp3YnpMcmtB0gGAAkFVX3lxTE4xTXd0MGpWYzJaRFRHdHVKZlduczJIZzNSNDBld0VVZFRjaFBmZkZWOTJGUHdwZUh1X0lnUF8zTVdWNjhfa1g2UDRUOHdSLTE4M0h0WEgtazY1bFYyRWdLdFNzaXRlUkpZRVpNOW0zRlpDSHJFVEpWTjJJMlZ1MDFLX0cwLXVFOHNTZ2MzTURCandwZEJNYUpQSF84bzNua2N5RkFTQVdvMzFXeWRFZ2lkbl9NeVcxaVZhY0dkcGdwYm8zMVBEaFFtNjZHNTVyVUNVdXdQaUh0bFg3X0tFcVhEc2ZTZTd0d1VIZkppeEZyOTRPamVmSlR2SEJCTjhfSjQ?oc=5",
+    "published_at": "Mon, 17 Aug 2026 07:00:00 GMT",
+    "ingested_at": "2026-12-26T11:47:10.009Z",
+    "verification_status": "verified_deterministic",
+    "llm_calls": 0
+  },
+  {
+    "signal_id": "SIG-04AF8C08E2CC",
+    "source_type": "google_news_rss",
+    "location": "Kolkata",
+    "city": "Kolkata",
+    "ward": "Ward 14",
+    "asset_id": null,
+    "department_id": "municipal",
+    "department_name": "Municipality / Civic Body",
+    "matched_keywords": [
+      "waterlogging"
+    ],
+    "matched_location_terms": [
+      "kolkata"
+    ],
+    "evidence_quote": "Heavy rains disrupt life in Kolkata, cause widespread waterlogging and traffic jams - The New Indian Express",
+    "source_url": "https://news.google.com/rss/articles/CBMi2gFBVV95cUxPOWxqZG83bURKdzNyTTdGeXhxcmZlcWF3ZEtKM2dEdURyUWRXQ0FHTXNfRFhsdGJsLUxTWnBnQnJFWUR6LS1LTVpNT0FrV2JfM09uUl9CYWNtUlFaN24xblB5dEFmZ3oxR3FQVDFZM0d3SEpnQWNwYTllR1ZfZzlHcWhWZ0x3WHRtaDNHN3RiN0NNMW9KSDFkQk85U0NCM3NocWFPdHRrXzZ3N3VRdHRLS0JlVnpnWl9xdlA3akZpSTN6RjEtVjVkZWdIVWhEYnlKQzA4UFo2ZkhJQdIB5wFBVV95cUxNQ3ZheHE4YVpSRDdPNnRlTURTcTJvcV9Ecm42b0ZOeUp1UlBBcFlEU3haX0Q2c1BESDliMzU4ZXhkLUlwMVdUWWg5S19EV25XWFFOdEs2ZUZtYWc0N29lOVVLRW4xc1lfQjd2LW5GZW42X2hNVWlSbG92alZBMjFBcmlWRC0xdGpWdGtYNnBVSnJlOE9DV3VxTXVGb210bHV1X2hZMkJSRGV1aU8yU2VYWTlmR3U4MTdCTlNYN0pIQVU2cXBrWG1lX1N3cG5uLXl2eGxQQ21ScHIwZ19aYkNzS3lZR3k1djg?oc=5",
+    "published_at": "Mon, 17 Aug 2026 07:00:00 GMT",
+    "ingested_at": "2026-12-26T11:47:10.017Z",
+    "verification_status": "verified_deterministic",
+    "llm_calls": 0
+  },
+  {
+    "signal_id": "SIG-E652B551B57D",
+    "source_type": "google_news_rss",
+    "location": "Kolkata",
+    "city": "Kolkata",
+    "ward": "Ward 14",
+    "asset_id": null,
+    "department_id": "municipal",
+    "department_name": "Municipality / Civic Body",
+    "matched_keywords": [
+      "waterlogging"
+    ],
+    "matched_location_terms": [
+      "kolkata"
+    ],
+    "evidence_quote": "Record Rainfall Since 1978: Nine Dead in Kolkata and Suburbs Due to Waterlogging | Akashvani News - News On AIR",
+    "source_url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNdDd3cVc0NW50YWJWY0t4bVVabXhqUkRQb1NWTUJKWnFacmQ5MUh6REJzdy1KLUoxbjlkUG1YOUxpTE1WZlNfOVdOY01XbmdQWEM3VzZUWEVVUktSc1FZd3hXNHNaSDk3REEzN1pUOUlVekJlc1EzUDBDYWptbHBzZ3NiTWpqZThGNFlQTzdIT2hsMXdVNjVB?oc=5",
+    "published_at": "Thu, 28 May 2026 06:27:32 GMT",
+    "ingested_at": "2026-12-26T11:47:10.018Z",
+    "verification_status": "verified_deterministic",
+    "llm_calls": 0
+  },
+  {
+    "signal_id": "SIG-B26A1C00CBC7",
+    "source_type": "google_news_rss",
+    "location": "Kolkata",
+    "city": "Kolkata",
+    "ward": "Ward 09",
+    "asset_id": null,
+    "department_id": "pwd",
+    "department_name": "PWD / NHAI",
+    "matched_keywords": [
+      "pothole"
+    ],
+    "matched_location_terms": [
+      "kolkata"
+    ],
+    "evidence_quote": "Kolkata civic body's pothole-repairing machines to roll on beyond October 5 deadline - Telegraph India",
+    "source_url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxOMUNMSUEyZDNrRTVlbWlrVHBDSFZKU0swczVZOS0xUWZvOWZYbXAtOUtsMFl0X2tIVkhTa0RqWXlYREpGZzhueWxXaUUwdDd5allLNTVYQWF4NlZ5b3RyUV81SUhlMnlBWVFpZHFGc3JsY19GM1pZc2JycmxmaHNhYzlvZXF6Zlp3Y2dEVzU2OFpvSldGYnhjQ3pjRF9sWnpVSVM3clZwanR1dlhmZ21ncV81YlZJakJ5dHc3d243bGotUzNIZU03OFNUcUpaZFU3UmJaM2ZQQ3lNaUc3c0w0X2E2ci1oQdIB6wFBVV95cUxNVjBjaUlZVGtkUVhMaDg1X0tDbEpfRW5VZHVxUk5lYV8tZE5PdWQtTGtRVF9IQUFxdDBMRXplbjRBTlU4YUVTaWFVd0hjZWtydndldm9EbjlTblBCYTl1MmlEZkVQMy1EOHV3azhMTnc0ajNWTG9GVUFxbU92M1gwb1VGc0pGTi16dzlEalh6V1lCYVdtRW90VkJJQTVKeVNCMVZoMlk1d3BsU2tkWG1RWGs3UnFwaW84c0MzQnpCYVZERmFhNkJHYUlsZTF5cE9xcy1NYmkwYnBGR0VablA5Y3hCdTlQSE13ajhN?oc=5",
+    "published_at": "Tue, 06 Oct 2026 07:00:00 GMT",
+    "ingested_at": "2026-12-26T11:47:10.018Z",
+    "verification_status": "verified_deterministic",
+    "llm_calls": 0
+  },
+  {
+    "signal_id": "SIG-7C72FD16E411",
+    "source_type": "google_news_rss",
+    "location": "Kolkata",
+    "city": "Kolkata",
+    "ward": "Ward 18",
+    "asset_id": null,
+    "department_id": "traffic",
+    "department_name": "Traffic Police / Local Police",
+    "matched_keywords": [
+      "traffic police"
+    ],
+    "matched_location_terms": [
+      "kolkata"
+    ],
+    "evidence_quote": "Kolkata civic body begins temporary repairs as traffic police flags pothole-ridden roads - ThePrint",
+    "source_url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxNU0VqbHlXVHRhUGZhNUx6WmpmTFRzVDJTSUp6aU5FS05jbTZTNTdWam5VekVLNE15S3djR1R6dWpNUzViQlBiS09jXzBhaGdZMkJFZEhkalV6d1dlSDdvb1ItZEhFWW1nc1p0ZVlRY3drVHk0enFyZ2M0XzZ3UzN3ZG9wVncwZG42RUdVcmdFR1h5dkxRYlBmS3FQUk9saWdSNl81TlFLbk56WEo3OVJMSmhoeEpsVnY0T002dmVsUlDSAcYBQVVfeXFMTUluWmNyWFppN0lGZ2tkRFdOUk5GOGpSLWpVVHpOV3J2UzJqbERhLTBtUFhBbk4zc2o0RjJLandYNGNEc1NvTXBGb1A4VmQ5eUhtNGRzS2d4d1BKZkI1UFJReWNFdHAzTXJZWXBBS3VYcUJFcHBFUXJkMjdjWmkwN1NIaUh3LVFvTGoybFhkUzUtdENsbUh4eDhodlhxWFg5UHhQaUxjbEttTmJNb3dwQlA0N1Q3WXJHRVBIVDNRMGxFU3Q5NHR3?oc=5",
+    "published_at": "Tue, 28 Jul 2026 07:00:00 GMT",
+    "ingested_at": "2026-12-26T11:47:10.019Z",
+    "verification_status": "verified_deterministic",
+    "llm_calls": 0
+  }
+]

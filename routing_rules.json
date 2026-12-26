@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "app_name": "SankatSaathi",
   "default_department_id": "municipal",
   "supported_languages": [
@@ -7,19 +7,19 @@
       "code": "hi-IN",
       "label": "Hindi / Hinglish",
       "native_label": "हिन्दी / Hinglish",
-      "tts_speaker": "meera"
+      "tts_speaker": "priya"
     },
     {
       "code": "bn-IN",
       "label": "Bengali",
       "native_label": "বাংলা",
-      "tts_speaker": "meera"
+      "tts_speaker": "priya"
     },
     {
       "code": "en-IN",
       "label": "English",
       "native_label": "English (India)",
-      "tts_speaker": "meera"
+      "tts_speaker": "priya"
     }
   ],
   "departments": [
@@ -32,7 +32,7 @@
         "bn-IN": "পৌরসভা / পুরনিগম / পঞ্চায়েত",
         "en-IN": "Municipal Corporation / Municipality / Panchayat"
       },
-      "scope": "Garbage, drains, water leaks, neighborhood streetlights",
+      "scope": "Garbage, drains, water pipelines/leaks, neighborhood streetlights",
       "examples": [
         "Overflowing garbage dumps & missed collection",
         "Clogged drains, sewage backup & waterlogging",
@@ -141,7 +141,7 @@
       "portal_hint": "NHAI Rajmargyatra / State PWD Portal",
       "accent": "orange",
       "high_urgency_keywords": [
-        "sinkhole", "cave-in", "collapsed", "bridge crack", "accident", "crater",
+        "sinkhole", "cave-in", "cave in", "collapsed", "bridge crack", "accident", "crater",
         "highway", "flyover", "deep pothole", "guardrail broken", "bada gaddha",
         "গভীর গর্ত", "ভাঙা ব্রিজ", "धंस", "गहरा गड्ढा", "हादसा"
       ],
@@ -199,6 +199,49 @@
         "ambulance", "track", "ট্রাফিক", "সিগন্যাল", "পার্কিং", "জ্যাম", "রাস্তা বন্ধ",
         "থানা", "পুলিশ", "ट्रैफिक", "सिग्नल", "लाल बत्ती", "पार्किंग", "जाम", "गलत दिशा",
         "पुलिस", "चौक", "लेन ब्लॉक"
+      ]
+    },
+    {
+      "id": "ration_pds",
+      "name": "Food & Civil Supplies Department (PDS / Ration)",
+      "short_name": "Food & Civil Supplies / PDS",
+      "regional_names": {
+        "hi-IN": "खाद्य एवं नागरिक आपूर्ति विभाग (राशन / PDS)",
+        "bn-IN": "খাদ্য ও সরবরাহ দপ্তর (রেশন / PDS)",
+        "en-IN": "Food & Civil Supplies Department (PDS / Ration)"
+      },
+      "scope": "Fair Price Shop irregularities, underweight grain, overcharging, ration card denial",
+      "examples": [
+        "Underweight or adulterated rice/wheat/sugar distribution",
+        "Ration dealer overcharging, hoarding or turning away beneficiaries",
+        "Fair Price Shop closed during mandated distribution hours",
+        "e-POS machine issues or fraudulent biometric entries"
+      ],
+      "sla_hours": 48,
+      "escalation_target": "District Supply Officer (DSO) / District Magistrate",
+      "regional_escalation_targets": {
+        "hi-IN": "जिला आपूर्ति अधिकारी (DSO) / जिला मजिस्ट्रेट",
+        "bn-IN": "জেলা খাদ্য সরবরাহ আধিকারিক (DSO) / জেলা শাসক",
+        "en-IN": "District Supply Officer (DSO) / District Magistrate"
+      },
+      "helpline": "1967 / 1800-11-0841 (PDS Helpline)",
+      "portal_hint": "NFSA / State PDS Grievance Portal",
+      "accent": "indigo",
+      "high_urgency_keywords": [
+        "starvation", "rotten grain", "adulterated", "black market", "hoarding",
+        "fraud", "biometric scam", "denied ration", "underweight", "khatam",
+        "kala bazari", "सड़ा अनाज", "कालाबाजारी", "पচা চাল", "কালোবাজারি"
+      ],
+      "keywords": [
+        "ration", "ration shop", "fair price shop", "fps", "pds", "public distribution",
+        "dealer", "ration dealer", "ration card", "nfsa", "rice", "wheat", "atta",
+        "sugar", "kerosene", "chawal", "gehu", "anaaj", "anaj", "underweight",
+        "less weight", "kam tol", "overcharging", "black market", "kala bazari",
+        "hoarding", "adulterated", "rotten", "epos", "e-pos", "biometric", "thumbprint",
+        "stock out", "shop closed", "food supplies", "civil supplies", "subsidy",
+        "राशन", "राशन दुकान", "कोटा", "डीलर", "गेहूं", "चावल", "अनाज", "कम तौल",
+        "कालाबाजारी", "राशन कार्ड", "रেশন", "রেশন দোকান", "ডিলার", "চাল", "গম",
+        "কম ওজন", "কালোবাজারি", "রেশন কার্ড", "খাদ্য দপ্তর"
       ]
     }
   ]

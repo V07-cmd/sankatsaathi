@@ -1,0 +1,270 @@
+[
+  {
+    "asset_id": "SL-W14-087",
+    "department_id": "municipal",
+    "asset_type": "streetlight",
+    "name": "Streetlight Pole #87 (Station Road)",
+    "ward": "Ward 14",
+    "locality": "Station Road",
+    "aliases": ["station road", "pole 87", "pole #87", "sl-w14-087", "railway crossing lane"],
+    "geo": { "lat": 22.5726, "lng": 88.3639 },
+    "built_by_contractor": "Jyoti Infra Lighting Pvt Ltd",
+    "installed_year": 2020,
+    "maintenance_history": [
+      {
+        "date": "2025-11-12",
+        "issue": "LED luminaire flickering & feeder box moisture",
+        "action": "Driver replaced",
+        "contractor": "Jyoti Infra Lighting Pvt Ltd",
+        "cost_inr": 14500,
+        "status": "repaired"
+      },
+      {
+        "date": "2026-04-08",
+        "issue": "Complete blackout on 6-pole stretch",
+        "action": "Relay bypass & cable tape patch",
+        "contractor": "Jyoti Infra Lighting Pvt Ltd",
+        "cost_inr": 9800,
+        "status": "repaired"
+      },
+      {
+        "date": "2026-09-21",
+        "issue": "Pole base earthing loose & light dead",
+        "action": "Temporary fuse replacement",
+        "contractor": "Jyoti Infra Lighting Pvt Ltd",
+        "cost_inr": 6200,
+        "status": "repaired"
+      }
+    ],
+    "primary_officer": {
+      "name": "Rameshwar Das",
+      "role": "Assistant Engineer (Lighting), Ward 14",
+      "email": "ae.lighting.w14@municipality.gov.in",
+      "phone": "+91-98300-14087"
+    },
+    "supervising_officer": {
+      "name": "Dr. Ananya Sen, IAS",
+      "role": "Municipal Commissioner",
+      "email": "commissioner@municipality.gov.in",
+      "phone": "+91-33-2200-1001"
+    }
+  },
+  {
+    "asset_id": "WP-W14-012",
+    "department_id": "municipal",
+    "asset_type": "water_pipeline",
+    "name": "Main Water Distribution Pipe #12 (Bazar Road)",
+    "ward": "Ward 14",
+    "locality": "Bazar Road",
+    "aliases": ["bazar road", "bazaar road", "wp-w14-012", "water pipe", "main pipe", "pipe 12", "market lane"],
+    "geo": { "lat": 22.5741, "lng": 88.3662 },
+    "built_by_contractor": "HydroLine Civil Works LLP",
+    "installed_year": 2017,
+    "maintenance_history": [
+      {
+        "date": "2026-01-19",
+        "issue": "Joint leakage near vegetable market",
+        "action": "Clamp sealing",
+        "contractor": "HydroLine Civil Works LLP",
+        "cost_inr": 28000,
+        "status": "repaired"
+      },
+      {
+        "date": "2026-07-03",
+        "issue": "Muddy water contamination after rain",
+        "action": "Valve flush & partial collar patch",
+        "contractor": "HydroLine Civil Works LLP",
+        "cost_inr": 41000,
+        "status": "repaired"
+      }
+    ],
+    "primary_officer": {
+      "name": "Sanjay Kulkarni",
+      "role": "Water Works Junior Engineer, Ward 14",
+      "email": "je.water.w14@municipality.gov.in",
+      "phone": "+91-98300-14012"
+    },
+    "supervising_officer": {
+      "name": "Dr. Ananya Sen, IAS",
+      "role": "Municipal Commissioner",
+      "email": "commissioner@municipality.gov.in",
+      "phone": "+91-33-2200-1001"
+    }
+  },
+  {
+    "asset_id": "RD-W09-023",
+    "department_id": "pwd",
+    "asset_type": "road_pwd",
+    "name": "Sector 5 Link Road (Near City Hospital)",
+    "ward": "Ward 09",
+    "locality": "Sector 5",
+    "aliases": ["sector 5", "city hospital", "link road", "rd-w09-023", "hospital road", "nh bypass"],
+    "geo": { "lat": 22.5812, "lng": 88.4198 },
+    "built_by_contractor": "BharatSetu Constructions Ltd",
+    "installed_year": 2022,
+    "maintenance_history": [
+      {
+        "date": "2025-08-29",
+        "issue": "Deep potholes after monsoon",
+        "action": "Cold-mix patch repair",
+        "contractor": "BharatSetu Constructions Ltd",
+        "cost_inr": 185000,
+        "status": "repaired"
+      },
+      {
+        "date": "2026-06-14",
+        "issue": "Asphalt stripping & edge cave-in",
+        "action": "Resurfaced 120m stretch",
+        "contractor": "BharatSetu Constructions Ltd",
+        "cost_inr": 320000,
+        "status": "repaired"
+      },
+      {
+        "date": "2026-10-02",
+        "issue": "Recurring crater outside hospital gate",
+        "action": "Temporary rubble fill",
+        "contractor": "BharatSetu Constructions Ltd",
+        "cost_inr": 45000,
+        "status": "repaired"
+      }
+    ],
+    "primary_officer": {
+      "name": "Arvind Verma",
+      "role": "Assistant Engineer, PWD Division III",
+      "email": "ae.pwd.div3@state.gov.in",
+      "phone": "+91-98311-09023"
+    },
+    "supervising_officer": {
+      "name": "Meenakshi Rao",
+      "role": "Superintending Engineer, PWD Circle II",
+      "email": "se.pwd.circle2@state.gov.in",
+      "phone": "+91-33-2240-3302"
+    }
+  },
+  {
+    "asset_id": "TR-W21-104",
+    "department_id": "electricity",
+    "asset_type": "transformer",
+    "name": "250kVA Transformer #104 (Park Street Lane)",
+    "ward": "Ward 21",
+    "locality": "Park Street",
+    "aliases": ["park street", "transformer 104", "tr-w21-104", "park lane", "school gate transformer"],
+    "geo": { "lat": 22.5535, "lng": 88.3521 },
+    "built_by_contractor": "VoltGrid Electricals Co.",
+    "installed_year": 2019,
+    "maintenance_history": [
+      {
+        "date": "2025-05-18",
+        "issue": "Phase overheating & oil leak",
+        "action": "Oil top-up and bushing change",
+        "contractor": "VoltGrid Electricals Co.",
+        "cost_inr": 62000,
+        "status": "repaired"
+      },
+      {
+        "date": "2026-03-27",
+        "issue": "Sparking HT drop-out fuse",
+        "action": "Fuse replacement",
+        "contractor": "VoltGrid Electricals Co.",
+        "cost_inr": 19500,
+        "status": "repaired"
+      },
+      {
+        "date": "2026-08-11",
+        "issue": "Hanging LT neutral cable near school wall",
+        "action": "Insulated tie-up",
+        "contractor": "VoltGrid Electricals Co.",
+        "cost_inr": 11000,
+        "status": "repaired"
+      }
+    ],
+    "primary_officer": {
+      "name": "Debashish Ghosh",
+      "role": "Sub-Divisional Officer (SDO), DISCOM",
+      "email": "sdo.parkstreet@discom.gov.in",
+      "phone": "+91-98305-21104"
+    },
+    "supervising_officer": {
+      "name": "Rajeev Nair",
+      "role": "Executive Engineer, Central Power Circle",
+      "email": "ee.central@discom.gov.in",
+      "phone": "+91-33-2225-1912"
+    }
+  },
+  {
+    "asset_id": "TS-W18-005",
+    "department_id": "traffic",
+    "asset_type": "traffic_signal",
+    "name": "Automated Traffic Signal #5 (MG Road Junction)",
+    "ward": "Ward 18",
+    "locality": "MG Road",
+    "aliases": ["mg road", "mg road junction", "signal 5", "ts-w18-005", "mahatma gandhi road", "chowk"],
+    "geo": { "lat": 22.5675, "lng": 88.3712 },
+    "built_by_contractor": "SmartFlow Mobility Systems",
+    "installed_year": 2021,
+    "maintenance_history": [
+      {
+        "date": "2026-02-04",
+        "issue": "Red/green timer frozen on east arm",
+        "action": "Controller board reset",
+        "contractor": "SmartFlow Mobility Systems",
+        "cost_inr": 24000,
+        "status": "repaired"
+      }
+    ],
+    "primary_officer": {
+      "name": "Inspector Kavita Sharma",
+      "role": "Traffic Guard Officer-in-Charge, MG Road",
+      "email": "oc.traffic.mgroad@police.gov.in",
+      "phone": "+91-98312-18005"
+    },
+    "supervising_officer": {
+      "name": "IPS Vikramjit Bose",
+      "role": "Assistant Commissioner of Police (Traffic)",
+      "email": "acp.traffic@police.gov.in",
+      "phone": "+91-33-2214-1095"
+    }
+  },
+  {
+    "asset_id": "FPS-W11-309",
+    "department_id": "ration_pds",
+    "asset_type": "ration_shop",
+    "name": "Fair Price Shop #309 (Shastri Nagar)",
+    "ward": "Ward 11",
+    "locality": "Shastri Nagar",
+    "aliases": ["shastri nagar", "fps 309", "fps-w11-309", "ration shop 309", "shastri ration", "pds 309"],
+    "geo": { "lat": 22.5604, "lng": 88.3891 },
+    "built_by_contractor": "N/A (Licensed Dealer: Mahavir Traders)",
+    "installed_year": 2016,
+    "maintenance_history": [
+      {
+        "date": "2025-12-09",
+        "issue": "Complaint of 1.5kg underweight rice per card",
+        "action": "Show-cause notice issued",
+        "contractor": "Mahavir Traders (FPS Licensee)",
+        "cost_inr": 0,
+        "status": "warned"
+      },
+      {
+        "date": "2026-05-15",
+        "issue": "Shop closed during official distribution hours",
+        "action": "Inspector warning & fine ₹5,000",
+        "contractor": "Mahavir Traders (FPS Licensee)",
+        "cost_inr": 0,
+        "status": "fined"
+      }
+    ],
+    "primary_officer": {
+      "name": "Prakash Tiwari",
+      "role": "Food & Supplies Inspector, Ward 11",
+      "email": "inspector.pds.w11@foodsupplies.gov.in",
+      "phone": "+91-98319-11309"
+    },
+    "supervising_officer": {
+      "name": "Shalini Mukherjee, WBCS",
+      "role": "District Supply Officer (DSO)",
+      "email": "dso.district@foodsupplies.gov.in",
+      "phone": "+91-33-2260-1967"
+    }
+  }
+]

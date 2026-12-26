@@ -1,0 +1,287 @@
+[
+  {
+    "ticket_id": "SS-2026-2501",
+    "cluster_id": "CL-13417",
+    "cluster_match_reason": "new_cluster",
+    "created_at": "2026-12-26T11:33:43.412Z",
+    "status": "Escalated",
+    "language_code": "hi-IN",
+    "detected_language_code": null,
+    "location": "Kola Kusma, Saraidhela, Dhanbad",
+    "ward": "Ward 14",
+    "locality": "Station Road",
+    "geo": {
+      "lat": 22.5726,
+      "lng": 88.3639
+    },
+    "raw_text": "Ghar ke samne pani khatam ho gaya hai (water supply issue)",
+    "transcript": "",
+    "has_photo": false,
+    "vision": {
+      "vision_used": false,
+      "summary": null,
+      "extracted_ids": [],
+      "hazards": []
+    },
+    "department_id": "municipal",
+    "department_name": "Municipal Corporation / Municipality / Panchayat",
+    "classification_confidence": 0.85,
+    "matched_keywords": [
+      "water supply",
+      "pani"
+    ],
+    "asset_id": "SL-W14-087",
+    "asset_match_method": "department_default",
+    "repeat_failure_count": 3,
+    "traffic_count": 3,
+    "external_signal_count": 0,
+    "affected_citizens": 54,
+    "emergency_override": false,
+    "emergency_reasons": [],
+    "priority_score": 45,
+    "priority_level": "MEDIUM",
+    "escalation_stage": 4,
+    "escalation_stage_name": "Nuclear / RTI + Public Alert",
+    "escalation_reason": "requested_stage_override",
+    "recipient": {
+      "name": "Dr. Ananya Sen, IAS",
+      "role": "Municipal Commissioner",
+      "email": "commissioner@municipality.gov.in",
+      "phone": "+91-33-2200-1001"
+    },
+    "subject": "Escalation Notice: Persistent Water Supply Failure – Ticket SS-2026-2501, Asset SL-W14-087, Ward 14 (Station Road)",
+    "english_letter": "To, Dr. Ananya Sen, IAS, Municipal Commissioner,\n\nThis is to formally escalate unresolved civic grievance Ticket ID SS-2026-2501 concerning asset ID SL-W14-087 located on Station Road, Ward 14. The water supply issue at the complainant’s residence has resulted in complete cessation of water, affecting 18 citizens, with only 1 traffic-related intervention recorded to date. Despite a contracted SLA of 72 hours, the Municipality / Civic Body has recorded 3 repeat failures, and the assigned contractor Jyoti Infra Lighting Pvt Ltd has evidently failed to restore supply. You are hereby directed to ensure immediate restoration of water services and initiate strict accountability action against the contractor for breach of service obligations.",
+    "rti_application": "To,\nThe Public Information Officer,\nMunicipality / Civic Body,\n\nSubject: Application under Section 6(1) of the Right to Information Act, 2005.\n\nI seek the following information regarding Ticket ID SS-2026-2501 and Asset ID SL-W14-087, Ward 14, Station Road:\n1. Certified copies of all maintenance and repair work orders issued to contractor Jyoti Infra Lighting Pvt Ltd for the said asset.\n2. Records of all payments made to Jyoti Infra Lighting Pvt Ltd, including invoices, completion sign-offs, and quality-assurance approvals, for the period covering the current failure and the three prior repeat failures.\n3. Names and designations of the municipal officers who inspected the site, approved the contractor’s closure, and signed off on each failure resolution.\n4. The action taken report and timeline for restoring water supply to the affected 18 citizens.\n\nPlease provide the information within 30 days as mandated under the RTI Act, 2005. If any part of the request is denied, kindly provide the reasons in writing under Section 7(1) of the Act.",
+    "public_alert": "Public Alert: Residents of Station Road, Ward 14, continue to face total water loss at residence linked to Asset SL-W14-087 (Ticket SS-2026-2501). Despite three documented repeat failures and a 72-hour SLA, contractor Jyoti Infra Lighting Pvt Ltd has not restored supply, leaving 18 citizens without water. The Municipality / Civic Body is urged to act immediately and publish accountability measures; citizens may refer to the pending RTI filing for contractor payment and sign-off records.",
+    "escalation_history": [
+      {
+        "stage": 3,
+        "at": "2026-12-26T11:33:43.412Z",
+        "reason": "high_traffic_or_repeat_failures",
+        "recipient_name": "Dr. Ananya Sen, IAS",
+        "recipient_email": "commissioner@municipality.gov.in"
+      },
+      {
+        "stage": 4,
+        "at": "2026-12-26T11:34:56.969Z",
+        "reason": "requested_stage_override",
+        "recipient_name": "Dr. Ananya Sen, IAS",
+        "recipient_email": "commissioner@municipality.gov.in"
+      }
+    ],
+    "escalated_at": "2026-12-26T11:34:56.969Z"
+  },
+  {
+    "ticket_id": "SS-2026-6261",
+    "cluster_id": "CL-13417",
+    "cluster_match_reason": "department_and_asset_id",
+    "created_at": "2026-12-26T11:37:12.990Z",
+    "status": "Escalated",
+    "language_code": "hi-IN",
+    "detected_language_code": null,
+    "location": "कोला कुसमा, सरायडीह, धनबाद",
+    "ward": "Ward 14",
+    "locality": "Station Road",
+    "geo": {
+      "lat": 22.5726,
+      "lng": 88.3639
+    },
+    "raw_text": "घर के सामने पानी खत्म हो गया है (जल आपूर्ति/जल संकट)",
+    "transcript": "",
+    "has_photo": false,
+    "vision": {
+      "vision_used": false,
+      "summary": null,
+      "extracted_ids": [],
+      "hazards": []
+    },
+    "department_id": "municipal",
+    "department_name": "Municipal Corporation / Municipality / Panchayat",
+    "classification_confidence": 0.67,
+    "matched_keywords": [
+      "पानी"
+    ],
+    "asset_id": "SL-W14-087",
+    "asset_match_method": "department_default",
+    "repeat_failure_count": 3,
+    "traffic_count": 3,
+    "external_signal_count": 0,
+    "affected_citizens": 54,
+    "emergency_override": false,
+    "emergency_reasons": [],
+    "priority_score": 45,
+    "priority_level": "MEDIUM",
+    "escalation_stage": 4,
+    "escalation_stage_name": "Nuclear / RTI + Public Alert",
+    "escalation_reason": "requested_stage_override",
+    "recipient": {
+      "name": "Dr. Ananya Sen, IAS",
+      "role": "Municipal Commissioner",
+      "email": "commissioner@municipality.gov.in",
+      "phone": "+91-33-2200-1001"
+    },
+    "subject": "Formal Escalation and RTI Notice regarding Water Supply Failure – Ticket SS-2026-6261, Asset SL-W14-087",
+    "english_letter": "To, Dr. Ananya Sen, IAS, Municipal Commissioner, Municipality / Civic Body. This is to formally escalate unresolved water supply disruption reported under Ticket ID SS-2026-6261 concerning Asset ID SL-W14-087 in Ward 14, Station Road. Despite a 72-hour SLA, the issue of depleted household water supply persists, and the matter has recorded 3 repeat failures. We direct the attention of Jyoti Infra Lighting Pvt Ltd, the contracted agency, to this persistent lapse in service delivery and demand immediate restoration. Concurrently, a formal RTI application under Section 6(1) of the RTI Act 2005 is hereby initiated to obtain all maintenance payment records, work completion sign-offs, and correspondence pertaining to Asset SL-W14-087.",
+    "rti_application": "Under Section 6(1) of the Right to Information Act, 2005, I request the following information regarding Asset ID SL-W14-087 and Ticket ID SS-2026-6261: (1) Certified copies of all maintenance and repair work orders issued to Jyoti Infra Lighting Pvt Ltd. (2) Records of payments released to the said contractor against these work orders, including dates and amounts. (3) Signed completion and sign-off sheets, inspection reports, and quality assurance certificates for the recent interventions. (4) Name and designation of the nodal officer responsible for monitoring this asset and the timeline of actions taken for the 3 repeat failures.",
+    "public_alert": "Attention public and media: 36 citizens in Ward 14, Station Road, are facing acute water supply disruption due to 3 repeat failures by Jyoti Infra Lighting Pvt Ltd under Ticket SS-2026-6261. The municipality has missed the 72-hour SLA. We urge immediate media coverage and civic intervention to restore water supply and hold the contractor accountable.",
+    "escalation_history": [
+      {
+        "stage": 3,
+        "at": "2026-12-26T11:37:12.990Z",
+        "reason": "high_traffic_or_repeat_failures",
+        "recipient_name": "Dr. Ananya Sen, IAS",
+        "recipient_email": "commissioner@municipality.gov.in"
+      },
+      {
+        "stage": 4,
+        "at": "2026-12-26T11:40:13.246Z",
+        "reason": "requested_stage_override",
+        "recipient_name": "Dr. Ananya Sen, IAS",
+        "recipient_email": "commissioner@municipality.gov.in"
+      }
+    ],
+    "escalated_at": "2026-12-26T11:40:13.246Z"
+  },
+  {
+    "ticket_id": "SS-2026-6612",
+    "cluster_id": "CL-13417",
+    "cluster_match_reason": "department_and_asset_id",
+    "created_at": "2026-12-26T11:42:35.628Z",
+    "status": "Escalated",
+    "language_code": "hi-IN",
+    "detected_language_code": null,
+    "location": "Pinned GPS (23.81385, 86.46840)",
+    "ward": "Ward 14",
+    "locality": "Station Road",
+    "geo": {
+      "lat": 23.81385,
+      "lng": 86.4684
+    },
+    "raw_text": "mere ghar ke samne ki pipeline mein leak hai . i live near saraidhela , dhanbad",
+    "transcript": "",
+    "has_photo": false,
+    "vision": {
+      "vision_used": false,
+      "summary": null,
+      "extracted_ids": [],
+      "hazards": []
+    },
+    "department_id": "municipal",
+    "department_name": "Municipal Corporation / Municipality / Panchayat",
+    "classification_confidence": 0.91,
+    "matched_keywords": [
+      "leak",
+      "pipe",
+      "pipeline"
+    ],
+    "asset_id": "SL-W14-087",
+    "asset_match_method": "department_default",
+    "repeat_failure_count": 3,
+    "traffic_count": 3,
+    "external_signal_count": 0,
+    "affected_citizens": 54,
+    "emergency_override": false,
+    "emergency_reasons": [],
+    "priority_score": 45,
+    "priority_level": "MEDIUM",
+    "escalation_stage": 3,
+    "escalation_stage_name": "Accountability / Pressure",
+    "escalation_reason": "high_traffic_or_repeat_failures",
+    "recipient": {
+      "name": "Dr. Ananya Sen, IAS",
+      "role": "Municipal Commissioner",
+      "email": "commissioner@municipality.gov.in",
+      "phone": "+91-33-2200-1001"
+    },
+    "subject": "औपचारिक जवाबदेही नोटिस: नागरिक शिकायत SS-2026-6612 एवं परिसंपत्ति SL-W14-087, वार्ड 14, स्टेशन रोड",
+    "english_letter": "सेवा में,\nडॉ. अनन्या सेन, IAS\nनगर आयुक्त, नगर पालिका\nविषय: नागरिक शिकायत SS-2026-6612 एवं परिसंपत्ति SL-W14-087 (वार्ड 14, स्टेशन रोड) के संदर्भ में जवाबदेही नोटिस।\nमहोदया,\nयह पत्र स्टेशन रोड, वार्ड 14 के समीप स्थित मेरे आवास के सामने पाइपलाइन में चल रहे जल/सीवरेज रिसाव (लीक) की ओर आपका ध्यान आकर्षित करने हेतु है। इस परिसंपत्ति पर ठेकेदार ज्योति इन्फ्रा लाइटिंग प्राइवेट लिमिटेड द्वारा पूर्व में 3 बार मरम्मत प्रयास किए जा चुके हैं, तथापि समस्या का स्थायी समाधान नहीं हुआ है। वर्तमान में इस रिसाव के कारण यातायात बाधित हो रहा है और 54 प्रभावित नागरिकों की सुरक्षा को खतरा है। 72 घंटे के निर्धारित सेवा स्तर समझौते (SLA) की अवधि समाप्त हो चुकी है। बार-बार विफलताओं और सार्वजनिक सुरक्षा दायित्व के उल्लंघन को देखते हुए, आपसे अपेक्षा है कि तत्काल निरीक्षण कर उत्तरदायी अधिकारियों एवं ठेकेदार के विरुद्ध सख्त कार्रवाई की जाए। अन्यथा, नागरिक सुरक्षा जोखिम और विभागीय लापरवाही के आधार पर उच्च प्राधिकारियों एवं लोक शिकायत निवारण मंच के समक्ष उत्तरदायित्व तय किया जाएगा।\nभवदीया,\nशिकायतकर्ता",
+    "rti_application": null,
+    "public_alert": null,
+    "escalation_history": [
+      {
+        "stage": 3,
+        "at": "2026-12-26T11:42:35.628Z",
+        "reason": "high_traffic_or_repeat_failures",
+        "recipient_name": "Dr. Ananya Sen, IAS",
+        "recipient_email": "commissioner@municipality.gov.in"
+      }
+    ]
+  },
+  {
+    "ticket_id": "SS-2026-9728",
+    "cluster_id": "CL-74991",
+    "cluster_match_reason": "new_cluster",
+    "created_at": "2026-12-26T12:09:39.580Z",
+    "status": "Escalated",
+    "language_code": "en-IN",
+    "detected_language_code": null,
+    "location": "Park Street/Ward 21",
+    "ward": "Ward 21",
+    "locality": "Park Street",
+    "geo": {
+      "lat": 22.5535,
+      "lng": 88.3521
+    },
+    "raw_text": "Live wire sparking at Park Street school gate",
+    "transcript": "",
+    "has_photo": false,
+    "vision": {
+      "vision_used": false,
+      "summary": null,
+      "extracted_ids": [],
+      "hazards": []
+    },
+    "department_id": "electricity",
+    "department_name": "Electricity Board / DISCOM (e.g., WBSEDCL, CESC, BESCOM)",
+    "classification_confidence": 0.98,
+    "matched_keywords": [
+      "spark",
+      "sparking",
+      "live wire",
+      "wire"
+    ],
+    "asset_id": "TR-W21-104",
+    "asset_match_method": "alias_locality",
+    "repeat_failure_count": 3,
+    "traffic_count": 1,
+    "external_signal_count": 0,
+    "affected_citizens": 120,
+    "emergency_override": true,
+    "emergency_reasons": [
+      "live_wire_spark",
+      "hospital_school_hazard"
+    ],
+    "priority_score": 92,
+    "priority_level": "CRITICAL",
+    "escalation_stage": 4,
+    "escalation_stage_name": "Nuclear / RTI + Public Alert",
+    "escalation_reason": "requested_stage_override",
+    "recipient": {
+      "name": "Rajeev Nair",
+      "role": "Executive Engineer, Central Power Circle",
+      "email": "ee.central@discom.gov.in",
+      "phone": "+91-33-2225-1912"
+    },
+    "subject": "Formal Escalation under RTI Act 2005: Live Wire Sparking Hazard at Park Street School Gate — Ticket SS-2026-9728, Asset TR-W21-104",
+    "english_letter": "To, The Executive Engineer, Central Power Circle, Electricity Board / DISCOM,\n\nThis is to formally escalate Critical Priority Ticket SS-2026-9728 concerning live wire sparking at the Park Street school gate, Asset ID TR-W21-104, Ward 21. Despite an SLA of 24 hours, the fault has recorded three repeat failures, and the emergency flag indicates live wire sparking with a hospital-school hazard, directly endangering 120 affected citizens. The matter was initially assigned to contractor VoltGrid Electricals Co., yet the hazard persists. You are hereby directed to ensure immediate de-energisation and rectification, and to furnish all relevant records without further delay.",
+    "rti_application": "To, The Public Information Officer, Electricity Board / DISCOM, Central Power Circle,\n\nSubject: Application under Section 6(1) of the Right to Information Act, 2005.\n\nI request the following information regarding Ticket SS-2026-9728 and Asset TR-W21-104:\n1. Certified copies of all maintenance work orders, inspection reports, and safety sign-offs issued to contractor VoltGrid Electricals Co. for the period covering the three repeat failures.\n2. Details of all payments released to VoltGrid Electricals Co. for maintenance and rectification work on Asset TR-W21-104, including dates, amounts, and approving authority sign-offs.\n3. Copy of the incident log and action-taken report for the live wire sparking emergency flagged at Park Street school gate.\nPlease provide the information within 30 days as mandated under the RTI Act, 2005. If any part of the request is denied, a reasons-for-rejection order must be issued in writing.",
+    "public_alert": "ALERT: Live wire sparking persists at Park Street school gate (Asset TR-W21-104, Ward 21) despite three repeat failures and a 24-hour SLA, endangering 120 citizens including students and hospital-adjacent residents. The Electricity Board / DISCOM and contractor VoltGrid Electricals Co. remain unresponsive. Citizens are advised to avoid the area immediately; we demand urgent de-energisation, full accountability, and release of contractor payment and maintenance records.",
+    "escalation_history": [
+      {
+        "stage": 3,
+        "at": "2026-12-26T12:09:39.580Z",
+        "reason": "emergency_or_critical_priority",
+        "recipient_name": "Rajeev Nair",
+        "recipient_email": "ee.central@discom.gov.in"
+      },
+      {
+        "stage": 4,
+        "at": "2026-12-26T12:09:53.170Z",
+        "reason": "requested_stage_override",
+        "recipient_name": "Rajeev Nair",
+        "recipient_email": "ee.central@discom.gov.in"
+      }
+    ],
+    "escalated_at": "2026-12-26T12:09:53.170Z"
+  }
+]

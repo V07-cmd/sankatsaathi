@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SankatSaathi — Voice & Photo Civic Complaint Router | Powered by Sarvam AI</title>
+  <title>SankatSaathi — Civic Dispatch Typewriter | Powered by Sarvam AI</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Special+Elite&display=swap"
     rel="stylesheet"
   />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -85,6 +85,180 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* Archival Typewriter Desk Theme (active on first page) */
+    body.desk-mode {
+      background-color: #ece6d9;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(255, 252, 244, 0.75) 0%, transparent 50%),
+        radial-gradient(circle at 80% 10%, rgba(214, 202, 180, 0.45) 0%, transparent 55%),
+        repeating-linear-gradient(0deg, rgba(120, 105, 82, 0.025) 0px, rgba(120, 105, 82, 0.025) 1px, transparent 1px, transparent 3px);
+      color: #1f1c18;
+    }
+    .font-typewriter {
+      font-family: "Courier Prime", "Noto Sans Devanagari", "Noto Sans Bengali", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .font-stamp {
+      font-family: "Special Elite", "Courier Prime", serif;
+    }
+    .paper-sheet {
+      background-color: #faf6ed;
+      background-image:
+        linear-gradient(90deg, transparent 0px, transparent 48px, rgba(185, 28, 28, 0.14) 48px, rgba(185, 28, 28, 0.14) 49px, transparent 49px),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          rgba(120, 107, 86, 0.09) 31px,
+          rgba(120, 107, 86, 0.09) 32px
+        );
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.9) inset,
+        0 18px 40px -22px rgba(42, 34, 22, 0.35),
+        0 2px 6px rgba(42, 34, 22, 0.08);
+      border: 1px solid rgba(154, 138, 112, 0.38);
+    }
+    @media (max-width: 640px) {
+      .paper-sheet {
+        background-image:
+          repeating-linear-gradient(
+            to bottom,
+            transparent 0px,
+            transparent 31px,
+            rgba(120, 107, 86, 0.08) 31px,
+            rgba(120, 107, 86, 0.08) 32px
+          );
+      }
+    }
+    .rubber-stamp {
+      border: 1.5px solid currentColor;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      transform: rotate(-1.6deg);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+    @keyframes caretBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    .tw-caret {
+      display: inline-block;
+      width: 0.55em;
+      height: 1.05em;
+      background-color: #b91c1c;
+      vertical-align: -0.14em;
+      margin-left: 2px;
+      animation: caretBlink 0.85s steps(1, end) infinite;
+    }
+    @keyframes stampDown {
+      0% { opacity: 0; transform: scale(1.06) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .stamp-in {
+      animation: stampDown 0.24s cubic-bezier(0.2, 0.85, 0.35, 1) both;
+    }
+    .tw-entry-line {
+      line-height: 1.75;
+    }
+    .paper-roller {
+      height: 10px;
+      background: linear-gradient(180deg, #2c2825 0%, #524c45 38%, #1e1b18 100%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Brutalist-Minimal Terminal Mode (Report Form & Tracker) */
+    body.term-mode {
+      background-color: #0b0f0d;
+      background-image: none;
+      color: #d4e2d8;
+      font-family: "Courier Prime", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    body.term-mode > header {
+      background-color: #0f1411;
+      border-bottom-color: #26322b;
+      color: #d4e2d8;
+    }
+    body.term-mode > header h1,
+    body.term-mode > header p {
+      color: #d4e2d8;
+    }
+    body.term-mode > header nav {
+      background-color: #0b0f0d;
+      border-color: #26322b;
+      border-radius: 2px;
+    }
+    body.term-mode > footer {
+      background-color: #0f1411;
+      border-top-color: #26322b;
+      color: #6b8072;
+    }
+    body.term-mode > footer strong,
+    body.term-mode > footer span,
+    body.term-mode > footer code {
+      color: #9cb3a4;
+    }
+    .term-box {
+      background-color: #101613;
+      border: 1px solid #26322b;
+      font-family: "Courier Prime", "Noto Sans Devanagari", "Noto Sans Bengali", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .term-box-bar {
+      background-color: #151d19;
+      border-bottom: 1px solid #26322b;
+      color: #7c9485;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+    .term-input {
+      background-color: #0a0e0c;
+      border: 1px solid #2c3a32;
+      color: #e4f0e7;
+      border-radius: 0;
+      font-family: "Courier Prime", "Noto Sans Devanagari", "Noto Sans Bengali", ui-monospace, monospace;
+    }
+    .term-input::placeholder {
+      color: #4f6356;
+    }
+    .term-input:focus {
+      outline: none;
+      border-color: #4ade80;
+    }
+    .term-btn {
+      background-color: #151d19;
+      border: 1px solid #2f4036;
+      color: #c8dcd0;
+      border-radius: 0;
+      font-family: "Courier Prime", ui-monospace, monospace;
+      transition: background-color 120ms, border-color 120ms, color 120ms;
+    }
+    .term-btn:hover {
+      background-color: #1c2822;
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+    .term-btn-primary {
+      background-color: #4ade80;
+      border: 1px solid #4ade80;
+      color: #07120b;
+      border-radius: 0;
+      font-family: "Courier Prime", ui-monospace, monospace;
+      font-weight: 700;
+    }
+    .term-btn-primary:hover {
+      background-color: #86efac;
+      border-color: #86efac;
+    }
+    .term-btn-danger {
+      background-color: #261214;
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      border-radius: 0;
+      font-family: "Courier Prime", ui-monospace, monospace;
+    }
+    .term-btn-danger:hover {
+      background-color: #7f1d1d;
+      color: #fef2f2;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -120,12 +294,20 @@
       <!-- Desktop Tab Switcher -->
       <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" aria-label="Primary">
         <button
+          id="tabBtnChat"
+          onclick="switchTab('chat')"
+          class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
+          Typewriter
+        </button>
+        <button
           id="tabBtnReport"
           onclick="switchTab('report')"
           class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-          Report Issue
+          Report Form
         </button>
         <button
           id="tabBtnTracker"
@@ -133,13 +315,22 @@
           class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2"
         >
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          Tracker Dashboard
+          Tracker
           <span id="trackerCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">2</span>
         </button>
       </nav>
 
-      <!-- Live / Mock Toggle -->
+      <!-- Dev Keys + Live / Mock Toggle -->
       <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="openDevKeysModal()"
+          class="px-2.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition"
+          title="Configure your own Sarvam AI or SMTP API keys locally"
+        >
+          <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+          <span class="hidden sm:inline">Dev Keys</span>
+        </button>
         <button
           id="apiModeToggle"
           type="button"
@@ -158,9 +349,12 @@
 
     <!-- Mobile Tab Switcher -->
     <div class="md:hidden border-t border-slate-200/70 px-4 py-2 bg-white">
-      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
+      <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
+        <button id="tabBtnChatMobile" onclick="switchTab('chat')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">
+          Typewriter
+        </button>
         <button id="tabBtnReportMobile" onclick="switchTab('report')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">
-          Report Issue
+          Form
         </button>
         <button id="tabBtnTrackerMobile" onclick="switchTab('tracker')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5">
           Tracker
@@ -187,110 +381,82 @@
     <!-- ===================================================================== -->
     <section id="panelReport" class="space-y-6">
 
-      <!-- Compact Hero Strip -->
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-            Speak or snap a civic issue.
-            <span class="text-civic-600">We route it right.</span>
-          </h2>
-          <p class="mt-1.5 text-sm sm:text-base text-slate-600 max-w-2xl">
-            No guesswork between Municipality, DISCOM, PWD, or Traffic Police. Report in Hindi, Bengali, Hinglish, or English — get a submission-ready complaint letter and SLA tracker in seconds.
-          </p>
+      <!-- Terminal Command Bar -->
+      <div class="term-box">
+        <div class="term-box-bar px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+          <span><span class="text-[#4ade80]">sankatsaathi@civic</span>:~/report$ ./file_complaint --interactive</span>
+          <span class="text-[#4f6356]">mode=deterministic+sarvam</span>
         </div>
-
-        <!-- Quick Demo Samples -->
-        <div class="flex flex-col gap-1.5 shrink-0">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">One-click demo scenarios</span>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="loadSample('electricity')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
-              ⚡ Live Wire (HI)
-            </button>
-            <button type="button" onclick="loadSample('pwd')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200 hover:bg-orange-100 transition">
-              🛣️ Highway Pothole (BN)
-            </button>
-            <button type="button" onclick="loadSample('municipal')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">
-              🚰 Drain Leak (Hinglish)
-            </button>
-            <button type="button" onclick="loadSample('traffic')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition">
-              🚦 Dead Signal (EN)
-            </button>
+        <div class="px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <p class="text-xs text-[#9cb3a4]">
+            Direct civic complaint router. Maps Municipality, DISCOM, PWD, Traffic Police, or Ration/PDS.
+          </p>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span class="text-[11px] text-[#5e7566] mr-1">presets:</span>
+            <button type="button" onclick="loadSample('electricity')" class="term-btn px-2 py-1 text-[11px]">--live-wire=hi</button>
+            <button type="button" onclick="loadSample('pwd')" class="term-btn px-2 py-1 text-[11px]">--pothole=bn</button>
+            <button type="button" onclick="loadSample('municipal')" class="term-btn px-2 py-1 text-[11px]">--drain=hi</button>
+            <button type="button" onclick="loadSample('traffic')" class="term-btn px-2 py-1 text-[11px]">--signal=en</button>
           </div>
         </div>
       </div>
 
-      <!-- 2-Column Layout -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- 2-Column Terminal Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        <!-- Left Column: Citizen Submission Form -->
-        <form id="reportForm" onsubmit="handleReportSubmit(event)" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
-          <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-civic-50 text-civic-700 flex items-center justify-center text-xs font-extrabold">1</span>
-              Describe the Issue
-            </h3>
-            <span class="text-xs font-medium text-slate-400">Voice · Photo · Text</span>
+        <!-- Left Column: Input TTY -->
+        <form id="reportForm" onsubmit="handleReportSubmit(event)" class="lg:col-span-6 term-box">
+          <div class="term-box-bar px-4 py-2 flex items-center justify-between">
+            <span>[stdin] complaint_input.tty</span>
+            <span>voice | photo | text</span>
           </div>
 
-          <div class="p-5 sm:p-6 space-y-5">
+          <div class="p-4 sm:p-5 space-y-4">
 
             <!-- Language Selector -->
             <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Preferred Language</label>
+              <label class="block text-[11px] uppercase tracking-wider text-[#6e8576] mb-1.5">--lang</label>
               <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Language selector">
-                <button type="button" data-lang="hi-IN" onclick="setLanguage('hi-IN')" class="lang-btn px-3 py-2.5 rounded-xl border text-center transition-all">
-                  <div class="text-sm font-bold leading-tight">हिन्दी</div>
-                  <div class="text-[11px] opacity-75 mt-0.5">Hindi / Hinglish</div>
+                <button type="button" data-lang="hi-IN" onclick="setLanguage('hi-IN')" class="lang-btn px-3 py-2 text-center">
+                  <div class="text-xs font-bold leading-tight">hi-IN</div>
+                  <div class="text-[10px] opacity-75 mt-0.5">हिन्दी</div>
                 </button>
-                <button type="button" data-lang="bn-IN" onclick="setLanguage('bn-IN')" class="lang-btn px-3 py-2.5 rounded-xl border text-center transition-all">
-                  <div class="text-sm font-bold leading-tight">বাংলা</div>
-                  <div class="text-[11px] opacity-75 mt-0.5">Bengali</div>
+                <button type="button" data-lang="bn-IN" onclick="setLanguage('bn-IN')" class="lang-btn px-3 py-2 text-center">
+                  <div class="text-xs font-bold leading-tight">bn-IN</div>
+                  <div class="text-[10px] opacity-75 mt-0.5">বাংলা</div>
                 </button>
-                <button type="button" data-lang="en-IN" onclick="setLanguage('en-IN')" class="lang-btn px-3 py-2.5 rounded-xl border text-center transition-all">
-                  <div class="text-sm font-bold leading-tight">English</div>
-                  <div class="text-[11px] opacity-75 mt-0.5">English (India)</div>
+                <button type="button" data-lang="en-IN" onclick="setLanguage('en-IN')" class="lang-btn px-3 py-2 text-center">
+                  <div class="text-xs font-bold leading-tight">en-IN</div>
+                  <div class="text-[10px] opacity-75 mt-0.5">English</div>
                 </button>
               </div>
             </div>
 
-            <!-- Photo Upload Dropzone -->
+            <!-- Photo Upload -->
             <div>
-              <div class="flex items-center justify-between mb-2">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Photo Evidence <span class="font-normal normal-case text-slate-400">(optional)</span></label>
-                <button type="button" id="removePhotoBtn" onclick="clearPhoto()" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700">Remove photo</button>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="block text-[11px] uppercase tracking-wider text-[#6e8576]">--photo <span class="text-[#4a5c51]">(optional)</span></label>
+                <button type="button" id="removePhotoBtn" onclick="clearPhoto()" class="hidden text-[11px] text-[#f87171] hover:underline">[rm photo]</button>
               </div>
 
               <div
                 id="dropzone"
                 onclick="document.getElementById('photoInput').click()"
-                class="relative border-2 border-dashed border-slate-200 hover:border-civic-600/60 bg-slate-50/70 hover:bg-civic-50/40 rounded-xl p-4 transition-all cursor-pointer"
+                class="border border-dashed border-[#314238] hover:border-[#4ade80] bg-[#0a0e0c] p-3.5 cursor-pointer transition-colors"
               >
                 <input id="photoInput" type="file" accept="image/*" class="sr-only" onchange="handlePhotoSelected(this.files[0])" />
 
-                <!-- Empty state -->
-                <div id="dropzoneEmpty" class="flex items-center gap-4">
-                  <div class="w-12 h-12 rounded-xl bg-white border border-slate-200 text-civic-600 flex items-center justify-center shrink-0 shadow-sm">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                      <circle cx="12" cy="13" r="4"/>
-                    </svg>
-                  </div>
-                  <div class="min-w-0">
-                    <p class="text-sm font-semibold text-slate-800">Click to upload or drag &amp; drop a photo</p>
-                    <p class="text-xs text-slate-500 mt-0.5">JPG, PNG, or WebP · Attached as visual evidence to your letter</p>
-                  </div>
+                <div id="dropzoneEmpty" class="flex items-center justify-between gap-3 text-xs">
+                  <span class="text-[#7e9687]">&gt; click or drop image (jpg/png/webp)</span>
+                  <span class="term-btn px-2 py-1 text-[10px] shrink-0">BROWSE</span>
                 </div>
 
-                <!-- Preview state -->
-                <div id="dropzonePreview" class="hidden flex items-center gap-4">
-                  <img id="photoPreviewImg" src="" alt="Uploaded issue preview" class="w-20 h-20 rounded-xl object-cover border border-slate-200 shadow-sm shrink-0 bg-white" />
-                  <div class="min-w-0 flex-1">
-                    <p id="photoFileName" class="text-sm font-bold text-slate-800 truncate"></p>
-                    <p id="photoFileMeta" class="text-xs text-emerald-700 font-medium mt-0.5 flex items-center gap-1">
-                      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                      Ready as complaint evidence
-                    </p>
-                    <p class="text-[11px] text-slate-400 mt-1">Click to replace photo</p>
+                <div id="dropzonePreview" class="hidden flex items-center gap-3">
+                  <img id="photoPreviewImg" src="" alt="Uploaded issue preview" class="w-16 h-16 object-cover border border-[#2c3a32] shrink-0 bg-black" />
+                  <div class="min-w-0 flex-1 text-xs">
+                    <p id="photoFileName" class="font-bold text-[#d4e2d8] truncate"></p>
+                    <p id="photoFileMeta" class="text-[11px] text-[#4ade80] mt-0.5">[OK] attached as evidence</p>
+                    <p class="text-[10px] text-[#5e7566] mt-0.5">click to replace</p>
                   </div>
                 </div>
               </div>
@@ -298,172 +464,145 @@
 
             <!-- Location Input -->
             <div>
-              <label for="locationInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Location / Landmark</label>
+              <label for="locationInput" class="block text-[11px] uppercase tracking-wider text-[#6e8576] mb-1.5">--location</label>
               <div class="flex gap-2">
-                <div class="relative flex-1">
-                  <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                  <input
-                    id="locationInput"
-                    type="text"
-                    placeholder="e.g., Near Salt Lake Sector V Metro, Ward 34, Kolkata"
-                    class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-civic-600/20 focus:border-civic-600 transition"
-                    required
-                  />
-                </div>
+                <input
+                  id="locationInput"
+                  type="text"
+                  placeholder="Park Street / Ward 14 / Station Road..."
+                  class="term-input flex-1 px-3 py-2 text-xs"
+                  required
+                />
                 <button
                   type="button"
                   onclick="pinCurrentLocation()"
                   id="geoBtn"
-                  class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0 transition"
+                  class="term-btn px-3 py-2 text-[11px] shrink-0"
                   title="Detect GPS coordinates"
                 >
-                  <svg class="w-4 h-4 text-civic-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>
-                  <span class="hidden sm:inline">Pin GPS</span>
+                  <span>[GPS]</span>
                 </button>
               </div>
             </div>
 
             <!-- Voice Recorder + Complaint Text -->
             <div>
-              <div class="flex items-center justify-between mb-2">
-                <label for="complaintText" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Voice Rant or Written Complaint
-                </label>
-                <span id="liveRouteHint" class="text-[11px] font-semibold text-slate-400 transition-colors"></span>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="complaintText" class="block text-[11px] uppercase tracking-wider text-[#6e8576]">--message</label>
+                <span id="liveRouteHint" class="text-[11px] text-[#5e7566]"></span>
               </div>
 
-              <!-- Mic Recorder Strip -->
-              <div class="mb-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
+              <div class="mb-2 border border-[#26322b] bg-[#0a0e0c] px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
                   <button
                     type="button"
                     id="recordBtn"
                     onclick="toggleRecording()"
-                    class="w-11 h-11 rounded-full bg-civic-600 hover:bg-civic-700 text-white flex items-center justify-center shadow-sm transition-all shrink-0"
+                    class="px-2.5 py-1.5 bg-[#1a241f] hover:bg-[#4ade80] hover:text-[#07120b] border border-[#3a4f43] text-[#4ade80] text-[11px] font-bold flex items-center gap-1.5 transition shrink-0"
                     aria-label="Record voice complaint"
                   >
-                    <svg id="recordMicIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <svg id="recordMicIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
                       <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
                       <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
                       <line x1="12" y1="19" x2="12" y2="23"/>
-                      <line x1="8" y1="23" x2="16" y2="23"/>
                     </svg>
-                    <svg id="recordStopIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor">
-                      <rect x="5" y="5" width="14" height="14" rx="2"/>
+                    <svg id="recordStopIcon" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor">
+                      <rect x="5" y="5" width="14" height="14"/>
                     </svg>
                   </button>
                   <div class="min-w-0">
-                    <p id="recordStatusTitle" class="text-sm font-bold text-slate-800">Record in your own language</p>
-                    <p id="recordStatusSub" class="text-xs text-slate-500">Sarvam Saaras STT transcribes &amp; translates automatically</p>
+                    <p id="recordStatusTitle" class="text-xs font-bold text-[#c8dcd0]">audio.record()</p>
+                    <p id="recordStatusSub" class="text-[10px] text-[#5e7566]">saaras:v1 STT transcribe + translate</p>
                   </div>
                 </div>
 
-                <!-- Live EQ + Timer -->
-                <div id="recordingIndicators" class="hidden flex items-center gap-2.5 shrink-0">
-                  <div class="flex items-center gap-0.5 h-5">
-                    <span class="w-1 h-4 rounded-full bg-rose-500 eq-bar" style="animation-delay:0ms"></span>
-                    <span class="w-1 h-5 rounded-full bg-rose-500 eq-bar" style="animation-delay:140ms"></span>
-                    <span class="w-1 h-3 rounded-full bg-rose-500 eq-bar" style="animation-delay:280ms"></span>
-                    <span class="w-1 h-5 rounded-full bg-rose-500 eq-bar" style="animation-delay:90ms"></span>
-                    <span class="w-1 h-3.5 rounded-full bg-rose-500 eq-bar" style="animation-delay:210ms"></span>
+                <div id="recordingIndicators" class="hidden flex items-center gap-2 shrink-0">
+                  <div class="flex items-center gap-0.5 h-4">
+                    <span class="w-1 h-3 bg-[#f87171] eq-bar" style="animation-delay:0ms"></span>
+                    <span class="w-1 h-4 bg-[#f87171] eq-bar" style="animation-delay:140ms"></span>
+                    <span class="w-1 h-2 bg-[#f87171] eq-bar" style="animation-delay:280ms"></span>
+                    <span class="w-1 h-4 bg-[#f87171] eq-bar" style="animation-delay:90ms"></span>
                   </div>
-                  <span id="recordTimer" class="font-mono text-xs font-bold text-rose-700 bg-rose-100 px-2 py-1 rounded-md">00:00</span>
+                  <span id="recordTimer" class="text-[11px] font-bold text-[#f87171] border border-[#7f1d1d] px-1.5 py-0.5">00:00</span>
                 </div>
               </div>
 
-              <!-- Recorded Audio Clip Preview -->
-              <div id="audioPreviewBox" class="hidden mb-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 flex items-center justify-between gap-2">
+              <div id="audioPreviewBox" class="hidden mb-2 border border-[#2c4a35] bg-[#0e1a12] p-2 flex items-center justify-between gap-2">
                 <audio id="audioPlayback" controls class="h-8 flex-1 min-w-0"></audio>
-                <button type="button" onclick="clearAudio()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-700 hover:bg-rose-100 transition shrink-0">
-                  Clear
-                </button>
+                <button type="button" onclick="clearAudio()" class="term-btn-danger px-2 py-1 text-[10px] shrink-0">CLEAR</button>
               </div>
 
               <textarea
                 id="complaintText"
                 rows="4"
                 oninput="updateLiveRouteHint()"
-                placeholder="Type or speak in Hindi, Bengali, Hinglish, or English — e.g. 'Hamare gali ke transformer se chingari nikal rahi hai aur live wire neeche latak raha hai, bachon ko khatra hai!'"
-                class="w-full px-3.5 py-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-civic-600/20 focus:border-civic-600 transition resize-y leading-relaxed"
+                placeholder="> Describe civic issue in English, Hindi, Hinglish, or Bengali..."
+                class="term-input w-full px-3 py-2.5 text-xs resize-y leading-relaxed"
               ></textarea>
-              <p id="formValidationError" class="hidden mt-1.5 text-xs font-semibold text-rose-600"></p>
+              <p id="formValidationError" class="hidden mt-1 text-[11px] text-[#f87171]"></p>
             </div>
 
             <!-- Submit Button -->
             <button
               type="submit"
               id="submitReportBtn"
-              class="w-full py-3.5 px-5 rounded-xl bg-civic-600 hover:bg-civic-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+              class="term-btn-primary w-full py-2.5 px-4 text-xs uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              <span>Route &amp; Draft Official Complaint</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              <span>$ submit --route --draft</span>
             </button>
           </div>
         </form>
 
-        <!-- Right Column: Routing Matrix / Pipeline Progress / Result Card -->
+        <!-- Right Column: Routing Table / Stdout Pipeline / Result Output -->
         <div class="lg:col-span-6 space-y-5">
 
-          <!-- State A: Pre-Submission Smart Routing Matrix -->
-          <div id="routingMatrixCard" class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
-            <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <div>
-                <h3 class="text-sm font-bold text-slate-900">Smart 4-Department Routing Matrix</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Not every problem belongs to the Municipality.</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">SLA-Backed</span>
+          <!-- State A: Routing Matrix Table -->
+          <div id="routingMatrixCard" class="term-box">
+            <div class="term-box-bar px-4 py-2 flex items-center justify-between">
+              <span>[table] routing_rules.json</span>
+              <span class="text-[#4ade80]">SLA-BACKED</span>
             </div>
-            <div id="routingMatrixGrid" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-            <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span class="flex items-center gap-1.5 font-medium">
-                <span class="w-2 h-2 rounded-full bg-civic-600"></span>
-                Pipeline: Saaras STT → <code class="font-mono text-slate-700">sarvam-m</code> → Bulbul TTS
-              </span>
-              <span class="font-semibold text-slate-700">Auto-Escalation Ready</span>
+            <div id="routingMatrixGrid" class="divide-y divide-[#1f2a24]"></div>
+            <div class="px-4 py-2 border-t border-[#26322b] bg-[#0c110e] flex flex-wrap items-center justify-between gap-2 text-[10px] text-[#6e8576]">
+              <span>pipeline: saaras:v1 -&gt; sarvam-105b-conversations -&gt; bulbul:v3</span>
+              <span>escalation: S1..S4</span>
             </div>
           </div>
 
-          <!-- State B: Pipeline Processing Stepper -->
-          <div id="pipelineLoader" class="hidden bg-white rounded-2xl border border-civic-100 shadow-card p-6 animate-in">
-            <div class="flex items-center gap-3 mb-5">
-              <div class="w-10 h-10 rounded-xl bg-civic-50 text-civic-600 flex items-center justify-center shrink-0">
-                <svg class="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path d="M21 12a9 9 0 1 1-6.219-8.56" stroke-linecap="round"/>
-                </svg>
-              </div>
-              <div>
-                <h3 class="text-base font-extrabold text-slate-900">Analyzing &amp; Routing Complaint...</h3>
-                <p class="text-xs text-slate-500" id="pipelineSubtitle">Running Sarvam AI civic pipeline</p>
-              </div>
+          <!-- State B: Pipeline Stdout Progress -->
+          <div id="pipelineLoader" class="hidden term-box">
+            <div class="term-box-bar px-4 py-2 flex items-center justify-between">
+              <span>[stdout] running_pipeline.sh</span>
+              <span class="text-[#facc15]" id="pipelineSubtitle">EXEC</span>
             </div>
 
-            <div class="space-y-3" id="pipelineSteps">
-              <div data-step="1" class="pipeline-step flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
-                <span class="step-dot w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <div class="p-4 space-y-2" id="pipelineSteps">
+              <div data-step="1" class="pipeline-step flex items-center gap-3 px-3 py-2 border border-[#26322b] bg-[#0a0e0c] text-xs">
+                <span class="step-dot w-5 h-5 border border-[#3c5044] text-[#7e9687] text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
                 <div>
-                  <p class="text-sm font-bold text-slate-800">Sarvam Saaras STT (<code class="text-xs font-mono">saaras:v1</code>)</p>
-                  <p class="text-xs text-slate-500">Transcribing &amp; translating voice complaint</p>
+                  <p class="font-bold text-[#c8dcd0]">saaras:v1 (STT)</p>
+                  <p class="text-[10px] text-[#5e7566]">transcribing audio input</p>
                 </div>
               </div>
-              <div data-step="2" class="pipeline-step flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
-                <span class="step-dot w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <div data-step="2" class="pipeline-step flex items-center gap-3 px-3 py-2 border border-[#26322b] bg-[#0a0e0c] text-xs">
+                <span class="step-dot w-5 h-5 border border-[#3c5044] text-[#7e9687] text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
                 <div>
-                  <p class="text-sm font-bold text-slate-800">Sarvam LLM (<code class="text-xs font-mono">sarvam-m</code>)</p>
-                  <p class="text-xs text-slate-500">Classifying authority, urgency, SLA &amp; drafting formal notice</p>
+                  <p class="font-bold text-[#c8dcd0]">sarvam-105b-conversations</p>
+                  <p class="text-[10px] text-[#5e7566]">drafting targeted formal notice</p>
                 </div>
               </div>
-              <div data-step="3" class="pipeline-step flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
-                <span class="step-dot w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <div data-step="3" class="pipeline-step flex items-center gap-3 px-3 py-2 border border-[#26322b] bg-[#0a0e0c] text-xs">
+                <span class="step-dot w-5 h-5 border border-[#3c5044] text-[#7e9687] text-[10px] font-bold flex items-center justify-center shrink-0">3</span>
                 <div>
-                  <p class="text-sm font-bold text-slate-800">Sarvam Bulbul TTS (<code class="text-xs font-mono">bulbul:v1</code>)</p>
-                  <p class="text-xs text-slate-500">Preparing native-language spoken confirmation</p>
+                  <p class="font-bold text-[#c8dcd0]">bulbul:v3 (TTS)</p>
+                  <p class="text-[10px] text-[#5e7566]">synthesizing confirmation audio</p>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- State C: Result Card -->
-          <div id="resultCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-lift overflow-hidden animate-in"></div>
+          <!-- State C: Result Output -->
+          <div id="resultCard" class="hidden term-box"></div>
 
         </div>
       </div>
@@ -474,58 +613,173 @@
     <!-- ===================================================================== -->
     <section id="panelTracker" class="hidden space-y-6">
 
-      <!-- Header -->
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Ticket Tracker &amp; SLA Escalation</h2>
-          <p class="mt-1 text-sm text-slate-600">
-            Monitor routed civic complaints and test instant SLA-breach auto-escalation to higher authorities.
-          </p>
+      <!-- Terminal Header -->
+      <div class="term-box">
+        <div class="term-box-bar px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+          <span><span class="text-[#4ade80]">sankatsaathi@civic</span>:~/tracker$ watch -n 2 ./sla_monitor</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="resetDemoData()" class="term-btn px-2 py-0.5 text-[10px]">--reset-demo</button>
+            <button type="button" onclick="switchTab('report')" class="term-btn-primary px-2.5 py-0.5 text-[10px]">+ NEW</button>
+          </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="resetDemoData()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition">
-            Reset Demo Tickets
-          </button>
-          <button type="button" onclick="switchTab('report')" class="px-4 py-2 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5">
-            <span>+ New Complaint</span>
-          </button>
-        </div>
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#26322b]" id="kpiStrip"></div>
       </div>
 
-      <!-- KPI Strip -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiStrip"></div>
-
-      <!-- Filters -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-card">
+      <!-- Filter Bar -->
+      <div class="term-box px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5" id="statusFilters">
-          <button type="button" data-status="all" onclick="setStatusFilter('all')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">All</button>
-          <button type="button" data-status="Submitted" onclick="setStatusFilter('Submitted')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Submitted</button>
-          <button type="button" data-status="Escalated" onclick="setStatusFilter('Escalated')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Escalated</button>
+          <span class="text-[11px] text-[#5e7566] mr-1">filter:</span>
+          <button type="button" data-status="all" onclick="setStatusFilter('all')" class="status-filter-btn px-2.5 py-1 text-[11px] font-bold">ALL</button>
+          <button type="button" data-status="Submitted" onclick="setStatusFilter('Submitted')" class="status-filter-btn px-2.5 py-1 text-[11px] font-bold">SUBMITTED</button>
+          <button type="button" data-status="Escalated" onclick="setStatusFilter('Escalated')" class="status-filter-btn px-2.5 py-1 text-[11px] font-bold">ESCALATED</button>
         </div>
         <select
           id="deptFilter"
           onchange="renderTracker()"
-          class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-civic-600/20"
+          class="term-input px-2.5 py-1 text-[11px]"
         >
-          <option value="all">All Departments</option>
-          <option value="municipal">Municipality / Civic Body (72h)</option>
-          <option value="electricity">Electricity Board / DISCOM (24h)</option>
-          <option value="pwd">PWD / NHAI (120h)</option>
-          <option value="traffic">Traffic Police / Local Police (24h)</option>
+          <option value="all">--dept=all</option>
+          <option value="municipal">--dept=municipal (72h)</option>
+          <option value="electricity">--dept=electricity (24h)</option>
+          <option value="pwd">--dept=pwd (120h)</option>
+          <option value="traffic">--dept=traffic (24h)</option>
         </select>
       </div>
 
-      <!-- Ticket Cards List -->
-      <div id="trackerList" class="space-y-4"></div>
+      <!-- Ticket Rows -->
+      <div id="trackerList" class="space-y-3"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- FIRST PAGE: CIVIC DISPATCH TYPEWRITER (ACTION AGENT)                  -->
+    <!-- ===================================================================== -->
+    <section id="panelChat" class="pb-40">
+      <div class="max-w-3xl mx-auto">
+
+        <!-- Compact Typewriter Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-1">
+          <div class="flex items-center gap-2 text-xs font-typewriter text-[#4b4338]">
+            <span class="rubber-stamp inline-block px-2 py-0.5 text-[10px] font-bold text-[#b91c1c]">LIVE DESK</span>
+            <span id="chatStepLabel" class="font-bold uppercase tracking-wide text-[#2c261f]">ready</span>
+            <span id="chatLangBadge" class="px-1.5 py-0.5 border border-[#b6a68c] bg-[#faf6ed] text-[10px] font-bold text-[#4b4338]">EN</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="twSoundBtn"
+              onclick="toggleTypewriterSound()"
+              class="px-2.5 py-1 rounded border border-[#b6a68c] bg-[#faf6ed] hover:bg-[#f2ebdc] text-[11px] font-typewriter font-bold text-[#2c261f] flex items-center gap-1.5 transition"
+              title="Toggle mechanical typewriter sound effects"
+            >
+              <span id="twSoundDot" class="w-1.5 h-1.5 rounded-full bg-[#166534]"></span>
+              <span id="twSoundLabel">Sound: ON</span>
+            </button>
+            <select
+              id="chatLangSelect"
+              onchange="chatLanguageMode = this.value"
+              class="px-2 py-1 rounded border border-[#b6a68c] bg-[#faf6ed] text-[11px] font-typewriter font-bold text-[#2c261f] focus:outline-none focus:border-[#b91c1c]"
+              title="Chat language (Auto defaults to English and detects Hindi/Bengali)"
+            >
+              <option value="auto" selected>Auto (EN)</option>
+              <option value="en-IN">English</option>
+              <option value="hi-IN">हिन्दी</option>
+              <option value="bn-IN">বাংলা</option>
+            </select>
+            <button
+              type="button"
+              onclick="resetChatSession()"
+              class="px-2.5 py-1 rounded border border-[#b6a68c] bg-[#faf6ed] hover:bg-[#f2ebdc] text-[11px] font-typewriter font-bold text-[#5c5142] transition"
+            >
+              New Sheet
+            </button>
+          </div>
+        </div>
+
+        <!-- Archival Paper Sheet -->
+        <div class="paper-roller rounded-t-md"></div>
+        <article
+          id="typewriterSheet"
+          class="paper-sheet rounded-b-sm px-5 sm:pl-16 sm:pr-10 py-8 min-h-[58vh] cursor-text"
+          onclick="finishActiveTyping()"
+        >
+          <!-- Letterhead -->
+          <header class="border-b-2 border-[#2c261f]/80 pb-4 mb-6 font-typewriter">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="font-stamp text-xl sm:text-2xl tracking-wider text-[#1f1c18]">
+                SANKATSAATHI DISPATCH SHEET
+              </h2>
+              <span id="twDateStamp" class="text-[11px] uppercase tracking-widest text-[#6b5e4d]"></span>
+            </div>
+            <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5e5344]">
+              <span>Ref: <span id="chatSessionLabel" class="font-bold text-[#2c261f]">NEW-SHEET</span></span>
+              <span>Civic Registry · Clustering · RSS Scanner · 4-Stage RTI</span>
+            </div>
+          </header>
+
+          <!-- Continuous Typed Dispatch Log -->
+          <div id="chatMessages" class="space-y-6 font-typewriter text-[14.5px] sm:text-[15px] text-[#1f1c18]"></div>
+
+          <!-- Paper Margin End Indicator -->
+          <div id="twTypingStatus" class="hidden mt-5 text-[11px] font-typewriter italic text-[#7a6d59]">
+            [typing… click sheet or press Esc to finish instantly]
+          </div>
+        </article>
+      </div>
+
+      <!-- Sticky Bottom Typewriter Carriage Bar -->
+      <div id="twCarriageBar" class="fixed bottom-0 inset-x-0 z-30 border-t-2 border-[#2c261f] bg-[#e5dcc9]/95 backdrop-blur-md">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 pt-2.5 pb-3 space-y-2">
+          <!-- Concise Action Chips -->
+          <div id="chatQuickReplies" class="flex flex-wrap gap-1.5"></div>
+
+          <form id="chatForm" onsubmit="sendChatMessage(event)" class="flex items-center gap-2">
+            <label
+              class="px-2.5 py-2.5 rounded border border-[#9f8f76] bg-[#faf6ed] hover:bg-[#f1e8d6] text-xs font-typewriter font-bold text-[#2c261f] cursor-pointer shrink-0 transition"
+              title="Attach optional photo evidence"
+            >
+              + Photo
+              <input id="chatPhotoInput" type="file" accept="image/*" class="sr-only" onchange="onChatPhotoSelected(this)" />
+            </label>
+            <span id="chatPhotoTag" class="hidden text-[11px] font-typewriter font-bold text-[#166534] bg-[#eef7ef] border border-[#86efac] px-2 py-1 rounded shrink-0"></span>
+            <input
+              id="chatInput"
+              type="text"
+              autocomplete="off"
+              onkeydown="handleTypewriterInputKey(event)"
+              placeholder="Type a complaint, ask who built an asset, scan news, or draft an RTI..."
+              class="flex-1 px-3.5 py-2.5 rounded border border-[#8e7f67] bg-[#faf6ed] font-typewriter text-sm text-[#1f1c18] placeholder:text-[#867966] focus:outline-none focus:border-[#b91c1c] focus:ring-1 focus:ring-[#b91c1c]/40"
+            />
+            <button
+              type="submit"
+              id="chatSendBtn"
+              class="px-4 py-2.5 rounded bg-[#b91c1c] hover:bg-[#991b1b] active:translate-y-[1px] text-[#faf6ed] font-typewriter text-xs font-bold tracking-wider uppercase shadow-sm transition shrink-0 disabled:opacity-50"
+            >
+              Return ↵
+            </button>
+          </form>
+        </div>
+      </div>
     </section>
 
   </main>
 
+  <!-- Floating Quick-Return to Typewriter Button (shown only on other tabs) -->
+  <button
+    id="fabChatBtn"
+    type="button"
+    onclick="switchTab('chat')"
+    class="hidden fixed bottom-5 left-5 z-40 px-4 py-2.5 rounded-full bg-[#1f1c18] hover:bg-[#363029] text-[#faf6ed] font-typewriter text-xs font-bold shadow-lift flex items-center gap-2 transition"
+    title="Back to SankatSaathi Typewriter Desk"
+  >
+    Typewriter Desk
+  </button>
+
   <!-- Minimal Footer -->
-  <footer class="border-t border-slate-200/80 bg-white/70 py-4 mt-10">
+  <footer id="appFooter" class="border-t border-slate-200/80 bg-white/70 py-4 mt-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p><strong class="text-slate-700">SankatSaathi</strong> · Voice-and-photo-first civic grievance routing for India</p>
-      <p>Powered by <span class="font-semibold text-slate-700">Sarvam AI</span> (<code class="font-mono">saaras:v1</code> · <code class="font-mono">sarvam-m</code> · <code class="font-mono">bulbul:v1</code>)</p>
+      <p><strong class="text-slate-700">SankatSaathi</strong> · Civic grievance action desk for India</p>
+      <p>Powered by <span class="font-semibold text-slate-700">Sarvam AI</span> (<code class="font-mono">saaras:v1</code> · <code class="font-mono">sarvam-105b-conversations</code> · <code class="font-mono">bulbul:v3</code>)</p>
     </div>
   </footer>
 
@@ -533,6 +787,83 @@
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lift flex items-center gap-2 animate-in">
     <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
     <span id="toastText"></span>
+  </div>
+
+  <!-- Compact Local Dev Keys Modal -->
+  <div id="devKeysModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4" onclick="if(event.target===this) closeDevKeysModal()">
+    <div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-lift overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Dev Space · Local API Keys</h3>
+          <p class="text-[11px] text-slate-500">Plug in your own keys if you cloned this repo (localhost only).</p>
+        </div>
+        <button type="button" onclick="closeDevKeysModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none px-1">&times;</button>
+      </div>
+
+      <form onsubmit="saveDevKeys(event)" class="p-5 space-y-3 text-xs">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <span class="font-semibold text-slate-600">Sarvam Key Status</span>
+          <span id="devKeyStatusPill" class="font-mono font-bold text-slate-700">Checking...</span>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">SARVAM_API_KEY</label>
+          <div class="flex gap-1.5">
+            <input id="devSarvamKey" type="password" placeholder="sk_... (leave blank to keep current)" class="flex-1 px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:outline-none focus:border-civic-600" />
+            <button type="button" onclick="const i=document.getElementById('devSarvamKey'); i.type=i.type==='password'?'text':'password'; this.textContent=i.type==='password'?'Show':'Hide';" class="px-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 font-semibold text-slate-600">Show</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">SARVAM_BASE_URL</label>
+          <input id="devBaseUrl" type="text" placeholder="https://api.sarvam.ai" class="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono text-xs focus:outline-none focus:border-civic-600" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">LLM Model</label>
+            <input id="devLlmModel" type="text" placeholder="sarvam-105b-conversations" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">TTS Model / Speaker</label>
+            <div class="flex gap-1">
+              <input id="devTtsModel" type="text" placeholder="bulbul:v3" class="w-1/2 px-2 py-1.5 rounded-lg border border-slate-200 font-mono text-[11px]" />
+              <input id="devTtsSpeaker" type="text" placeholder="priya" class="w-1/2 px-2 py-1.5 rounded-lg border border-slate-200 font-mono text-[11px]" />
+            </div>
+          </div>
+        </div>
+
+        <details class="rounded-xl border border-slate-200 bg-slate-50/60 px-3 py-2">
+          <summary class="font-bold text-slate-700 cursor-pointer select-none">Optional SMTP Dispatch (for real emails)</summary>
+          <div class="mt-2.5 space-y-2">
+            <div class="grid grid-cols-3 gap-2">
+              <input id="devSmtpHost" type="text" placeholder="smtp.gmail.com" class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px]" />
+              <input id="devSmtpPort" type="text" placeholder="587" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px]" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="devSmtpUser" type="text" placeholder="SMTP user (optional)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px]" />
+              <input id="devSmtpPass" type="password" placeholder="SMTP password" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px]" />
+            </div>
+            <input id="devSmtpFrom" type="text" placeholder="From address (e.g., alerts@yourdomain.com)" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white font-mono text-[11px]" />
+          </div>
+        </details>
+
+        <label class="flex items-center gap-2 text-[11px] text-slate-600 cursor-pointer">
+          <input id="devPersistEnv" type="checkbox" checked class="rounded border-slate-300" />
+          Save to local <code class="font-mono text-slate-800">.env</code> (gitignored — never commit real keys)
+        </label>
+
+        <p id="devKeyFeedback" class="hidden rounded-lg px-3 py-2 text-[11px] font-semibold"></p>
+
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <button type="button" onclick="testDevSarvamKey()" id="devTestBtn" class="px-3 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 font-bold text-slate-700 transition">Test Key</button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeDevKeysModal()" class="px-3 py-2 rounded-lg text-slate-500 hover:text-slate-800 font-semibold">Close</button>
+            <button type="submit" id="devSaveBtn" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold transition">Save Keys</button>
+          </div>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- ======================================================================= -->
@@ -1152,27 +1483,54 @@ Concerned Citizen
       currentTab = tab;
       const reportPanel = document.getElementById('panelReport');
       const trackerPanel = document.getElementById('panelTracker');
+      const chatPanel = document.getElementById('panelChat');
+      const footer = document.getElementById('appFooter');
 
       reportPanel.classList.toggle('hidden', tab !== 'report');
       trackerPanel.classList.toggle('hidden', tab !== 'tracker');
+      if (chatPanel) chatPanel.classList.toggle('hidden', tab !== 'chat');
+      if (footer) footer.classList.toggle('hidden', tab === 'chat');
+      const isTerm = tab === 'report' || tab === 'tracker';
+      document.body.classList.toggle('desk-mode', tab === 'chat');
+      document.body.classList.toggle('term-mode', isTerm);
 
-      const activeDesktop = 'bg-white text-slate-900 shadow-sm';
-      const inactiveDesktop = 'text-slate-600 hover:text-slate-900';
+      const fab = document.getElementById('fabChatBtn');
+      if (fab) fab.classList.toggle('hidden', tab === 'chat');
 
+      const activeDesktop = isTerm
+        ? 'bg-[#1a241f] text-[#4ade80] border border-[#3a4f43]'
+        : 'bg-white text-slate-900 shadow-sm';
+      const inactiveDesktop = isTerm
+        ? 'text-[#7e9687] hover:text-[#d4e2d8] border border-transparent'
+        : 'text-slate-600 hover:text-slate-900';
+
+      const chatBtn = document.getElementById('tabBtnChat');
+      if (chatBtn) {
+        chatBtn.className =
+          `tab-btn px-4 py-1.5 ${isTerm ? 'rounded-none font-mono text-xs' : 'rounded-lg text-sm'} font-semibold transition-all flex items-center gap-2 ${tab === 'chat' ? activeDesktop : inactiveDesktop}`;
+      }
       document.getElementById('tabBtnReport').className =
-        `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'report' ? activeDesktop : inactiveDesktop}`;
+        `tab-btn px-4 py-1.5 ${isTerm ? 'rounded-none font-mono text-xs' : 'rounded-lg text-sm'} font-semibold transition-all flex items-center gap-2 ${tab === 'report' ? activeDesktop : inactiveDesktop}`;
       document.getElementById('tabBtnTracker').className =
-        `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'tracker' ? activeDesktop : inactiveDesktop}`;
+        `tab-btn px-4 py-1.5 ${isTerm ? 'rounded-none font-mono text-xs' : 'rounded-lg text-sm'} font-semibold transition-all flex items-center gap-2 ${tab === 'tracker' ? activeDesktop : inactiveDesktop}`;
 
+      const chatBtnM = document.getElementById('tabBtnChatMobile');
+      if (chatBtnM) {
+        chatBtnM.className =
+          `tab-btn-m py-2 ${isTerm ? 'rounded-none font-mono' : 'rounded-lg'} text-xs font-bold transition-all ${tab === 'chat' ? activeDesktop : inactiveDesktop}`;
+      }
       document.getElementById('tabBtnReportMobile').className =
-        `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'report' ? activeDesktop : inactiveDesktop}`;
+        `tab-btn-m py-2 ${isTerm ? 'rounded-none font-mono' : 'rounded-lg'} text-xs font-bold transition-all ${tab === 'report' ? activeDesktop : inactiveDesktop}`;
       document.getElementById('tabBtnTrackerMobile').className =
-        `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'tracker' ? activeDesktop : inactiveDesktop}`;
+        `tab-btn-m py-2 ${isTerm ? 'rounded-none font-mono' : 'rounded-lg'} text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'tracker' ? activeDesktop : inactiveDesktop}`;
 
       if (tab === 'tracker') {
         renderTracker();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (tab === 'chat' && !chatInitialized) {
+        initChatSession();
+      }
+      window.scrollTo({ top: 0, behavior: tab === 'chat' ? 'auto' : 'smooth' });
     }
 
     function updateTabBadges() {
@@ -1186,8 +1544,8 @@ Concerned Citizen
       document.querySelectorAll('.lang-btn').forEach((btn) => {
         const isActive = btn.dataset.lang === langCode;
         btn.className = isActive
-          ? 'lang-btn px-3 py-2.5 rounded-xl border-2 border-civic-600 bg-civic-50 text-civic-900 text-center transition-all shadow-sm'
-          : 'lang-btn px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 text-center transition-all';
+          ? 'lang-btn px-3 py-2 border border-[#4ade80] bg-[#16261c] text-[#4ade80] text-center transition'
+          : 'lang-btn px-3 py-2 border border-[#2c3a32] bg-[#0a0e0c] text-[#7e9687] hover:border-[#4ade80]/60 hover:text-[#d4e2d8] text-center transition';
       });
 
       const placeholders = {
@@ -1486,16 +1844,16 @@ Concerned Citizen
         const s = Number(el.dataset.step);
         const dot = el.querySelector('.step-dot');
         if (s < activeStep) {
-          el.className = 'pipeline-step flex items-center gap-3 p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 transition-all';
-          dot.className = 'step-dot w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0';
+          el.className = 'pipeline-step flex items-center gap-3 px-3 py-2 border border-[#2c4a35] bg-[#0e1a12] text-xs transition-all';
+          dot.className = 'step-dot w-5 h-5 border border-[#4ade80] bg-[#4ade80] text-[#07120b] text-[10px] font-bold flex items-center justify-center shrink-0';
           dot.innerHTML = '&#10003;';
         } else if (s === activeStep) {
-          el.className = 'pipeline-step flex items-center gap-3 p-3 rounded-xl border border-civic-600 bg-civic-50/70 transition-all shadow-sm';
-          dot.className = 'step-dot w-7 h-7 rounded-full bg-civic-600 text-white text-xs font-bold flex items-center justify-center shrink-0 animate-pulse';
+          el.className = 'pipeline-step flex items-center gap-3 px-3 py-2 border border-[#facc15] bg-[#1a180d] text-xs transition-all';
+          dot.className = 'step-dot w-5 h-5 border border-[#facc15] text-[#facc15] text-[10px] font-bold flex items-center justify-center shrink-0 animate-pulse';
           dot.textContent = s;
         } else {
-          el.className = 'pipeline-step flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 transition-all opacity-65';
-          dot.className = 'step-dot w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0';
+          el.className = 'pipeline-step flex items-center gap-3 px-3 py-2 border border-[#26322b] bg-[#0a0e0c] text-xs transition-all opacity-60';
+          dot.className = 'step-dot w-5 h-5 border border-[#3c5044] text-[#7e9687] text-[10px] font-bold flex items-center justify-center shrink-0';
           dot.textContent = s;
         }
       });
@@ -1760,176 +2118,95 @@ Concerned Citizen
     function renderRoutingMatrix() {
       const grid = document.getElementById('routingMatrixGrid');
       grid.innerHTML = ROUTING_RULES.departments
-        .map((d) => {
-          const st = DEPT_STYLES[d.id];
-          return `
-            <div class="rounded-xl border ${st.border} ${st.bg}/60 p-3.5 flex flex-col gap-2">
-              <div class="flex items-start justify-between gap-2">
-                <div class="w-9 h-9 rounded-lg ${st.iconBg} flex items-center justify-center shrink-0">${st.svg}</div>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/90 border ${st.border} ${st.text}">
-                  ${d.sla_hours}h SLA
-                </span>
-              </div>
-              <div>
-                <h4 class="text-xs font-extrabold text-slate-900 leading-snug">${escapeHtml(d.short_name)}</h4>
-                <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">${escapeHtml(d.scope)}</p>
-              </div>
-              <div class="pt-2 mt-auto border-t border-slate-200/60 text-[10px] text-slate-500">
-                Escalates to <strong class="text-slate-700">${escapeHtml(d.escalation_target)}</strong>
-              </div>
+        .map((d) => `
+          <div class="px-4 py-3 text-xs hover:bg-[#141c18] transition-colors">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[#4ade80]">${escapeHtml(d.id)}</span>
+              <span class="text-[11px] font-bold text-[#facc15]">SLA=${d.sla_hours}h</span>
             </div>
-          `;
-        })
+            <div class="text-[#d4e2d8] mt-0.5">${escapeHtml(d.short_name)}</div>
+            <div class="text-[11px] text-[#6e8576] mt-0.5">${escapeHtml(d.scope)}</div>
+            <div class="text-[10px] text-[#4f6356] mt-1">escalates -&gt; ${escapeHtml(d.escalation_target)}</div>
+          </div>
+        `)
         .join('');
     }
 
     // -----------------------------------------------------------------------
-    // Render Result Card (Tab 1 after submission)
+    // Render Result Output (Terminal Style)
     // -----------------------------------------------------------------------
     function renderResultCard(ticket) {
       const container = document.getElementById('resultCard');
       const auth = ticket.routed_authority;
-      const st = DEPT_STYLES[auth.id] || DEPT_STYLES.municipal;
       const activeContent = resultLetterTab === 'english' ? ticket.english_letter : ticket.regional_summary;
+      const urgColor = ticket.urgency === 'High' ? 'text-[#f87171]' : ticket.urgency === 'Low' ? 'text-[#4ade80]' : 'text-[#facc15]';
 
       container.classList.remove('hidden');
       container.innerHTML = `
-        <!-- Header -->
-        <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-            </div>
-            <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="font-mono text-sm font-extrabold tracking-wide">${escapeHtml(ticket.ticket_id)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-white/10 text-slate-200">
-                  ${ticket.pipeline_meta?.mode === 'live' ? 'Live Sarvam AI' : 'Mock Mode'}
-                </span>
-              </div>
-              <p class="text-[11px] text-slate-300 mt-0.5">Logged ${escapeHtml(formatDateTime(ticket.created_at))}</p>
-            </div>
-          </div>
-
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${urgencyBadgeClasses(ticket.urgency)}">
-            <span class="w-2 h-2 rounded-full ${urgencyDotClass(ticket.urgency)}"></span>
-            ${escapeHtml(ticket.urgency)} Urgency
-          </span>
+        <div class="term-box-bar px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+          <span><span class="text-[#4ade80]">[OK]</span> ticket=${escapeHtml(ticket.ticket_id)} (${ticket.pipeline_meta?.mode === 'live' ? 'LIVE' : 'MOCK'})</span>
+          <span class="${urgColor} font-bold">URGENCY=${escapeHtml(String(ticket.urgency).toUpperCase())}</span>
         </div>
 
-        <div class="p-5 sm:p-6 space-y-4">
-
-          <!-- Transcript notice (if voice used) -->
+        <div class="p-4 space-y-3 text-xs">
           ${ticket.transcript ? `
-            <div class="rounded-xl bg-civic-50/70 border border-civic-100 px-3.5 py-2.5 text-xs text-slate-700 flex items-start gap-2">
-              <span class="font-bold text-civic-700 shrink-0">Saaras STT:</span>
-              <span>“${escapeHtml(ticket.transcript)}”</span>
+            <div class="border border-[#26322b] bg-[#0a0e0c] px-3 py-2 text-[#9cb3a4]">
+              <span class="text-[#4ade80] font-bold">stt:</span> "${escapeHtml(ticket.transcript)}"
             </div>
           ` : ''}
 
-          <!-- Highlighted Routed Authority Box -->
-          <div class="rounded-xl border ${st.border} ${st.bg} border-l-4 ${st.borderL} p-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="flex items-start gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl ${st.iconBg} flex items-center justify-center shrink-0">${st.svg}</div>
-                <div class="min-w-0">
-                  <p class="text-[10px] font-extrabold uppercase tracking-wider ${st.text} opacity-80">Routed Authority (Auto-Selected)</p>
-                  <h4 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug mt-0.5">${escapeHtml(auth.name)}</h4>
-                  ${auth.regional_name && auth.regional_name !== auth.name ? `<p class="text-xs font-medium text-slate-600 mt-0.5">${escapeHtml(auth.regional_name)}</p>` : ''}
-                </div>
-              </div>
-              <span class="px-2.5 py-1 rounded-lg bg-white border ${st.border} text-xs font-extrabold ${st.text} shrink-0 whitespace-nowrap">
-                ${auth.sla_hours} hrs SLA
-              </span>
+          <div class="border border-[#2c4a35] bg-[#0e1a12] p-3 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[#4ade80] font-bold">ROUTED -&gt; ${escapeHtml(auth.short_name)}</span>
+              <span class="text-[#facc15] font-bold">SLA=${auth.sla_hours}h</span>
             </div>
+            <div class="text-[#d4e2d8]">${escapeHtml(auth.name)}</div>
+            <div class="text-[11px] text-[#7e9687]">escalate_to: ${escapeHtml(auth.escalation_target)} | helpline: ${escapeHtml(auth.helpline)}</div>
+          </div>
 
-            <div class="mt-3 pt-3 border-t border-slate-900/10 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-              <div>
-                <span class="text-slate-500 font-medium">Escalates on breach to:</span>
-                <p class="font-bold text-slate-900 mt-0.5">${escapeHtml(auth.escalation_target)}</p>
-              </div>
-              <div>
-                <span class="text-slate-500 font-medium">Helpline &amp; Portal:</span>
-                <p class="font-bold text-slate-900 mt-0.5">${escapeHtml(auth.helpline)}</p>
-              </div>
+          <div class="flex items-center gap-3 border border-[#26322b] bg-[#0a0e0c] p-2.5">
+            ${ticket.photo_data_url ? `<img src="${ticket.photo_data_url}" alt="Evidence" class="w-12 h-12 object-cover border border-[#2c3a32] shrink-0" />` : ''}
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="font-bold text-[#e4f0e7] truncate">category: ${escapeHtml(ticket.category)}</div>
+              <div class="text-[#86a08f] truncate">location: ${escapeHtml(ticket.location)}</div>
             </div>
           </div>
 
-          <!-- Location + Category + Optional Photo -->
-          <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-            ${ticket.photo_data_url ? `<img src="${ticket.photo_data_url}" alt="Evidence" class="w-14 h-14 rounded-lg object-cover border border-slate-200 shrink-0" />` : ''}
-            <div class="min-w-0 flex-1 text-xs">
-              <p class="font-extrabold text-slate-900 truncate">${escapeHtml(ticket.category)}</p>
-              <p class="text-slate-600 truncate mt-0.5">📍 ${escapeHtml(ticket.location)}</p>
-              <p class="text-slate-500 mt-0.5 line-clamp-2">${escapeHtml(ticket.urgency_reason || '')}</p>
+          <div class="border border-[#26322b]">
+            <div class="px-3 py-1.5 bg-[#151d19] border-b border-[#26322b] flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-1">
+                <button type="button" onclick="switchResultLetterTab('english')" class="px-2 py-0.5 text-[11px] font-bold ${resultLetterTab === 'english' ? 'bg-[#4ade80] text-[#07120b]' : 'text-[#7e9687] hover:text-[#d4e2d8]'}">ENGLISH</button>
+                <button type="button" onclick="switchResultLetterTab('regional')" class="px-2 py-0.5 text-[11px] font-bold ${resultLetterTab === 'regional' ? 'bg-[#4ade80] text-[#07120b]' : 'text-[#7e9687] hover:text-[#d4e2d8]'}">REGIONAL</button>
+              </div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="copyText(resultLetterTab === 'english' ? currentResultTicket.english_letter : currentResultTicket.regional_summary, 'Complaint text copied')" class="term-btn px-2 py-0.5 text-[10px]">COPY</button>
+                <button type="button" onclick="downloadLetter('${escapeHtml(ticket.ticket_id)}.txt', currentResultTicket.english_letter)" class="term-btn px-2 py-0.5 text-[10px]">.TXT</button>
+              </div>
+            </div>
+            <div class="p-3 bg-[#0a0e0c] max-h-60 overflow-y-auto">
+              <div class="letter-pre text-[11.5px] leading-relaxed text-[#cfe0d5]">${escapeHtml(activeContent)}</div>
             </div>
           </div>
 
-          <!-- Letter Viewer with Formal English / Regional Summary Toggle -->
-          <div class="rounded-xl border border-slate-200 overflow-hidden">
-            <div class="px-3 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2 flex-wrap">
-              <div class="inline-flex bg-slate-200/80 p-0.5 rounded-lg">
-                <button
-                  type="button"
-                  onclick="switchResultLetterTab('english')"
-                  class="px-3 py-1 rounded-md text-xs font-bold transition ${resultLetterTab === 'english' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}"
-                >Formal English</button>
-                <button
-                  type="button"
-                  onclick="switchResultLetterTab('regional')"
-                  class="px-3 py-1 rounded-md text-xs font-bold transition ${resultLetterTab === 'regional' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}"
-                >Regional Summary</button>
-              </div>
-
-              <div class="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onclick="copyText(resultLetterTab === 'english' ? currentResultTicket.english_letter : currentResultTicket.regional_summary, 'Complaint text copied')"
-                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1 transition"
-                >
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  Copy
-                </button>
-                <button
-                  type="button"
-                  onclick="downloadLetter('${escapeHtml(ticket.ticket_id)}.txt', currentResultTicket.english_letter)"
-                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1 transition"
-                  title="Download formal English letter"
-                >
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  .txt
-                </button>
-              </div>
-            </div>
-            <div class="p-4 max-h-64 overflow-y-auto bg-white">
-              <div class="letter-pre text-xs sm:text-[13px] leading-relaxed text-slate-800">${escapeHtml(activeContent)}</div>
-            </div>
-          </div>
-
-          <!-- Action Buttons Row -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
               type="button"
               data-voice-btn="${escapeHtml(ticket.ticket_id)}"
-              data-default-label="Play Voice Confirmation"
+              data-default-label="PLAY AUDIO"
               onclick="playVoiceFromTicket('${escapeHtml(ticket.ticket_id)}', false)"
-              class="py-2.5 px-4 rounded-xl bg-civic-50 hover:bg-civic-100 border border-civic-200 text-civic-900 font-bold text-xs flex items-center justify-center gap-2 transition"
+              class="term-btn py-2 px-3 text-[11px] font-bold flex items-center justify-center gap-2"
             >
-              <svg class="w-4 h-4 text-civic-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-              <span class="voice-label">Play Voice Confirmation</span>
+              <span class="voice-label">PLAY AUDIO</span>
             </button>
             <button
               type="button"
               onclick="switchTab('tracker')"
-              class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition"
+              class="term-btn-primary py-2 px-3 text-[11px] flex items-center justify-center gap-2"
             >
-              <span>View in Tracker Dashboard</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              <span>OPEN TRACKER -&gt;</span>
             </button>
           </div>
-          <p class="text-[11px] text-slate-400 text-center">
-            Spoken note: “${escapeHtml(ticket.voice_confirmation)}”
-          </p>
+          <p class="text-[10px] text-[#5e7566]">tts: "${escapeHtml(ticket.voice_confirmation)}"</p>
         </div>
       `;
       refreshSpeakingButtons();
@@ -2049,30 +2326,30 @@ Concerned Citizen
       const activeDepts = new Set(tickets.map((t) => t.department_id)).size;
 
       document.getElementById('kpiStrip').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Tickets</p>
-          <p class="text-2xl font-extrabold text-slate-900 mt-1">${total}</p>
+        <div class="px-4 py-3">
+          <p class="text-[10px] uppercase tracking-wider text-[#6e8576]">TOTAL_TICKETS</p>
+          <p class="text-xl font-bold text-[#e4f0e7] mt-0.5">${total}</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Submitted</p>
-          <p class="text-2xl font-extrabold text-emerald-700 mt-1">${submittedCount}</p>
+        <div class="px-4 py-3">
+          <p class="text-[10px] uppercase tracking-wider text-[#6e8576]">SUBMITTED</p>
+          <p class="text-xl font-bold text-[#4ade80] mt-0.5">${submittedCount}</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-rose-600">Escalated</p>
-          <p class="text-2xl font-extrabold text-rose-700 mt-1">${escalatedCount}</p>
+        <div class="px-4 py-3">
+          <p class="text-[10px] uppercase tracking-wider text-[#6e8576]">ESCALATED</p>
+          <p class="text-xl font-bold text-[#f87171] mt-0.5">${escalatedCount}</p>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card">
-          <p class="text-[11px] font-bold uppercase tracking-wider text-civic-600">Depts Routed</p>
-          <p class="text-2xl font-extrabold text-civic-900 mt-1">${activeDepts} <span class="text-xs font-semibold text-slate-400">/ 4</span></p>
+        <div class="px-4 py-3">
+          <p class="text-[10px] uppercase tracking-wider text-[#6e8576]">DEPTS_ACTIVE</p>
+          <p class="text-xl font-bold text-[#facc15] mt-0.5">${activeDepts}<span class="text-xs text-[#5e7566]">/4</span></p>
         </div>
       `;
 
-      // Status filter pills
+      // Status filter buttons
       document.querySelectorAll('.status-filter-btn').forEach((btn) => {
         const active = btn.dataset.status === statusFilter;
         btn.className = active
-          ? 'status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white shadow-sm transition'
-          : 'status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition';
+          ? 'status-filter-btn px-2.5 py-1 text-[11px] font-bold bg-[#4ade80] text-[#07120b]'
+          : 'status-filter-btn px-2.5 py-1 text-[11px] font-bold border border-[#2c3a32] text-[#7e9687] hover:text-[#4ade80] hover:border-[#4ade80]';
       });
 
       const filtered = tickets.filter((t) => {
@@ -2084,9 +2361,8 @@ Concerned Citizen
       const listEl = document.getElementById('trackerList');
       if (filtered.length === 0) {
         listEl.innerHTML = `
-          <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-            <p class="text-sm font-bold text-slate-700">No tickets match the selected filters.</p>
-            <p class="text-xs text-slate-500 mt-1">Try switching filters or file a new civic complaint.</p>
+          <div class="term-box p-8 text-center text-xs text-[#6e8576]">
+            [empty] 0 tickets matched filter. run <button type="button" onclick="switchTab('report')" class="text-[#4ade80] underline">./file_complaint</button> to add one.
           </div>
         `;
         return;
@@ -2095,113 +2371,64 @@ Concerned Citizen
       listEl.innerHTML = filtered
         .map((t) => {
           const auth = t.routed_authority;
-          const st = DEPT_STYLES[auth.id] || DEPT_STYLES.municipal;
           const isEscalated = t.status === 'Escalated';
           const panel = expandedPanels[t.ticket_id] || { letter: false, escalation: isEscalated, escLang: 'en' };
           const elapsedHrs = Math.min(auth.sla_hours, Math.max(0.5, (Date.now() - new Date(t.created_at).getTime()) / 3600000));
           const pct = isEscalated ? 100 : Math.min(92, Math.max(8, Math.round((elapsedHrs / auth.sla_hours) * 100)));
+          const barLen = 20;
+          const filled = Math.round((pct / 100) * barLen);
+          const asciiBar = `${'#'.repeat(filled)}${'-'.repeat(barLen - filled)}`;
 
           return `
-            <article class="bg-white rounded-2xl border ${isEscalated ? 'border-rose-200' : 'border-slate-200'} shadow-card overflow-hidden animate-in">
-              <div class="p-5 sm:p-6">
-                <div class="flex flex-col lg:flex-row lg:items-start gap-4">
+            <article class="term-box ${isEscalated ? 'border-[#7f1d1d]' : ''}">
+              <div class="term-box-bar px-4 py-1.5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-[#e4f0e7]">${escapeHtml(t.ticket_id)}</span>
+                  <span class="${isEscalated ? 'text-[#f87171]' : 'text-[#4ade80]'} font-bold">[${escapeHtml(String(t.status).toUpperCase())}]</span>
+                  <span class="${t.urgency === 'High' ? 'text-[#f87171]' : 'text-[#facc15]'}">urg=${escapeHtml(String(t.urgency).toUpperCase())}</span>
+                </div>
+                <span class="text-[10px] text-[#5e7566]">${escapeHtml(formatDateTime(t.created_at))}</span>
+              </div>
 
-                  <!-- Thumbnail or Dept Icon -->
-                  <div class="shrink-0">
-                    ${t.photo_data_url
-                      ? `<img src="${t.photo_data_url}" alt="Evidence" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shadow-sm" />`
-                      : `<div class="w-14 h-14 rounded-xl ${st.iconBg} border ${st.border} flex items-center justify-center">${st.svg}</div>`
-                    }
-                  </div>
-
-                  <!-- Ticket Core Info -->
-                  <div class="flex-1 min-w-0 space-y-2.5">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <span class="font-mono text-sm font-extrabold text-slate-900">${escapeHtml(t.ticket_id)}</span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                          isEscalated
-                            ? 'bg-rose-100 text-rose-800 border-rose-200'
-                            : 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                        }">
-                          <span class="w-1.5 h-1.5 rounded-full ${isEscalated ? 'bg-rose-600 animate-pulse' : 'bg-emerald-600'}"></span>
-                          ${escapeHtml(t.status)}
-                        </span>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold border ${urgencyBadgeClasses(t.urgency)}">
-                          ${escapeHtml(t.urgency)}
-                        </span>
-                      </div>
-                      <span class="text-xs text-slate-400 font-medium">${escapeHtml(formatDateTime(t.created_at))}</span>
-                    </div>
-
-                    <div>
-                      <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(t.category)}</h3>
-                      <p class="text-xs font-medium text-slate-600 mt-0.5">📍 ${escapeHtml(t.location)}</p>
-                      <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">${escapeHtml(t.issue_summary)}</p>
-                    </div>
-
-                    <!-- Authority & Escalation Metadata -->
-                    <div class="flex flex-wrap gap-x-5 gap-y-1.5 text-xs pt-1">
-                      <div>
-                        <span class="text-slate-400">Routed to:</span>
-                        <strong class="ml-1 ${st.text}">${escapeHtml(auth.short_name)}</strong>
-                      </div>
-                      <div>
-                        <span class="text-slate-400">Escalates to:</span>
-                        <strong class="ml-1 text-slate-800">${escapeHtml(auth.escalation_target)}</strong>
-                      </div>
-                      <div>
-                        <span class="text-slate-400">Helpline:</span>
-                        <strong class="ml-1 text-slate-700">${escapeHtml(auth.helpline)}</strong>
-                      </div>
-                    </div>
-
-                    <!-- SLA Progress Bar -->
-                    <div class="pt-1 max-w-xl">
-                      <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-                        <span class="${isEscalated ? 'text-rose-700' : 'text-slate-500'}">
-                          ${isEscalated ? `SLA BREACHED (${auth.sla_hours}h elapsed — No response)` : `SLA Window: ${auth.sla_hours} hrs`}
-                        </span>
-                        <span class="${isEscalated ? 'text-rose-700' : 'text-slate-600'}">
-                          ${isEscalated ? 'Auto-Escalated' : `${elapsedHrs.toFixed(1)}h / ${auth.sla_hours}h`}
-                        </span>
-                      </div>
-                      <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
-                        <div class="h-full rounded-full transition-all duration-500 ${isEscalated ? 'bg-rose-500' : 'bg-civic-600'}" style="width:${pct}%"></div>
-                      </div>
-                    </div>
+              <div class="p-4 text-xs space-y-2">
+                <div class="flex items-start gap-3">
+                  ${t.photo_data_url ? `<img src="${t.photo_data_url}" alt="Evidence" class="w-12 h-12 object-cover border border-[#2c3a32] shrink-0" />` : ''}
+                  <div class="min-w-0 flex-1">
+                    <div class="font-bold text-[#e4f0e7]">${escapeHtml(t.category)}</div>
+                    <div class="text-[#86a08f] mt-0.5">loc: ${escapeHtml(t.location)}</div>
+                    <div class="text-[#6e8576] mt-1">${escapeHtml(t.issue_summary)}</div>
                   </div>
                 </div>
 
-                <!-- Actions Bar -->
-                <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}', 'letter')"
-                      class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 transition"
-                    >
-                      ${panel.letter ? 'Hide Original Letter' : 'View Original Letter'}
+                <div class="flex flex-wrap gap-x-5 gap-y-1 text-[11px] pt-1 border-t border-dashed border-[#26322b]">
+                  <span>dept=<strong class="text-[#4ade80]">${escapeHtml(auth.short_name)}</strong></span>
+                  <span>escalate_to=<strong class="text-[#d4e2d8]">${escapeHtml(auth.escalation_target)}</strong></span>
+                  <span>helpline=${escapeHtml(auth.helpline)}</span>
+                </div>
+
+                <div class="text-[11px] pt-1">
+                  <span class="${isEscalated ? 'text-[#f87171]' : 'text-[#86a08f]'}">
+                    SLA [${asciiBar}] ${isEscalated ? `BREACHED (${auth.sla_hours}h)` : `${elapsedHrs.toFixed(1)}h/${auth.sla_hours}h`}
+                  </span>
+                </div>
+
+                <div class="pt-2 border-t border-[#1f2a24] flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}', 'letter')" class="term-btn px-2.5 py-1 text-[10px]">
+                      ${panel.letter ? 'HIDE LETTER' : 'CAT LETTER'}
                     </button>
                     ${isEscalated ? `
-                      <button
-                        type="button"
-                        onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}', 'escalation')"
-                        class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-800 transition"
-                      >
-                        ${panel.escalation ? 'Hide Escalation Notice' : 'View Escalation Notice'}
+                      <button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}', 'escalation')" class="term-btn-danger px-2.5 py-1 text-[10px]">
+                        ${panel.escalation ? 'HIDE ESCALATION' : 'CAT ESCALATION'}
                       </button>
                     ` : ''}
                     <button
                       type="button"
                       data-voice-btn="${escapeHtml(t.ticket_id)}"
-                      data-default-label="Voice Note"
+                      data-default-label="AUDIO"
                       onclick="playVoiceFromTicket('${escapeHtml(t.ticket_id)}', false)"
-                      class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 transition"
-                    >
-                      <svg class="w-3.5 h-3.5 text-civic-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                      <span class="voice-label">Voice Note</span>
-                    </button>
+                      class="term-btn px-2.5 py-1 text-[10px]"
+                    ><span class="voice-label">AUDIO</span></button>
                   </div>
 
                   ${!isEscalated ? `
@@ -2209,62 +2436,38 @@ Concerned Citizen
                       type="button"
                       id="escBtn-${escapeHtml(t.ticket_id)}"
                       onclick="simulateEscalation('${escapeHtml(t.ticket_id)}')"
-                      class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-xs font-bold shadow-sm transition flex items-center gap-2"
+                      class="term-btn-danger px-3 py-1 text-[10px] font-bold"
                     >
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                      Simulate ${auth.sla_hours}h No Response (Auto-Escalate)
+                      $ escalate --sla-breach (${auth.sla_hours}h)
                     </button>
                   ` : `
-                    <span class="text-xs font-bold text-rose-700 flex items-center gap-1.5">
-                      Escalated ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}
-                    </span>
+                    <span class="text-[10px] text-[#f87171]">escalated @ ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}</span>
                   `}
                 </div>
               </div>
 
-              <!-- Collapsible Original Letter -->
               ${panel.letter ? `
-                <div class="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-                  <div class="flex items-center justify-between gap-2 mb-2.5">
-                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Original Formal Complaint Letter</h4>
-                    <button
-                      type="button"
-                      onclick="copyTicketField('${escapeHtml(t.ticket_id)}', 'letter')"
-                      class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition"
-                    >Copy Letter</button>
+                <div class="border-t border-[#26322b] bg-[#0a0e0c] p-4">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <span class="text-[10px] uppercase tracking-wider text-[#6e8576]">original_letter.txt</span>
+                    <button type="button" onclick="copyTicketField('${escapeHtml(t.ticket_id)}', 'letter')" class="term-btn px-2 py-0.5 text-[10px]">COPY</button>
                   </div>
-                  <div class="letter-pre bg-white border border-slate-200 rounded-xl p-4 text-xs leading-relaxed text-slate-800 max-h-64 overflow-y-auto">${escapeHtml(t.english_letter)}</div>
+                  <div class="letter-pre text-[11px] leading-relaxed text-[#cfe0d5] max-h-60 overflow-y-auto">${escapeHtml(t.english_letter)}</div>
                 </div>
               ` : ''}
 
-              <!-- Collapsible Escalation Notice -->
               ${isEscalated && t.escalation && panel.escalation ? `
-                <div class="border-t border-rose-200 bg-rose-50/70 p-4 sm:p-5 animate-in">
-                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div class="flex items-center gap-2">
-                      <span class="px-2 py-0.5 rounded bg-rose-600 text-white text-[10px] font-extrabold uppercase tracking-wider">Auto-Escalation Notice</span>
-                      <span class="text-xs font-bold text-rose-900">→ ${escapeHtml(t.escalation.escalation_target)}</span>
-                    </div>
-                    <div class="flex items-center gap-2 flex-wrap">
-                      <div class="inline-flex bg-rose-100 p-0.5 rounded-lg">
-                        <button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}', 'en')" class="px-2.5 py-1 rounded-md text-[11px] font-bold ${panel.escLang !== 'reg' ? 'bg-white text-rose-900 shadow-sm' : 'text-rose-700'}">Formal English</button>
-                        <button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}', 'reg')" class="px-2.5 py-1 rounded-md text-[11px] font-bold ${panel.escLang === 'reg' ? 'bg-white text-rose-900 shadow-sm' : 'text-rose-700'}">Regional</button>
-                      </div>
-                      <button
-                        type="button"
-                        data-voice-btn="${escapeHtml(t.ticket_id)}-esc"
-                        data-default-label="Play Audio"
-                        onclick="playVoiceFromTicket('${escapeHtml(t.ticket_id)}', true)"
-                        class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 hover:bg-rose-100 text-[11px] font-bold text-rose-800 transition"
-                      ><span class="voice-label">Play Audio</span></button>
-                      <button
-                        type="button"
-                        onclick="copyTicketField('${escapeHtml(t.ticket_id)}', '${panel.escLang === 'reg' ? 'escReg' : 'escEn'}')"
-                        class="px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-[11px] font-bold text-white transition"
-                      >Copy Notice</button>
+                <div class="border-t border-[#7f1d1d] bg-[#160c0d] p-4">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span class="text-[10px] font-bold text-[#f87171]">ESCALATION_NOTICE -&gt; ${escapeHtml(t.escalation.escalation_target)}</span>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}', 'en')" class="px-2 py-0.5 text-[10px] font-bold ${panel.escLang !== 'reg' ? 'bg-[#f87171] text-[#160c0d]' : 'border border-[#7f1d1d] text-[#fca5a5]'}">EN</button>
+                      <button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}', 'reg')" class="px-2 py-0.5 text-[10px] font-bold ${panel.escLang === 'reg' ? 'bg-[#f87171] text-[#160c0d]' : 'border border-[#7f1d1d] text-[#fca5a5]'}">REG</button>
+                      <button type="button" data-voice-btn="${escapeHtml(t.ticket_id)}-esc" data-default-label="AUDIO" onclick="playVoiceFromTicket('${escapeHtml(t.ticket_id)}', true)" class="term-btn-danger px-2 py-0.5 text-[10px]"><span class="voice-label">AUDIO</span></button>
+                      <button type="button" onclick="copyTicketField('${escapeHtml(t.ticket_id)}', '${panel.escLang === 'reg' ? 'escReg' : 'escEn'}')" class="term-btn-danger px-2 py-0.5 text-[10px]">COPY</button>
                     </div>
                   </div>
-                  <div class="letter-pre bg-white border border-rose-200 rounded-xl p-4 text-xs leading-relaxed text-slate-800 max-h-72 overflow-y-auto">${escapeHtml(
+                  <div class="letter-pre text-[11px] leading-relaxed text-[#f5d5d7] max-h-64 overflow-y-auto">${escapeHtml(
                     panel.escLang === 'reg' ? t.escalation.regional_escalation_summary : t.escalation.escalation_letter
                   )}</div>
                 </div>
@@ -2286,15 +2489,609 @@ Concerned Citizen
     }
 
     // -----------------------------------------------------------------------
-    // Bootstrap
+    // Typewriter Audio Engine (Web Audio API — zero external files)
+    // -----------------------------------------------------------------------
+    let twSoundEnabled = true;
+    let twAudioCtx = null;
+    let twNoiseBuffer = null;
+    let lastScrollTickMs = 0;
+    let activeTypingFinish = null;
+    let entryCounter = 0;
+
+    function ensureTwAudio() {
+      if (!twSoundEnabled) return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!twAudioCtx) {
+        twAudioCtx = new AudioCtx();
+        const sr = twAudioCtx.sampleRate;
+        twNoiseBuffer = twAudioCtx.createBuffer(1, Math.floor(sr * 0.045), sr);
+        const data = twNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (sr * 0.008));
+        }
+      }
+      if (twAudioCtx.state === 'suspended') {
+        twAudioCtx.resume().catch(() => {});
+      }
+      return twAudioCtx;
+    }
+
+    function playTwKey(kind = 'char') {
+      const ctx = ensureTwAudio();
+      if (!ctx || ctx.state !== 'running' || !twNoiseBuffer) return;
+      const now = ctx.currentTime;
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = twNoiseBuffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value =
+        kind === 'space' ? 950 + Math.random() * 140
+          : kind === 'return' ? 760
+            : kind === 'scroll' ? 1450 + Math.random() * 250
+              : 1750 + Math.random() * 650;
+      filter.Q.value = kind === 'scroll' ? 2.8 : 1.6;
+
+      const gain = ctx.createGain();
+      const vol =
+        kind === 'scroll' ? 0.03
+          : kind === 'space' ? 0.075
+            : kind === 'return' ? 0.14
+              : 0.095 + Math.random() * 0.03;
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + (kind === 'return' ? 0.06 : 0.036));
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + 0.05);
+
+      // Subtle mechanical body thud for real keystrokes
+      if (kind !== 'scroll') {
+        const osc = ctx.createOscillator();
+        const og = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(kind === 'return' ? 120 : kind === 'space' ? 145 : 195 + Math.random() * 45, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.03);
+        og.gain.setValueAtTime(kind === 'return' ? 0.09 : 0.04, now);
+        og.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.connect(og);
+        og.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+    }
+
+    function playCarriageBell() {
+      const ctx = ensureTwAudio();
+      if (!ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      [2180, 4360].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(idx === 0 ? 0.06 : 0.022, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.65);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.7);
+      });
+    }
+
+    function toggleTypewriterSound() {
+      twSoundEnabled = !twSoundEnabled;
+      const lbl = document.getElementById('twSoundLabel');
+      const dot = document.getElementById('twSoundDot');
+      if (lbl) lbl.textContent = twSoundEnabled ? 'Sound: ON' : 'Sound: OFF';
+      if (dot) {
+        dot.classList.toggle('bg-[#166534]', twSoundEnabled);
+        dot.classList.toggle('bg-[#9ca3af]', !twSoundEnabled);
+      }
+      if (twSoundEnabled) playCarriageBell();
+    }
+
+    function handleTypewriterInputKey(event) {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === 'Enter') {
+        playTwKey('return');
+      } else if (event.key === ' ') {
+        playTwKey('space');
+      } else if (event.key.length === 1 || event.key === 'Backspace') {
+        playTwKey('char');
+      }
+    }
+
+    function finishActiveTyping() {
+      if (typeof activeTypingFinish === 'function') {
+        activeTypingFinish();
+      }
+    }
+
+    function scrollSheetToEnd(smooth = true) {
+      const target = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: target, behavior: smooth ? 'smooth' : 'auto' });
+    }
+
+    // Gentle paper-feed click as user scrolls through the dispatch sheet
+    window.addEventListener('scroll', () => {
+      if (currentTab !== 'chat' || !twSoundEnabled) return;
+      const now = performance.now();
+      if (now - lastScrollTickMs > 165) {
+        lastScrollTickMs = now;
+        playTwKey('scroll');
+      }
+    }, { passive: true });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && activeTypingFinish) finishActiveTyping();
+    });
+
+    // Unlock AudioContext softly on first interaction
+    window.addEventListener('pointerdown', () => {
+      if (twSoundEnabled) ensureTwAudio();
+    }, { once: true });
+
+    // -----------------------------------------------------------------------
+    // SankatSaathi Typewriter Action Agent (/api/chat)
+    // -----------------------------------------------------------------------
+    let chatSessionId = null;
+    let chatInitialized = false;
+    let chatPhotoFile = null;
+    let chatLanguageMode = 'auto';
+
+    function formatStampTime() {
+      return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function appendTypedEntry(role, text, extraHtml = '', { animate = true, stampLabel = '', bellOnDone = false } = {}) {
+      const box = document.getElementById('chatMessages');
+      if (!box) return Promise.resolve();
+
+      entryCounter += 1;
+      const entryNo = String(entryCounter).padStart(2, '0');
+      const isUser = role === 'user';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = isUser
+        ? 'border-l-2 border-[#b91c1c] pl-4 py-1 stamp-in'
+        : 'border-t border-dashed border-[#c7b9a1] pt-5';
+
+      const headerLabel = isUser ? `CITIZEN · #${entryNo}` : `DISPATCH · #${entryNo}`;
+      const stampColor = isUser
+        ? 'text-[#b91c1c]'
+        : 'text-[#166534]';
+
+      wrapper.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 text-[11px] uppercase tracking-widest">
+          <span class="font-bold ${stampColor}">${headerLabel}</span>
+          <span class="text-[#7c6f5c]">${stampLabel ? `<span class="rubber-stamp inline-block px-1.5 py-0.2 mr-2 text-[9px] font-bold text-[#92400e]">${escapeHtml(stampLabel)}</span>` : ''}${formatStampTime()}</span>
+        </div>
+        <p class="tw-entry-line whitespace-pre-wrap break-words ${isUser ? 'font-bold text-[#2a1d17]' : 'text-[#1f1c18]'}"><span class="tw-body"></span><span class="tw-caret hidden"></span></p>
+        <div class="tw-card hidden mt-3"></div>
+      `;
+
+      const bodyEl = wrapper.querySelector('.tw-body');
+      const caretEl = wrapper.querySelector('.tw-caret');
+      const cardEl = wrapper.querySelector('.tw-card');
+      const statusEl = document.getElementById('twTypingStatus');
+
+      box.appendChild(wrapper);
+
+      if (!animate || !text) {
+        bodyEl.textContent = text || '';
+        if (extraHtml) {
+          cardEl.innerHTML = extraHtml;
+          cardEl.classList.remove('hidden');
+          cardEl.classList.add('stamp-in');
+        }
+        scrollSheetToEnd(true);
+        return Promise.resolve();
+      }
+
+      // Finish any previous typing animation immediately
+      finishActiveTyping();
+
+      caretEl.classList.remove('hidden');
+      if (statusEl) statusEl.classList.remove('hidden');
+
+      const total = text.length;
+      const charDelay = total > 260 ? 6 : total > 120 ? 11 : 19;
+      let idx = 0;
+      let timerId = null;
+      let done = false;
+
+      return new Promise((resolve) => {
+        const finalize = () => {
+          if (done) return;
+          done = true;
+          if (timerId) clearTimeout(timerId);
+          bodyEl.textContent = text;
+          caretEl.classList.add('hidden');
+          if (statusEl) statusEl.classList.add('hidden');
+          if (extraHtml) {
+            cardEl.innerHTML = extraHtml;
+            cardEl.classList.remove('hidden');
+            cardEl.classList.add('stamp-in');
+          }
+          if (bellOnDone) playCarriageBell();
+          scrollSheetToEnd(true);
+          activeTypingFinish = null;
+          resolve();
+        };
+
+        activeTypingFinish = finalize;
+
+        const step = () => {
+          if (done) return;
+          const chunk = total > 260 ? 2 : 1;
+          idx = Math.min(total, idx + chunk);
+          bodyEl.textContent = text.slice(0, idx);
+
+          const ch = text[idx - 1];
+          if (ch === '\n') playTwKey('return');
+          else if (ch === ' ') playTwKey('space');
+          else if (idx % (total > 220 ? 3 : 2) === 0) playTwKey('char');
+
+          // Auto-roll paper down smoothly as lines progress
+          if (idx % 10 === 0 || ch === '\n') {
+            scrollSheetToEnd(false);
+          }
+
+          if (idx >= total) {
+            finalize();
+          } else {
+            const pause = ch === '.' || ch === '?' || ch === '!' ? 70 : ch === '\n' ? 90 : charDelay;
+            timerId = setTimeout(step, pause);
+          }
+        };
+
+        step();
+      });
+    }
+
+    function renderChatQuickReplies(list) {
+      const wrap = document.getElementById('chatQuickReplies');
+      if (!wrap) return;
+      wrap.innerHTML = (list || [])
+        .map((label) => `<button type="button" data-reply="${escapeHtml(label)}" onclick="sendQuickChat(this.dataset.reply)" class="px-2.5 py-1 rounded border border-[#a8987f] bg-[#faf6ed] hover:bg-[#1f1c18] hover:text-[#faf6ed] hover:border-[#1f1c18] font-typewriter text-[11px] font-bold text-[#3b3329] transition">${escapeHtml(label)}</button>`)
+        .join('');
+    }
+
+    function onChatPhotoSelected(input) {
+      chatPhotoFile = input.files && input.files[0] ? input.files[0] : null;
+      const tag = document.getElementById('chatPhotoTag');
+      if (!tag) return;
+      if (chatPhotoFile) {
+        tag.textContent = `📎 ${chatPhotoFile.name.slice(0, 14)}`;
+        tag.classList.remove('hidden');
+      } else {
+        tag.classList.add('hidden');
+      }
+    }
+
+    async function callChatApi(messageText, { confirm = false } = {}) {
+      const sendBtn = document.getElementById('chatSendBtn');
+      if (sendBtn) sendBtn.disabled = true;
+
+      try {
+        let resp;
+        if (chatPhotoFile) {
+          const fd = new FormData();
+          if (chatSessionId) fd.append('session_id', chatSessionId);
+          fd.append('message', messageText);
+          fd.append('language_code', chatLanguageMode || 'auto');
+          if (confirm) fd.append('confirm', 'true');
+          fd.append('photo', chatPhotoFile);
+          resp = await fetch(`${API_BASE}/api/chat`, { method: 'POST', body: fd });
+          chatPhotoFile = null;
+          const tag = document.getElementById('chatPhotoTag');
+          const inp = document.getElementById('chatPhotoInput');
+          if (tag) tag.classList.add('hidden');
+          if (inp) inp.value = '';
+        } else {
+          resp = await fetch(`${API_BASE}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: chatSessionId,
+              message: messageText,
+              language_code: chatLanguageMode || 'auto',
+              confirm
+            })
+          });
+        }
+
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+
+        chatSessionId = data.session_id || chatSessionId;
+        const stepEl = document.getElementById('chatStepLabel');
+        const sessEl = document.getElementById('chatSessionLabel');
+        const langBadge = document.getElementById('chatLangBadge');
+        if (stepEl) stepEl.textContent = data.action_taken || data.step || 'ready';
+        if (sessEl && chatSessionId) sessEl.textContent = chatSessionId;
+        if (langBadge && data.language_code) {
+          langBadge.textContent = data.language_code.slice(0, 2).toUpperCase();
+        }
+
+        let cardHtml = '';
+        if (data.report) {
+          const r = data.report;
+          const cost = r.asset ? `₹${Number(r.asset.total_repair_cost_inr || 0).toLocaleString('en-IN')}` : 'N/A';
+          const outboxId = r.outbox_entries?.[0]?.outbox_id || '';
+          const letterId = `letter-${r.ticket_id}`;
+          cardHtml = `
+            <div class="p-3.5 bg-[#f3ede0] border border-[#9e8e74] text-xs space-y-1.5 font-typewriter">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#b8a88d] pb-1.5">
+                <span class="font-bold text-[#1f1c18]">${escapeHtml(r.ticket_id)} · ${escapeHtml(r.priority_level)} (${r.priority_score})</span>
+                <span class="rubber-stamp px-1.5 py-0.5 text-[10px] font-bold text-[#b91c1c]">STAGE ${r.escalation_stage}: ${escapeHtml(r.escalation_stage_name)}</span>
+              </div>
+              <div>AUTHORITY: <strong>${escapeHtml(r.routed_authority?.short_name || r.department_id)}</strong> · TRAFFIC: <strong>${r.traffic_count}</strong></div>
+              <div>ASSET: <strong>${escapeHtml(r.asset?.asset_id || 'Unmapped')}</strong> · CONTRACTOR: ${escapeHtml(r.asset?.built_by_contractor || 'N/A')} (${r.repeat_failure_count} failures, ${cost})</div>
+              <div>OUTBOX: ${escapeHtml(r.recipient?.name || '')} &lt;${escapeHtml(r.recipient?.email || '')}&gt; ${outboxId ? `· [${escapeHtml(outboxId)}]` : ''}</div>
+              <div class="flex flex-wrap gap-2 pt-1.5">
+                <button type="button" onclick="document.getElementById('${escapeHtml(letterId)}').classList.toggle('hidden')" class="px-2.5 py-1 border border-[#7c6f5c] bg-[#faf6ed] hover:bg-[#e7decd] text-[11px] font-bold text-[#1f1c18]">[ View Notice ]</button>
+                ${r.escalation_stage < 4 ? `<button type="button" data-reply="Escalate ${escapeHtml(r.ticket_id)} to Stage 4 (RTI)" onclick="sendQuickChat(this.dataset.reply)" class="px-2.5 py-1 bg-[#b91c1c] hover:bg-[#991b1b] text-[11px] font-bold text-[#faf6ed]">Escalate → Stage 4 (RTI)</button>` : ''}
+              </div>
+              <pre id="${escapeHtml(letterId)}" class="hidden mt-2 p-3 bg-[#faf6ed] border border-[#b8a88d] text-[11px] whitespace-pre-wrap max-h-52 overflow-y-auto text-[#1f1c18]">${escapeHtml(r.english_letter || '')}</pre>
+            </div>`;
+        } else if (data.escalation) {
+          const e = data.escalation;
+          const rtiId = `rti-${e.ticket_id}-${Date.now()}`;
+          cardHtml = `
+            <div class="p-3.5 bg-[#f9ece8] border border-[#b91c1c]/60 text-xs space-y-1.5 font-typewriter">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-[#b91c1c]/40 pb-1.5">
+                <span class="font-bold text-[#7f1d1d]">${escapeHtml(e.ticket_id)} · STAGE ${e.escalation_stage}: ${escapeHtml(e.escalation_stage_name)}</span>
+                <span class="rubber-stamp px-1.5 py-0.5 text-[10px] font-bold text-[#b91c1c]">DISPATCHED</span>
+              </div>
+              <div>TARGET: <strong>${escapeHtml(e.escalation_target)}</strong> &lt;${escapeHtml(e.recipient?.email || '')}&gt;</div>
+              <div class="text-[#7f1d1d]">OUTBOX ITEMS (${(e.outbox_entries || []).length}): ${escapeHtml((e.outbox_entries || []).map((x) => x.type).join(' · '))}</div>
+              <div class="flex flex-wrap gap-2 pt-1.5">
+                ${e.rti_application ? `<button type="button" onclick="document.getElementById('${escapeHtml(rtiId)}').classList.toggle('hidden')" class="px-2.5 py-1 bg-[#7f1d1d] hover:bg-[#991b1b] text-[11px] font-bold text-[#faf6ed]">[ View RTI + Alert ]</button>` : ''}
+                ${e.rti_application ? `<button type="button" data-copy="${escapeHtml(e.rti_application)}" onclick="copyText(this.dataset.copy, 'RTI application copied')" class="px-2.5 py-1 border border-[#991b1b] bg-[#faf6ed] hover:bg-[#f4e4e0] text-[11px] font-bold text-[#7f1d1d]">Copy RTI Draft</button>` : ''}
+              </div>
+              ${e.rti_application ? `<pre id="${escapeHtml(rtiId)}" class="hidden mt-2 p-3 bg-[#faf6ed] border border-[#b91c1c]/40 text-[11px] whitespace-pre-wrap max-h-60 overflow-y-auto text-[#1f1c18]">${escapeHtml(e.rti_application + (e.public_alert ? '\n\n---\n\n' + e.public_alert : ''))}</pre>` : ''}
+            </div>`;
+        } else if (data.data?.type === 'assets' && Array.isArray(data.data.items)) {
+          cardHtml = `<div class="space-y-2 font-typewriter">${data.data.items.map((a) => `
+            <div class="p-3 bg-[#f6efe0] border border-[#a8926a] text-xs space-y-0.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-bold text-[#1f1c18]">${escapeHtml(a.asset_id)} — ${escapeHtml(a.ward)}</span>
+                <span class="rubber-stamp px-1.5 py-0.2 text-[10px] font-bold text-[#92400e]">${a.repeat_failure_count} FAILURES · ₹${Number(a.total_repair_cost_inr || 0).toLocaleString('en-IN')}</span>
+              </div>
+              <div>${escapeHtml(a.name)}</div>
+              <div>CONTRACTOR: <strong>${escapeHtml(a.built_by_contractor)}</strong> (${a.installed_year})</div>
+              <div class="text-[11px] text-[#52483b]">PRIMARY: ${escapeHtml(a.primary_officer?.name || '')} &lt;${escapeHtml(a.primary_officer?.email || '')}&gt;</div>
+              <div class="text-[11px] text-[#52483b]">ESCALATION: ${escapeHtml(a.supervising_officer?.name || '')} &lt;${escapeHtml(a.supervising_officer?.email || '')}&gt;</div>
+            </div>`).join('')}</div>`;
+        } else if (data.data?.type === 'signal_scan' || data.data?.type === 'signal_ingest') {
+          const sr = data.data.result || {};
+          const accepted = (sr.added || []).slice(0, 4);
+          const rejected = (sr.rejected || []).slice(0, 3);
+          cardHtml = `
+            <div class="p-3 bg-[#eef3ea] border border-[#5f7a56] text-xs space-y-1.5 font-typewriter">
+              <div class="font-bold text-[#166534]">ANTI-HALLUCINATION AUDIT (0 LLM TOKENS)</div>
+              <div>ACCEPTED: <strong>${sr.accepted_count || 0}</strong> · REJECTED: <strong>${sr.rejected_count || 0}</strong> · DUPLICATES: <strong>${sr.duplicate_count || 0}</strong> · BOOSTED: <strong>${(sr.boosted_clusters || []).length}</strong></div>
+              ${accepted.map((s) => `<div class="p-2 bg-[#faf6ed] border border-[#84a97b] text-[11px]">[VERIFIED · ${escapeHtml(s.department_id)}] ${escapeHtml(s.evidence_quote)}</div>`).join('')}
+              ${rejected.map((r) => `<div class="p-2 bg-[#f9ece8] border border-[#b91c1c]/50 text-[11px] text-[#7f1d1d]">[REJECTED · ${escapeHtml(r.rejected_layer)}] ${escapeHtml(r.reason)}</div>`).join('')}
+            </div>`;
+        } else if (data.data?.type === 'outbox' && Array.isArray(data.data.items) && data.data.items.length) {
+          cardHtml = `<div class="space-y-1.5 font-typewriter">${data.data.items.slice(0, 6).map((e) => `
+            <div class="p-2 bg-[#f3ede0] border border-[#b8a88d] text-[11px]">
+              <strong>${escapeHtml(e.ticket_id)}</strong> · S${e.stage} · <span class="uppercase font-bold text-[#b91c1c]">${escapeHtml(e.type)}</span> → ${escapeHtml(e.recipient_name || e.recipient_email)} [${escapeHtml(e.dispatch_mode)}]
+            </div>`).join('')}</div>`;
+        } else if (data.data?.type === 'complaints' && Array.isArray(data.data.items) && data.data.items.length) {
+          cardHtml = `<div class="space-y-1.5 font-typewriter">${data.data.items.slice(0, 6).map((c) => `
+            <div class="p-2 bg-[#f3ede0] border border-[#b8a88d] text-[11px] flex flex-wrap items-center justify-between gap-2">
+              <span><strong>${escapeHtml(c.ticket_id)}</strong> · ${escapeHtml(c.department_id)} · ${escapeHtml(c.asset_id || 'NA')} · traffic=${c.traffic_count}</span>
+              <span class="font-bold text-[#b91c1c]">${escapeHtml(c.priority_level)} S${c.escalation_stage}</span>
+            </div>`).join('')}</div>`;
+        } else if (data.data?.type === 'signals' && Array.isArray(data.data.items) && data.data.items.length) {
+          cardHtml = `<div class="space-y-1.5 font-typewriter">${data.data.items.slice(0, 5).map((s) => `
+            <div class="p-2 bg-[#eef3ea] border border-[#84a97b] text-[11px]">
+              [${escapeHtml(s.department_id)}] ${escapeHtml(s.evidence_quote)}
+            </div>`).join('')}</div>`;
+        }
+
+        const isImportant = Boolean(data.report || data.escalation || data.data || data.action_taken === 'greet');
+        await appendTypedEntry('bot', data.reply || 'Done.', cardHtml, {
+          animate: true,
+          stampLabel: (data.action_taken || '').replace(/_/g, ' '),
+          bellOnDone: isImportant
+        });
+        renderChatQuickReplies(data.quick_replies || []);
+      } catch (err) {
+        await appendTypedEntry(
+          'bot',
+          `Connection error reaching /api/chat (${err.message}). Make sure "npm start" is running at ${API_BASE}.`,
+          '',
+          { animate: true, stampLabel: 'ERROR' }
+        );
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    }
+
+    async function initChatSession() {
+      chatInitialized = true;
+      entryCounter = 0;
+      const box = document.getElementById('chatMessages');
+      if (box) box.innerHTML = '';
+      const dateEl = document.getElementById('twDateStamp');
+      if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        }).toUpperCase();
+      }
+      await callChatApi('');
+    }
+
+    function resetChatSession() {
+      finishActiveTyping();
+      chatSessionId = null;
+      chatPhotoFile = null;
+      chatInitialized = false;
+      const tag = document.getElementById('chatPhotoTag');
+      if (tag) tag.classList.add('hidden');
+      const sessEl = document.getElementById('chatSessionLabel');
+      if (sessEl) sessEl.textContent = 'NEW-SHEET';
+      playCarriageBell();
+      initChatSession();
+    }
+
+    async function sendChatMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('chatInput');
+      const text = (input?.value || '').trim();
+      if (!text && !chatPhotoFile) return;
+      playTwKey('return');
+      await appendTypedEntry('user', text || '📎 Attached photo evidence', '', { animate: false });
+      if (input) input.value = '';
+      await callChatApi(text);
+    }
+
+    async function sendQuickChat(label) {
+      playTwKey('return');
+      await appendTypedEntry('user', label, '', { animate: false });
+      const isSubmit = /skip|submit\s*now/i.test(label);
+      await callChatApi(label, { confirm: isSubmit });
+    }
+
+    // -----------------------------------------------------------------------
+    // Local Dev Space — API Key Config Modal (/api/config)
+    // -----------------------------------------------------------------------
+    function setDevFeedback(msg, isError = false) {
+      const el = document.getElementById('devKeyFeedback');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = `rounded-lg px-3 py-2 text-[11px] font-semibold ${
+        isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+      }`;
+    }
+
+    async function openDevKeysModal() {
+      const modal = document.getElementById('devKeysModal');
+      if (modal) modal.classList.remove('hidden');
+      const fb = document.getElementById('devKeyFeedback');
+      if (fb) fb.className = 'hidden';
+      const pill = document.getElementById('devKeyStatusPill');
+
+      try {
+        const res = await fetch(`${API_BASE}/api/config`);
+        const cfg = await res.json();
+        if (!res.ok) throw new Error(cfg.error || `HTTP ${res.status}`);
+        if (pill) {
+          pill.textContent = cfg.sarvam_key_configured
+            ? `Configured · ${cfg.sarvam_key_preview || '****'}`
+            : 'Not set';
+          pill.className = `font-mono font-bold ${cfg.sarvam_key_configured ? 'text-emerald-700' : 'text-amber-700'}`;
+        }
+        document.getElementById('devBaseUrl').value = cfg.sarvam_base_url || 'https://api.sarvam.ai';
+        document.getElementById('devLlmModel').value = cfg.models?.llm || 'sarvam-105b-conversations';
+        document.getElementById('devTtsModel').value = cfg.models?.tts || 'bulbul:v3';
+        document.getElementById('devTtsSpeaker').value = cfg.models?.tts_speaker || 'priya';
+        document.getElementById('devSmtpHost').value = cfg.smtp?.host || '';
+        document.getElementById('devSmtpPort').value = cfg.smtp?.port || '587';
+        document.getElementById('devSmtpFrom').value = cfg.smtp?.from || '';
+        document.getElementById('devSarvamKey').value = '';
+        document.getElementById('devSmtpPass').value = '';
+      } catch (err) {
+        if (pill) pill.textContent = 'Server offline';
+        setDevFeedback(`Could not load /api/config (${err.message}). Start server with "npm start" on localhost.`, true);
+      }
+    }
+
+    function closeDevKeysModal() {
+      const modal = document.getElementById('devKeysModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function testDevSarvamKey() {
+      const btn = document.getElementById('devTestBtn');
+      if (btn) btn.disabled = true;
+      setDevFeedback('Testing Sarvam AI key...');
+      try {
+        const res = await fetch(`${API_BASE}/api/config/test`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sarvam_api_key: document.getElementById('devSarvamKey').value.trim() || undefined,
+            sarvam_base_url: document.getElementById('devBaseUrl').value.trim() || undefined,
+            llm_model: document.getElementById('devLlmModel').value.trim() || undefined
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        setDevFeedback(`Key valid! Connected to ${data.base_url} (${data.model}, ${data.key_preview}).`);
+      } catch (err) {
+        setDevFeedback(`Key test failed: ${err.message}`, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function saveDevKeys(event) {
+      event.preventDefault();
+      const btn = document.getElementById('devSaveBtn');
+      if (btn) btn.disabled = true;
+      try {
+        const payload = {
+          sarvam_api_key: document.getElementById('devSarvamKey').value.trim() || undefined,
+          sarvam_base_url: document.getElementById('devBaseUrl').value.trim(),
+          llm_model: document.getElementById('devLlmModel').value.trim(),
+          tts_model: document.getElementById('devTtsModel').value.trim(),
+          tts_speaker: document.getElementById('devTtsSpeaker').value.trim(),
+          smtp_host: document.getElementById('devSmtpHost').value.trim(),
+          smtp_port: document.getElementById('devSmtpPort').value.trim(),
+          smtp_user: document.getElementById('devSmtpUser').value.trim() || undefined,
+          smtp_pass: document.getElementById('devSmtpPass').value.trim() || undefined,
+          smtp_from: document.getElementById('devSmtpFrom').value.trim(),
+          persist: document.getElementById('devPersistEnv').checked
+        };
+        const res = await fetch(`${API_BASE}/api/config`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const pill = document.getElementById('devKeyStatusPill');
+        if (pill) {
+          pill.textContent = data.sarvam_key_configured
+            ? `Configured · ${data.sarvam_key_preview || '****'}`
+            : 'Not set';
+          pill.className = `font-mono font-bold ${data.sarvam_key_configured ? 'text-emerald-700' : 'text-amber-700'}`;
+        }
+        document.getElementById('devSarvamKey').value = '';
+        document.getElementById('devSmtpPass').value = '';
+        setDevFeedback(
+          data.persisted_to_env
+            ? `Applied live & saved to .env (${data.updated_keys.length} setting(s) updated).`
+            : 'Applied in memory for this server session.'
+        );
+      } catch (err) {
+        setDevFeedback(`Save failed: ${err.message}`, true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // Bootstrap — Open directly on the Typewriter Action Desk!
     // -----------------------------------------------------------------------
     (function init() {
       syncApiModeUI();
-      setLanguage('hi-IN');
+      setLanguage('en-IN');
       renderRoutingMatrix();
       initDropzone();
       updateTabBadges();
-      switchTab('report');
+      switchTab('chat');
       if ('speechSynthesis' in window) {
         window.speechSynthesis.getVoices();
       }
