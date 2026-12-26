@@ -206,5 +206,82 @@
         "recipient_email": "commissioner@municipality.gov.in"
       }
     ]
+  },
+  {
+    "ticket_id": "SS-2026-9728",
+    "cluster_id": "CL-74991",
+    "cluster_match_reason": "new_cluster",
+    "created_at": "2026-12-26T12:09:39.580Z",
+    "status": "Escalated",
+    "language_code": "en-IN",
+    "detected_language_code": null,
+    "location": "Park Street/Ward 21",
+    "ward": "Ward 21",
+    "locality": "Park Street",
+    "geo": {
+      "lat": 22.5535,
+      "lng": 88.3521
+    },
+    "raw_text": "Live wire sparking at Park Street school gate",
+    "transcript": "",
+    "has_photo": false,
+    "vision": {
+      "vision_used": false,
+      "summary": null,
+      "extracted_ids": [],
+      "hazards": []
+    },
+    "department_id": "electricity",
+    "department_name": "Electricity Board / DISCOM (e.g., WBSEDCL, CESC, BESCOM)",
+    "classification_confidence": 0.98,
+    "matched_keywords": [
+      "spark",
+      "sparking",
+      "live wire",
+      "wire"
+    ],
+    "asset_id": "TR-W21-104",
+    "asset_match_method": "alias_locality",
+    "repeat_failure_count": 3,
+    "traffic_count": 1,
+    "external_signal_count": 0,
+    "affected_citizens": 120,
+    "emergency_override": true,
+    "emergency_reasons": [
+      "live_wire_spark",
+      "hospital_school_hazard"
+    ],
+    "priority_score": 92,
+    "priority_level": "CRITICAL",
+    "escalation_stage": 4,
+    "escalation_stage_name": "Nuclear / RTI + Public Alert",
+    "escalation_reason": "requested_stage_override",
+    "recipient": {
+      "name": "Rajeev Nair",
+      "role": "Executive Engineer, Central Power Circle",
+      "email": "ee.central@discom.gov.in",
+      "phone": "+91-33-2225-1912"
+    },
+    "subject": "Formal Escalation under RTI Act 2005: Live Wire Sparking Hazard at Park Street School Gate — Ticket SS-2026-9728, Asset TR-W21-104",
+    "english_letter": "To, The Executive Engineer, Central Power Circle, Electricity Board / DISCOM,\n\nThis is to formally escalate Critical Priority Ticket SS-2026-9728 concerning live wire sparking at the Park Street school gate, Asset ID TR-W21-104, Ward 21. Despite an SLA of 24 hours, the fault has recorded three repeat failures, and the emergency flag indicates live wire sparking with a hospital-school hazard, directly endangering 120 affected citizens. The matter was initially assigned to contractor VoltGrid Electricals Co., yet the hazard persists. You are hereby directed to ensure immediate de-energisation and rectification, and to furnish all relevant records without further delay.",
+    "rti_application": "To, The Public Information Officer, Electricity Board / DISCOM, Central Power Circle,\n\nSubject: Application under Section 6(1) of the Right to Information Act, 2005.\n\nI request the following information regarding Ticket SS-2026-9728 and Asset TR-W21-104:\n1. Certified copies of all maintenance work orders, inspection reports, and safety sign-offs issued to contractor VoltGrid Electricals Co. for the period covering the three repeat failures.\n2. Details of all payments released to VoltGrid Electricals Co. for maintenance and rectification work on Asset TR-W21-104, including dates, amounts, and approving authority sign-offs.\n3. Copy of the incident log and action-taken report for the live wire sparking emergency flagged at Park Street school gate.\nPlease provide the information within 30 days as mandated under the RTI Act, 2005. If any part of the request is denied, a reasons-for-rejection order must be issued in writing.",
+    "public_alert": "ALERT: Live wire sparking persists at Park Street school gate (Asset TR-W21-104, Ward 21) despite three repeat failures and a 24-hour SLA, endangering 120 citizens including students and hospital-adjacent residents. The Electricity Board / DISCOM and contractor VoltGrid Electricals Co. remain unresponsive. Citizens are advised to avoid the area immediately; we demand urgent de-energisation, full accountability, and release of contractor payment and maintenance records.",
+    "escalation_history": [
+      {
+        "stage": 3,
+        "at": "2026-12-26T12:09:39.580Z",
+        "reason": "emergency_or_critical_priority",
+        "recipient_name": "Rajeev Nair",
+        "recipient_email": "ee.central@discom.gov.in"
+      },
+      {
+        "stage": 4,
+        "at": "2026-12-26T12:09:53.170Z",
+        "reason": "requested_stage_override",
+        "recipient_name": "Rajeev Nair",
+        "recipient_email": "ee.central@discom.gov.in"
+      }
+    ],
+    "escalated_at": "2026-12-26T12:09:53.170Z"
   }
 ]
