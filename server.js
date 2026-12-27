@@ -33,9 +33,20 @@ const routingRules = JSON.parse(fs.readFileSync(ROUTING_RULES_PATH, 'utf8'));
 const departmentById = new Map(routingRules.departments.map((d) => [d.id, d]));
 const languageByCode = new Map(routingRules.supported_languages.map((l) => [l.code, l]));
 
-// In-memory LRU-like cache for Bulbul TTS audio (instant tutorial replay!)
-const ttsCache = new Map();
-const TTS_CACHE_MAX = 150;
+// Two-tier LRU + disk-persistent cache for Bulbul TTS audio
+const TTS_CACHE_DIR = path.join(__dirname, '.tts-cache');
+const TTS_CACHE_MAX = Number(process.env.TTS_CACHE_MAX) || 200;
+const TTS_DISK_CACHE_MAX = Number(process.env.TTS_DISK_CACHE_MAX) || 500;
+const TTS_CACHE_TTL_MS = (Number(process.env.TTS_CACHE_TTL_HOURS) || 24 * 7) * 3600 * 1000;
+const ttsCache = new Map(); // L1 memory LRU
+const ttsInFlight = new Map(); // Deduplicate concurrent requests
+const ttsCacheStats = { hits_memory: 0, hits_disk: 0, misses: 0, deduped: 0 };
+
+try {
+  fs.mkdirSync(TTS_CACHE_DIR, { recursive: true });
+} catch (err) {
+  console.warn(`[TTS Cache] Could not create cache directory: ${err.message}`);
+}
 
 // ---------------------------------------------------------------------------
 // Middleware
@@ -163,12 +174,97 @@ async function parseErrorBody(response) {
   }
 }
 
-function cacheTtsResult(key, value) {
-  if (ttsCache.size >= TTS_CACHE_MAX) {
-    const firstKey = ttsCache.keys().next().value;
-    ttsCache.delete(firstKey);
+function makeTtsCacheKey(ttsLang, speaker, trimmedText) {
+  const raw = `${SARVAM_TTS_MODEL}|${ttsLang}|${speaker}|${trimmedText}`;
+  return crypto.createHash('sha256').update(raw).digest('hex');
+}
+
+function getTtsDiskPath(cacheKey) {
+  return path.join(TTS_CACHE_DIR, `${cacheKey}.json`);
+}
+
+function readTtsMemoryCache(cacheKey) {
+  if (!ttsCache.has(cacheKey)) return null;
+  const entry = ttsCache.get(cacheKey);
+  if (Date.now() - (entry._cachedAt || 0) > TTS_CACHE_TTL_MS) {
+    ttsCache.delete(cacheKey);
+    return null;
   }
-  ttsCache.set(key, value);
+  // Promote to most-recently-used position
+  ttsCache.delete(cacheKey);
+  ttsCache.set(cacheKey, entry);
+  return entry;
+}
+
+function readTtsDiskCache(cacheKey) {
+  const filePath = getTtsDiskPath(cacheKey);
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!parsed?.audio_base64 || Date.now() - (parsed._cachedAt || 0) > TTS_CACHE_TTL_MS) {
+      fs.unlink(filePath, () => {});
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeTtsCache(cacheKey, value) {
+  const entry = { ...value, _cachedAt: Date.now() };
+  if (ttsCache.has(cacheKey)) {
+    ttsCache.delete(cacheKey);
+  } else if (ttsCache.size >= TTS_CACHE_MAX) {
+    const oldestKey = ttsCache.keys().next().value;
+    ttsCache.delete(oldestKey);
+  }
+  ttsCache.set(cacheKey, entry);
+
+  // Persist to disk asynchronously without blocking the response
+  const filePath = getTtsDiskPath(cacheKey);
+  fs.promises.writeFile(filePath, JSON.stringify(entry), 'utf8')
+    .then(() => pruneTtsDiskCache())
+    .catch(() => {});
+}
+
+let diskPruneRunning = false;
+async function pruneTtsDiskCache() {
+  if (diskPruneRunning) return;
+  diskPruneRunning = true;
+  try {
+    const files = await fs.promises.readdir(TTS_CACHE_DIR);
+    const jsonFiles = files.filter((f) => f.endsWith('.json'));
+    if (jsonFiles.length <= TTS_DISK_CACHE_MAX) return;
+    const stats = await Promise.all(
+      jsonFiles.map(async (name) => {
+        const full = path.join(TTS_CACHE_DIR, name);
+        const st = await fs.promises.stat(full).catch(() => null);
+        return st ? { full, mtimeMs: st.mtimeMs } : null;
+      })
+    );
+    const valid = stats.filter(Boolean).sort((a, b) => a.mtimeMs - b.mtimeMs);
+    const toRemove = valid.slice(0, Math.max(0, valid.length - TTS_DISK_CACHE_MAX));
+    await Promise.all(toRemove.map((f) => fs.promises.unlink(f.full).catch(() => {})));
+  } catch {
+    // Ignore prune errors
+  } finally {
+    diskPruneRunning = false;
+  }
+}
+
+function getTtsDiskCount() {
+  try {
+    return fs.readdirSync(TTS_CACHE_DIR).filter((f) => f.endsWith('.json')).length;
+  } catch {
+    return 0;
+  }
+}
+
+function stripCacheMeta(entry) {
+  const { _cachedAt, ...publicData } = entry;
+  return publicData;
 }
 
 // ---------------------------------------------------------------------------
@@ -243,19 +339,38 @@ async function callSarvamLLM(messages, temperature = 0.2, maxTokens = 1600) {
 }
 
 async function callSarvamTTS(text, requestedLangCode, requestedSpeaker) {
-  if (!text) return { audio_base64: null, tts_fallback: true };
+  if (!text) return { audio_base64: null, tts_fallback: true, cache_source: 'none' };
 
   const langMeta = getLanguageMeta(requestedLangCode);
   // If language doesn't have GA Bulbul voice, use configured fallback language (e.g., hi-IN / bn-IN / mr-IN)
   const ttsLang = langMeta.bulbul_tts ? langMeta.code : (langMeta.tts_fallback_lang || 'hi-IN');
   const speaker = normalizeSpeaker(requestedSpeaker || langMeta.tts_speaker);
   const trimmedText = String(text).trim().slice(0, 1200);
-  const cacheKey = `${ttsLang}|${speaker}|${trimmedText}`;
+  const cacheKey = makeTtsCacheKey(ttsLang, speaker, trimmedText);
 
-  if (ttsCache.has(cacheKey)) {
-    const cached = ttsCache.get(cacheKey);
-    return { ...cached, cached: true };
+  // L1: Memory LRU cache hit
+  const memHit = readTtsMemoryCache(cacheKey);
+  if (memHit) {
+    ttsCacheStats.hits_memory += 1;
+    return { ...stripCacheMeta(memHit), cached: true, cache_source: 'memory', cache_key: cacheKey };
   }
+
+  // L2: Disk-persistent cache hit (survives restarts)
+  const diskHit = readTtsDiskCache(cacheKey);
+  if (diskHit) {
+    ttsCacheStats.hits_disk += 1;
+    ttsCache.set(cacheKey, diskHit);
+    return { ...stripCacheMeta(diskHit), cached: true, cache_source: 'disk', cache_key: cacheKey };
+  }
+
+  // Deduplicate concurrent identical requests
+  if (ttsInFlight.has(cacheKey)) {
+    ttsCacheStats.deduped += 1;
+    const shared = await ttsInFlight.get(cacheKey);
+    return { ...shared, cached: true, cache_source: 'deduped', cache_key: cacheKey };
+  }
+
+  ttsCacheStats.misses += 1;
 
   const payload =
     SARVAM_TTS_MODEL === 'bulbul:v3' || SARVAM_TTS_MODEL === 'bulbul:v4-flash'
@@ -273,43 +388,52 @@ async function callSarvamTTS(text, requestedLangCode, requestedSpeaker) {
           enable_preprocessing: true
         };
 
-  try {
-    const response = await fetch(`${SARVAM_BASE_URL}/text-to-speech`, {
-      method: 'POST',
-      headers: {
-        'api-subscription-key': SARVAM_API_KEY,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(payload)
-    });
+  const fetchPromise = (async () => {
+    try {
+      const response = await fetch(`${SARVAM_BASE_URL}/text-to-speech`, {
+        method: 'POST',
+        headers: {
+          'api-subscription-key': SARVAM_API_KEY,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
 
-    if (!response.ok) {
-      const detail = await parseErrorBody(response);
-      console.warn(`[Sarvam TTS Warning] ${ttsLang}/${speaker} ${response.status}: ${detail}`);
-      return { audio_base64: null, tts_fallback: true, tts_error: detail, language_code_used: ttsLang };
+      if (!response.ok) {
+        const detail = await parseErrorBody(response);
+        console.warn(`[Sarvam TTS Warning] ${ttsLang}/${speaker} ${response.status}: ${detail}`);
+        return { audio_base64: null, tts_fallback: true, tts_error: detail, language_code_used: ttsLang, cache_source: 'miss' };
+      }
+
+      const data = await response.json();
+      const audioBase64 = Array.isArray(data.audios) ? data.audios[0] : data.audio || null;
+      const result = {
+        audio_base64: audioBase64,
+        audio_mime: 'audio/wav',
+        language_code_used: ttsLang,
+        language_fallback_used: ttsLang !== langMeta.code,
+        speaker,
+        model: SARVAM_TTS_MODEL,
+        tts_fallback: !audioBase64,
+        cached: false,
+        cache_source: 'miss',
+        cache_key: cacheKey
+      };
+
+      if (audioBase64) {
+        writeTtsCache(cacheKey, result);
+      }
+      return result;
+    } catch (err) {
+      console.warn(`[Sarvam TTS Warning] ${err.message}`);
+      return { audio_base64: null, tts_fallback: true, tts_error: err.message, language_code_used: ttsLang, cache_source: 'miss' };
+    } finally {
+      ttsInFlight.delete(cacheKey);
     }
+  })();
 
-    const data = await response.json();
-    const audioBase64 = Array.isArray(data.audios) ? data.audios[0] : data.audio || null;
-    const result = {
-      audio_base64: audioBase64,
-      audio_mime: 'audio/wav',
-      language_code_used: ttsLang,
-      language_fallback_used: ttsLang !== langMeta.code,
-      speaker,
-      model: SARVAM_TTS_MODEL,
-      tts_fallback: !audioBase64,
-      cached: false
-    };
-
-    if (audioBase64) {
-      cacheTtsResult(cacheKey, result);
-    }
-    return result;
-  } catch (err) {
-    console.warn(`[Sarvam TTS Warning] ${err.message}`);
-    return { audio_base64: null, tts_fallback: true, tts_error: err.message, language_code_used: ttsLang };
-  }
+  ttsInFlight.set(cacheKey, fetchPromise);
+  return fetchPromise;
 }
 
 // ---------------------------------------------------------------------------
@@ -329,12 +453,73 @@ app.get('/api/health', (req, res) => {
     },
     supported_languages_count: routingRules.supported_languages.length,
     bulbul_tts_languages_count: bulbulCount,
-    departments: routingRules.departments.length
+    departments: routingRules.departments.length,
+    tts_cache: {
+      memory_entries: ttsCache.size,
+      disk_entries: getTtsDiskCount(),
+      ...ttsCacheStats
+    }
   });
 });
 
 app.get('/api/rules', (req, res) => {
   res.json(routingRules);
+});
+
+app.get('/api/tts/cache-stats', (req, res) => {
+  res.json({
+    model: SARVAM_TTS_MODEL,
+    memory_entries: ttsCache.size,
+    memory_max: TTS_CACHE_MAX,
+    disk_entries: getTtsDiskCount(),
+    disk_max: TTS_DISK_CACHE_MAX,
+    ttl_hours: Math.round(TTS_CACHE_TTL_MS / 3600000),
+    in_flight: ttsInFlight.size,
+    ...ttsCacheStats
+  });
+});
+
+app.delete('/api/tts/cache', async (req, res) => {
+  ttsCache.clear();
+  ttsCacheStats.hits_memory = 0;
+  ttsCacheStats.hits_disk = 0;
+  ttsCacheStats.misses = 0;
+  ttsCacheStats.deduped = 0;
+  let removed = 0;
+  try {
+    const files = await fs.promises.readdir(TTS_CACHE_DIR);
+    await Promise.all(
+      files.filter((f) => f.endsWith('.json')).map(async (f) => {
+        await fs.promises.unlink(path.join(TTS_CACHE_DIR, f)).catch(() => {});
+        removed += 1;
+      })
+    );
+  } catch {}
+  res.json({ ok: true, cleared_disk_entries: removed });
+});
+
+app.post('/api/tts/prefetch', async (req, res) => {
+  try {
+    ensureApiKey();
+    const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 10) : [];
+    if (!items.length) {
+      return res.json({ ok: true, prefetched: 0, results: [] });
+    }
+    const results = await Promise.all(
+      items.map(async (item) => {
+        if (!item?.text || !String(item.text).trim()) return { ok: false, skipped: true };
+        const r = await callSarvamTTS(item.text, item.language_code || 'hi-IN', item.speaker);
+        return { ok: Boolean(r.audio_base64), cached: Boolean(r.cached), cache_source: r.cache_source };
+      })
+    );
+    return res.json({
+      ok: true,
+      prefetched: results.filter((r) => r.ok).length,
+      results
+    });
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Prefetch failed.' });
+  }
 });
 
 // Dedicated Bulbul TTS endpoint (powers the Motion-Graphical Voice Tutorial & replays)
@@ -352,6 +537,8 @@ app.post('/api/tts', async (req, res) => {
         tts_fallback: true
       });
     }
+    res.set('X-TTS-Cache', String(ttsResult.cache_source || 'miss').toUpperCase());
+    res.set('Cache-Control', 'public, max-age=86400');
     return res.json(ttsResult);
   } catch (err) {
     console.error('[POST /api/tts Error]', err);
