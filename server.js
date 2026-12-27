@@ -175,7 +175,9 @@ async function parseErrorBody(response) {
 }
 
 function makeTtsCacheKey(ttsLang, speaker, trimmedText) {
-  const raw = `${SARVAM_TTS_MODEL}|${ttsLang}|${speaker}|${trimmedText}`;
+  // Normalize whitespace & repeated punctuation so nearly-identical spoken lines still hit cache
+  const normalized = String(trimmedText || '').toLowerCase().replace(/\s+/g, ' ').replace(/[!?.]{2,}/g, '.').trim();
+  const raw = `${SARVAM_TTS_MODEL}|${ttsLang}|${speaker}|${normalized}`;
   return crypto.createHash('sha256').update(raw).digest('hex');
 }
 
@@ -1102,11 +1104,12 @@ function detectChatLanguage(text = '', fallback = 'en-IN') {
 
 function detectEasterEggTrigger(text) {
   const s = String(text || '').toLowerCase();
-  const isAparichit = /\b(you are|you're|u r|tum|tu|aap)\s+(really\s+|actually\s+)?aparichit\b/.test(s)
-    || /\b(become|awaken|accept)\s+aparichit\b/.test(s)
-    || /\baparichit\s+(mode|wake|come out)\b/.test(s);
+  const isAparichit = /\b(you are|you're|youre|u r|ur|tum|tu|aap|become|awaken|accept)\s+(really\s+|actually\s+|literally\s+)?aparichit\b/.test(s)
+    || /\baparichit\s+(mode|wake|come out|hai|ho)\b/.test(s)
+    || /\b(you('re| are)|stop)\s+(lying|gaslight\w*)\b/.test(s)
+    || /\b(liar|gaslight\w*|jhoot|jhooth)\b/.test(s);
   const mentionsCreator = /\b(pariwesh|parivx)\b/.test(s);
-  const hasInsult = /\b(bad|worst|stupid|idiot|useless|trash|garbage|hate|sucks|dumb|fake|liar|terrible|horrible|awful|bakwas|bekar|ghatiya|bewakoof|faltu|reject|overcomplicated|too complex)\b/.test(s);
+  const hasInsult = /\b(bad|worst|stupid|idiot|useless|trash|garbage|hate|sucks|dumb|fake|liar|terrible|horrible|awful|bakwas|bekar|ghatiya|bewakoof|faltu|reject|overcomplicated|too complex|cringe|loser|noob)\b/.test(s);
   const isCreatorInsult = mentionsCreator && hasInsult;
   return {
     triggered: isAparichit || isCreatorInsult,
@@ -1251,8 +1254,8 @@ async function handleChatEndpoint(req, res) {
     messages.push({ role: 'user', content: userText });
 
     const llmOut = await callSarvamChatText(messages, {
-      temperature: sess.aparichit_level >= 2 ? 0.65 : 0.4,
-      maxTokens: 500
+      temperature: sess.aparichit_level >= 2 ? 0.65 : 0.35,
+      maxTokens: 260
     });
     sess.llm_calls += 1;
     sess.history.push({ role: 'assistant', text: llmOut.text });

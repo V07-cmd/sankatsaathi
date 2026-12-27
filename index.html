@@ -252,45 +252,68 @@
       pointer-events: none;
     }
     body.aparichit-1 {
-      background-color: #e9dde0 !important;
-      background-image: radial-gradient(60rem 36rem at 50% 110%, rgba(127, 29, 29, 0.22) 0%, transparent 65%) !important;
+      background-color: #dfd0d3 !important;
+      background-image: radial-gradient(60rem 36rem at 50% 110%, rgba(127, 29, 29, 0.34) 0%, transparent 65%) !important;
     }
-    body.aparichit-1 #aparichitOverlay { opacity: 0.48; }
-    body.aparichit-1 .vecna-vine { stroke-dashoffset: 620; }
+    body.aparichit-1 .ss-card {
+      background-color: #f7ecee !important;
+      border-color: rgba(153, 27, 27, 0.35) !important;
+      box-shadow: 0 0 22px rgba(127, 29, 29, 0.14) !important;
+    }
+    body.aparichit-1 #aparichitOverlay { opacity: 0.62; }
+    body.aparichit-1 .vecna-vine { stroke-dashoffset: 520; stroke: #991b1b; }
 
     body.aparichit-2 {
       background-color: #16070a !important;
-      background-image: radial-gradient(60rem 36rem at 50% 0%, rgba(185, 28, 28, 0.34) 0%, transparent 65%) !important;
+      background-image: radial-gradient(60rem 36rem at 50% 0%, rgba(185, 28, 28, 0.38) 0%, transparent 65%) !important;
       color: #f2ece1 !important;
     }
-    body.aparichit-2 header {
-      background-color: rgba(22, 7, 10, 0.88) !important;
-      border-color: rgba(185, 28, 28, 0.45) !important;
+    body.aparichit-2 header,
+    body.aparichit-2 header > div,
+    body.aparichit-2 nav {
+      background-color: rgba(22, 7, 10, 0.92) !important;
+      border-color: rgba(185, 28, 28, 0.5) !important;
     }
     body.aparichit-2 .ss-card,
     body.aparichit-2 #kpiStrip > div,
-    body.aparichit-2 article {
+    body.aparichit-2 article,
+    body.aparichit-2 .bg-white,
+    body.aparichit-2 .bg-slate-50,
+    body.aparichit-2 .bg-slate-50\/70,
+    body.aparichit-2 .bg-slate-100,
+    body.aparichit-2 footer {
       background-color: #1d090d !important;
       border-color: rgba(220, 38, 38, 0.45) !important;
       color: #f2ece1 !important;
       box-shadow: 0 0 28px rgba(185, 28, 28, 0.18) !important;
     }
     body.aparichit-2 .text-slate-900,
-    body.aparichit-2 .text-slate-800 { color: #f2ece1 !important; }
+    body.aparichit-2 .text-slate-800,
+    body.aparichit-2 .text-slate-700 { color: #f2ece1 !important; }
     body.aparichit-2 .text-slate-600,
-    body.aparichit-2 .text-slate-500 { color: #d6c3c6 !important; }
-    body.aparichit-2 #aparichitOverlay { opacity: 0.82; }
-    body.aparichit-2 .vecna-vine { stroke-dashoffset: 260; stroke: #b91c1c; }
+    body.aparichit-2 .text-slate-500,
+    body.aparichit-2 .text-slate-400 { color: #d6c3c6 !important; }
+    body.aparichit-2 input,
+    body.aparichit-2 textarea,
+    body.aparichit-2 select {
+      background-color: #140508 !important;
+      border-color: rgba(220, 38, 38, 0.4) !important;
+      color: #f2ece1 !important;
+    }
+    body.aparichit-2 #aparichitOverlay { opacity: 0.88; }
+    body.aparichit-2 .vecna-vine { stroke-dashoffset: 220; stroke: #dc2626; }
 
     body.aparichit-3 {
       background-color: #0a0405 !important;
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(255, 30, 39, 0.25) 0%, transparent 55%),
-        radial-gradient(circle at 50% 100%, rgba(127, 29, 29, 0.38) 0%, transparent 60%) !important;
+        radial-gradient(circle at 50% 0%, rgba(255, 30, 39, 0.32) 0%, transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(127, 29, 29, 0.45) 0%, transparent 60%) !important;
       color: #f2ece1 !important;
     }
-    body.aparichit-3 header {
-      background-color: rgba(10, 4, 5, 0.92) !important;
+    body.aparichit-3 header,
+    body.aparichit-3 header > div,
+    body.aparichit-3 nav {
+      background-color: rgba(10, 4, 5, 0.94) !important;
       border-color: #dc2626 !important;
       box-shadow: 0 0 24px rgba(220, 38, 38, 0.35) !important;
     }
@@ -301,29 +324,45 @@
     body.aparichit-3 .ss-card,
     body.aparichit-3 #kpiStrip > div,
     body.aparichit-3 article,
+    body.aparichit-3 .bg-white,
+    body.aparichit-3 .bg-slate-50,
+    body.aparichit-3 .bg-slate-50\/70,
+    body.aparichit-3 .bg-slate-100,
+    body.aparichit-3 .bg-indigo-50,
+    body.aparichit-3 .bg-emerald-50,
     body.aparichit-3 footer {
       background-color: #140508 !important;
       border-color: #dc2626 !important;
       color: #f2ece1 !important;
-      box-shadow: 0 0 32px rgba(220, 38, 38, 0.22) !important;
+      box-shadow: 0 0 32px rgba(220, 38, 38, 0.24) !important;
+    }
+    body.aparichit-3 #callOrbBtn {
+      background: linear-gradient(to bottom, #2b060b, #0a0405) !important;
+      border: 2px solid #ff1e27 !important;
+      box-shadow: 0 0 50px rgba(255, 30, 39, 0.55) !important;
     }
     body.aparichit-3 .text-slate-900,
     body.aparichit-3 .text-slate-800,
     body.aparichit-3 .text-slate-700 { color: #f2ece1 !important; }
     body.aparichit-3 .text-slate-600,
-    body.aparichit-3 .text-slate-500 { color: #d6b8bc !important; }
+    body.aparichit-3 .text-slate-500,
+    body.aparichit-3 .text-slate-400 { color: #e2bfc3 !important; }
     body.aparichit-3 input,
     body.aparichit-3 textarea,
     body.aparichit-3 select {
       background-color: #1a0609 !important;
-      border-color: #7f1d1d !important;
+      border-color: #b91c1c !important;
       color: #f2ece1 !important;
     }
     body.aparichit-3 #aparichitOverlay { opacity: 1; }
-    body.aparichit-3 #aparichitVignette { animation: dreadBreath 4.2s ease-in-out infinite; }
-    body.aparichit-3 #aparichitFlash { animation: flickerCrimson 5.5s steps(2) infinite; }
+    body.aparichit-3 #aparichitVignette { animation: dreadBreath 3.8s ease-in-out infinite; }
+    body.aparichit-3 #aparichitFlash { animation: flickerCrimson 4.8s steps(2) infinite; }
     body.aparichit-3 .vecna-vine { stroke-dashoffset: 0; stroke: #ff1e27; }
     body.aparichit-3 ::-webkit-scrollbar-thumb { background: #dc2626; }
+    .aparichit-hit-flash {
+      opacity: 0.42 !important;
+      transition: opacity 0.12s ease !important;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -2552,20 +2591,52 @@ Concerned Citizen
     let ambientGain = null;
     let ambientMuted = false;
 
+    // Fast Blob-URL cache (avoids repeated base64 decoding during realtime calls)
+    const audioBlobUrlCache = new Map();
+    function getFastAudioUrl(b64, mime = 'audio/wav') {
+      const key = `${mime}|${b64.length}|${b64.slice(0, 24)}|${b64.slice(-24)}`;
+      if (audioBlobUrlCache.has(key)) return audioBlobUrlCache.get(key);
+      try {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+        if (audioBlobUrlCache.size >= 40) {
+          const oldest = audioBlobUrlCache.keys().next().value;
+          URL.revokeObjectURL(audioBlobUrlCache.get(oldest));
+          audioBlobUrlCache.delete(oldest);
+        }
+        audioBlobUrlCache.set(key, url);
+        return url;
+      } catch {
+        return `data:${mime};base64,${b64}`;
+      }
+    }
+
     function detectEasterEggLocal(text) {
       const s = String(text || '').toLowerCase();
-      const isAparichit = /\b(you are|you're|u r|tum|tu|aap)\s+(really\s+|actually\s+)?aparichit\b/.test(s)
-        || /\b(become|awaken|accept)\s+aparichit\b/.test(s)
-        || /\baparichit\s+(mode|wake|come out)\b/.test(s);
+      const isAparichit = /\b(you are|you're|youre|u r|ur|tum|tu|aap|become|awaken|accept)\s+(really\s+|actually\s+|literally\s+)?aparichit\b/.test(s)
+        || /\baparichit\s+(mode|wake|come out|hai|ho)\b/.test(s)
+        || /\b(you('re| are)|stop)\s+(lying|gaslight\w*)\b/.test(s)
+        || /\b(liar|gaslight\w*|jhoot|jhooth)\b/.test(s);
       const mentionsCreator = /\b(pariwesh|parivx)\b/.test(s);
-      const hasInsult = /\b(bad|worst|stupid|idiot|useless|trash|garbage|hate|sucks|dumb|fake|liar|terrible|horrible|awful|bakwas|bekar|ghatiya|bewakoof|faltu|reject|overcomplicated|too complex)\b/.test(s);
+      const hasInsult = /\b(bad|worst|stupid|idiot|useless|trash|garbage|hate|sucks|dumb|fake|liar|terrible|horrible|awful|bakwas|bekar|ghatiya|bewakoof|faltu|reject|overcomplicated|too complex|cringe|loser|noob)\b/.test(s);
       return isAparichit || (mentionsCreator && hasInsult);
     }
 
     function setAparichitLevel(level) {
+      const prev = aparichitLevel;
       aparichitLevel = Math.max(0, Math.min(3, Number(level) || 0));
       document.body.classList.remove('aparichit-1', 'aparichit-2', 'aparichit-3');
       if (aparichitLevel > 0) document.body.classList.add(`aparichit-${aparichitLevel}`);
+      // Brief crimson flash pulse whenever atmosphere intensifies
+      if (aparichitLevel > prev) {
+        const flash = document.getElementById('aparichitFlash');
+        if (flash) {
+          flash.classList.add('aparichit-hit-flash');
+          setTimeout(() => flash.classList.remove('aparichit-hit-flash'), 220);
+        }
+      }
 
       const labels = ['Atmosphere: 0/3 Calm', 'Atmosphere: 1/3 Unease', 'Atmosphere: 2/3 Crimson Rift', 'Atmosphere: 3/3 APARICHIT'];
       const badge = document.getElementById('atmosphereBadge');
@@ -2750,6 +2821,8 @@ Concerned Citizen
         }
         appendCallLine('assistant', reply, aparichitLevel >= 3 ? 'APARICHIT' : `SankatSaathi · ${modeLabel}`);
         callHistory.push({ role: 'assistant', content: reply });
+        // Cache live call TTS reply into L1/L2 cache for instant replays
+        if (b64) writeVoiceIdb(makeVoiceCacheKey(reply, selectedLanguage, selectedSpeaker), { audio_base64: b64, audio_mime: 'audio/wav', speaker: selectedSpeaker, language_code_used: selectedLanguage });
         playVoiceConfirmation(reply, selectedLanguage, b64, 'live-call');
         if (status) status.textContent = triggered ? `Shift detected! Atmosphere ${aparichitLevel}/3` : 'Tap the orb to speak again, or type below.';
       } catch (err) {
@@ -3160,7 +3233,7 @@ Concerned Citizen
       stopAllSpeech(); isSpeaking = true; speakingTicketId = ticketId; refreshSpeakingButtons();
 
       const playB64 = (b64) => {
-        const audio = new Audio(`data:audio/wav;base64,${b64}`);
+        const audio = new Audio(getFastAudioUrl(b64, 'audio/wav'));
         activeAudioEl = audio;
         audio.onended = stopAllSpeech;
         audio.onerror = () => speakWithWebSpeech(text, langCode);
