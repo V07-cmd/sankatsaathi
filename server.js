@@ -1320,7 +1320,7 @@ async function handleChatEndpoint(req, res) {
         reply = `SankatSaathi online. STT=${SARVAM_STT_MODEL}, LLM=${SARVAM_LLM_MODEL}, TTS=${SARVAM_TTS_MODEL}, Sarvam key=${hasApiKey() ? 'configured' : 'missing'}.`;
       }
       sess.history.push({ role: 'assistant', text: reply });
-      const tts = skipTts || !hasApiKey() ? { audio_base64: null, tts_fallback: true } : await callSarvamTTS(reply, voiceLangMeta.code, speaker);
+      const tts = skipTts || !hasApiKey() ? { audio_base64: null, tts_fallback: true } : await callSarvamTTS(reply, voiceLangMeta.code, speaker, { aparichitLevel: sess.aparichit_level });
       return res.json({
         ok: true,
         session_id: sess.session_id,
@@ -1334,6 +1334,8 @@ async function handleChatEndpoint(req, res) {
         aparichit_triggered: trigger.triggered,
         audio_base64: tts.audio_base64,
         audio_mime: tts.audio_mime || 'audio/wav',
+        voice_source: tts.voice_source || 'none',
+        tts_speaker: tts.speaker || speaker,
         tts_fallback: tts.tts_fallback,
         llm_calls: 0
       });
