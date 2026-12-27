@@ -2329,6 +2329,23 @@ Concerned Citizen
         } catch {}
       }
 
+      // Close modals on Escape key or backdrop click
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const langModal = document.getElementById('langModal');
+        if (langModal && !langModal.classList.contains('hidden')) {
+          closeLanguagePickerModal();
+          return;
+        }
+        if (tutorialOpen) closeTutorial(true);
+      });
+      document.getElementById('langModal')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeLanguagePickerModal();
+      });
+      document.getElementById('tutorialOverlay')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeTutorial(true);
+      });
+
       // First visit: launch Language Picker + Motion-Graphical Voice Guide
       if (!localStorage.getItem(TOUR_DONE_KEY)) {
         setTimeout(() => openTutorial(true), 250);

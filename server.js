@@ -212,6 +212,23 @@ function readTtsDiskCache(cacheKey) {
   }
 }
 
+async function fetchWithTimeout(url, options, timeoutMs = 20000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      const timeoutErr = new Error(`Sarvam API request timed out after ${Math.round(timeoutMs / 1000)}s.`);
+      timeoutErr.statusCode = 504;
+      throw timeoutErr;
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function writeTtsCache(cacheKey, value) {
   const entry = { ...value, _cachedAt: Date.now() };
   if (ttsCache.has(cacheKey)) {
@@ -222,11 +239,13 @@ function writeTtsCache(cacheKey, value) {
   }
   ttsCache.set(cacheKey, entry);
 
-  // Persist to disk asynchronously without blocking the response
+  // Persist to disk atomically (write temp file then rename) without blocking the response
   const filePath = getTtsDiskPath(cacheKey);
-  fs.promises.writeFile(filePath, JSON.stringify(entry), 'utf8')
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  fs.promises.writeFile(tmpPath, JSON.stringify(entry), 'utf8')
+    .then(() => fs.promises.rename(tmpPath, filePath))
     .then(() => pruneTtsDiskCache())
-    .catch(() => {});
+    .catch(() => fs.promises.unlink(tmpPath).catch(() => {}));
 }
 
 let diskPruneRunning = false;
@@ -291,11 +310,11 @@ async function callSarvamSTT(audioFile, locationHint, languageCode) {
     formData.append('prompt', `Indian civic complaint near ${locationHint}.`);
   }
 
-  const response = await fetch(`${SARVAM_BASE_URL}${endpoint}`, {
+  const response = await fetchWithTimeout(`${SARVAM_BASE_URL}${endpoint}`, {
     method: 'POST',
     headers: { 'api-subscription-key': SARVAM_API_KEY },
     body: formData
-  });
+  }, 25000);
 
   if (!response.ok) {
     const detail = await parseErrorBody(response);
@@ -312,7 +331,7 @@ async function callSarvamSTT(audioFile, locationHint, languageCode) {
 }
 
 async function callSarvamLLM(messages, temperature = 0.2, maxTokens = 1600) {
-  const response = await fetch(`${SARVAM_BASE_URL}/v1/chat/completions`, {
+  const response = await fetchWithTimeout(`${SARVAM_BASE_URL}/v1/chat/completions`, {
     method: 'POST',
     headers: {
       'api-subscription-key': SARVAM_API_KEY,
@@ -324,7 +343,7 @@ async function callSarvamLLM(messages, temperature = 0.2, maxTokens = 1600) {
       temperature,
       max_tokens: maxTokens
     })
-  });
+  }, 30000);
 
   if (!response.ok) {
     const detail = await parseErrorBody(response);
@@ -335,7 +354,12 @@ async function callSarvamLLM(messages, temperature = 0.2, maxTokens = 1600) {
 
   const data = await response.json();
   const content = data?.choices?.[0]?.message?.content;
-  return extractJsonObject(content);
+  try {
+    return extractJsonObject(content);
+  } catch (parseErr) {
+    parseErr.statusCode = 502;
+    throw parseErr;
+  }
 }
 
 async function callSarvamTTS(text, requestedLangCode, requestedSpeaker) {
@@ -390,14 +414,14 @@ async function callSarvamTTS(text, requestedLangCode, requestedSpeaker) {
 
   const fetchPromise = (async () => {
     try {
-      const response = await fetch(`${SARVAM_BASE_URL}/text-to-speech`, {
+      const response = await fetchWithTimeout(`${SARVAM_BASE_URL}/text-to-speech`, {
         method: 'POST',
         headers: {
           'api-subscription-key': SARVAM_API_KEY,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify(payload)
-      });
+      }, 15000);
 
       if (!response.ok) {
         const detail = await parseErrorBody(response);
