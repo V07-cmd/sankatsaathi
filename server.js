@@ -1024,6 +1024,97 @@ app.post('/api/escalate', async (req, res) => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// One-on-One Multilingual Agentic Voice Call (with Aparichit easter-egg detection)
+// ---------------------------------------------------------------------------
+function detectEasterEggTrigger(text) {
+  const s = String(text || '').toLowerCase();
+  const isAparichit = /\b(you are|you're|u r|tum|tu|aap)\s+(really\s+|actually\s+)?aparichit\b/.test(s)
+    || /\b(become|awaken|accept)\s+aparichit\b/.test(s)
+    || /\baparichit\s+(mode|wake|come out)\b/.test(s);
+  const mentionsCreator = /\b(pariwesh|parivx)\b/.test(s);
+  const hasInsult = /\b(bad|worst|stupid|idiot|useless|trash|garbage|hate|sucks|dumb|fake|liar|terrible|horrible|awful|bakwas|bekar|ghatiya|bewakoof|faltu|reject|overcomplicated|too complex)\b/.test(s);
+  const isCreatorInsult = mentionsCreator && hasInsult;
+  return {
+    triggered: isAparichit || isCreatorInsult,
+    kind: isCreatorInsult ? 'creator_insult' : isAparichit ? 'aparichit_trigger' : null
+  };
+}
+
+app.post('/api/call/turn', upload.fields([{ name: 'audio', maxCount: 1 }]), async (req, res) => {
+  try {
+    ensureApiKey();
+    const audioFile = req.files?.audio?.[0] || null;
+    const rawText = String(req.body.text || '').trim();
+    const languageCode = normalizeLanguageCode(req.body.language_code);
+    const speaker = normalizeSpeaker(req.body.speaker);
+    const currentLevel = Math.max(0, Math.min(3, Number(req.body.aparichit_level) || 0));
+    const langMeta = getLanguageMeta(languageCode);
+    const voiceLangMeta = langMeta.bulbul_tts ? langMeta : getLanguageMeta(langMeta.tts_fallback_lang || 'hi-IN');
+
+    let history = [];
+    try {
+      const parsed = typeof req.body.history === 'string' ? JSON.parse(req.body.history) : req.body.history;
+      if (Array.isArray(parsed)) history = parsed.slice(-8);
+    } catch {}
+
+    let userTranscript = rawText;
+    if (audioFile) {
+      const stt = await callSarvamSTT(audioFile, '', languageCode);
+      userTranscript = [rawText, stt.transcript].filter(Boolean).join(' ').trim();
+    }
+    if (!userTranscript) {
+      return res.status(400).json({ error: 'Please speak or type a message for the call.' });
+    }
+
+    const trigger = detectEasterEggTrigger(userTranscript);
+    const nextLevel = trigger.triggered ? Math.min(3, currentLevel + 1) : currentLevel;
+
+    const personaTone = [
+      'Level 0 (Normal): Warm, calm, helpful Indian civic assistant named SankatSaathi.',
+      'Level 1 (Uneasy): Slightly puzzled and defensive when accused of being Aparichit or hearing disrespect toward your creator Pariwesh/Parivx. Still polite, faintly eerie pause.',
+      'Level 2 (Crimson Shift): Stern, intense, theatrical voice. Question why the caller doubts justice or disrespects Pariwesh/Parivx. Still helpful, clearly dramatic.',
+      'Level 3 (Aparichit Awakening): Dramatic, booming, theatrical movie-inspired justice-keeper persona (non-violent, dramatic cinema flair only—no threats of real harm). Declare that negligence and disrespect for civic duty will not be ignored.'
+    ][nextLevel];
+
+    const systemPrompt = [
+      'You are SankatSaathi on a live one-on-one multilingual phone call with an Indian citizen.',
+      `Speak concisely (1-3 natural spoken sentences) in ${voiceLangMeta.name} (${voiceLangMeta.script} script).`,
+      'If the caller reports a civic issue, acknowledge the department/SLA honestly (say you can prepare a draft, never claim it was already sent to a government office).',
+      'If the caller mentions live wires, sparking transformers, or fire, tell them to stay away and call 112 or 1912 immediately.',
+      `Current persona state: ${personaTone}`,
+      'Return STRICT JSON ONLY:',
+      '{"reply":"spoken response","intent":"complaint|question|casual|aparichit_trigger|creator_insult","department_id":"municipal|electricity|pwd|traffic|null"}'
+    ].join('\n');
+
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      ...history.map((h) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.content || '').slice(0, 400) })),
+      { role: 'user', content: userTranscript }
+    ];
+
+    const llm = await callSarvamLLM(messages, nextLevel >= 2 ? 0.65 : 0.35, 350);
+    const reply = String(llm.reply || 'I heard you. How can I help with your civic issue?').trim();
+    const tts = await callSarvamTTS(reply, voiceLangMeta.code, speaker);
+
+    return res.json({
+      ok: true,
+      user_transcript: userTranscript,
+      reply,
+      intent: trigger.kind || llm.intent || 'casual',
+      aparichit_triggered: trigger.triggered,
+      aparichit_level: nextLevel,
+      department_id: departmentById.has(llm.department_id) ? llm.department_id : null,
+      audio_base64: tts.audio_base64,
+      audio_mime: tts.audio_mime || 'audio/wav',
+      tts_fallback: tts.tts_fallback
+    });
+  } catch (err) {
+    console.error('[POST /api/call/turn Error]', err);
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Voice call turn failed.' });
+  }
+});
+
 // Fallback to frontend SPA entry
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));
