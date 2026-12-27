@@ -21,7 +21,9 @@ const SARVAM_STT_MODEL = process.env.SARVAM_STT_MODEL || 'saaras:v3';
 const SARVAM_LLM_MODEL = process.env.SARVAM_LLM_MODEL || 'sarvam-105b-conversations';
 const SARVAM_TTS_MODEL = process.env.SARVAM_TTS_MODEL || 'bulbul:v3';
 const SARVAM_TTS_SPEAKER = process.env.SARVAM_TTS_SPEAKER || 'shubh';
-const SARVAM_APARICHIT_VOICE_ID = (process.env.SARVAM_APARICHIT_VOICE_ID || process.env.SARVAM_CUSTOM_VOICE_ID || '').trim();
+// Default Sarvam custom voice resource ID (not an API secret; API calls still require SARVAM_API_KEY)
+const DEFAULT_APARICHIT_VOICE_ID = 'svc-e7d0f1f2-0bea-4992-932a-2239ee3d55c9';
+const SARVAM_APARICHIT_VOICE_ID = (process.env.SARVAM_APARICHIT_VOICE_ID || process.env.SARVAM_CUSTOM_VOICE_ID || DEFAULT_APARICHIT_VOICE_ID).trim();
 
 const ALLOWED_BULBUL_SPEAKERS = new Set([
   'shubh', 'ritu', 'priya', 'neha', 'rahul', 'pooja', 'rohan', 'simran',
