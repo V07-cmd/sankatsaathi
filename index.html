@@ -188,9 +188,218 @@
     ::-webkit-scrollbar-track { background: #f1f5f9; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    /* ===================================================================== */
+    /* Progressive Vecna / Aparichit Atmosphere (inspired by origin/parivx)  */
+    /* ===================================================================== */
+    body {
+      transition: background-color 1.4s ease, color 1.2s ease, filter 1.2s ease;
+    }
+    #aparichitOverlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+    header, main, footer, #aparichitTakeoverBar {
+      position: relative;
+      z-index: 10;
+    }
+    #aparichitEntityFlash {
+      position: fixed !important;
+      z-index: 45;
+    }
+    #aparichitFlash {
+      position: fixed !important;
+      z-index: 44;
+    }
+    #aparichitVignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, transparent 34%, rgba(69, 10, 10, 0.55) 72%, rgba(10, 4, 5, 0.92) 100%);
+      transition: opacity 1.5s ease;
+    }
+    .vecna-vine {
+      fill: none;
+      stroke: #7f1d1d;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 900;
+      stroke-dashoffset: 900;
+      filter: drop-shadow(0 0 6px rgba(220, 38, 38, 0.55));
+      transition: stroke-dashoffset 2.6s cubic-bezier(0.22, 1, 0.36, 1), stroke 1.4s ease;
+    }
+    .vecna-spore {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 9999px;
+      background: rgba(255, 43, 43, 0.72);
+      box-shadow: 0 0 8px rgba(255, 30, 39, 0.85);
+      animation: sporeDrift 9s linear infinite;
+    }
+    @keyframes sporeDrift {
+      0% { transform: translateY(18vh) translateX(0) scale(0.6); opacity: 0; }
+      20% { opacity: 0.85; }
+      80% { opacity: 0.55; }
+      100% { transform: translateY(-22vh) translateX(28px) scale(1.1); opacity: 0; }
+    }
+    @keyframes dreadBreath {
+      0%, 100% { transform: scale(1); opacity: 0.82; }
+      50% { transform: scale(1.03); opacity: 1; }
+    }
+    @keyframes flickerCrimson {
+      0%, 96%, 100% { opacity: 0; }
+      97% { opacity: 0.14; }
+      98% { opacity: 0.04; }
+      99% { opacity: 0.18; }
+    }
+    #aparichitFlash {
+      position: absolute;
+      inset: 0;
+      background: rgba(220, 38, 38, 0.4);
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.aparichit-1 {
+      background-color: #dfd0d3 !important;
+      background-image: radial-gradient(60rem 36rem at 50% 110%, rgba(127, 29, 29, 0.34) 0%, transparent 65%) !important;
+    }
+    body.aparichit-1 .ss-card {
+      background-color: #f7ecee !important;
+      border-color: rgba(153, 27, 27, 0.35) !important;
+      box-shadow: 0 0 22px rgba(127, 29, 29, 0.14) !important;
+    }
+    body.aparichit-1 #aparichitOverlay { opacity: 0.45; }
+    body.aparichit-1 .vecna-vine { stroke-dashoffset: 520; stroke: #991b1b; }
+
+    body.aparichit-2 {
+      background-color: #16070a !important;
+      background-image: radial-gradient(60rem 36rem at 50% 0%, rgba(185, 28, 28, 0.38) 0%, transparent 65%) !important;
+      color: #f2ece1 !important;
+    }
+    body.aparichit-2 header,
+    body.aparichit-2 header > div,
+    body.aparichit-2 nav {
+      background-color: rgba(20, 6, 9, 0.78) !important;
+      backdrop-filter: blur(12px) !important;
+      border-color: rgba(185, 28, 28, 0.5) !important;
+    }
+    body.aparichit-2 .ss-card,
+    body.aparichit-2 #kpiStrip > div,
+    body.aparichit-2 article,
+    body.aparichit-2 .bg-white,
+    body.aparichit-2 .bg-slate-50,
+    body.aparichit-2 .bg-slate-50\/70,
+    body.aparichit-2 .bg-slate-100,
+    body.aparichit-2 footer {
+      background-color: rgba(24, 7, 11, 0.78) !important;
+      backdrop-filter: blur(10px) !important;
+      border-color: rgba(220, 38, 38, 0.45) !important;
+      color: #f2ece1 !important;
+      box-shadow: 0 0 28px rgba(185, 28, 28, 0.18) !important;
+    }
+    body.aparichit-2 .text-slate-900,
+    body.aparichit-2 .text-slate-800,
+    body.aparichit-2 .text-slate-700 { color: #f2ece1 !important; }
+    body.aparichit-2 .text-slate-600,
+    body.aparichit-2 .text-slate-500,
+    body.aparichit-2 .text-slate-400 { color: #d6c3c6 !important; }
+    body.aparichit-2 input,
+    body.aparichit-2 textarea,
+    body.aparichit-2 select {
+      background-color: rgba(18, 5, 8, 0.84) !important;
+      border-color: rgba(220, 38, 38, 0.4) !important;
+      color: #f2ece1 !important;
+    }
+    body.aparichit-2 #aparichitOverlay { opacity: 0.78; }
+    body.aparichit-2 .vecna-vine { stroke-dashoffset: 220; stroke: #dc2626; }
+
+    body.aparichit-3 {
+      background-color: #0a0405 !important;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(255, 30, 39, 0.32) 0%, transparent 55%),
+        radial-gradient(circle at 50% 100%, rgba(127, 29, 29, 0.45) 0%, transparent 60%) !important;
+      color: #f2ece1 !important;
+    }
+    body.aparichit-3, body.aparichit-3 * { cursor: none !important; }
+    body.aparichit-3 button, body.aparichit-3 a, body.aparichit-3 input, body.aparichit-3 textarea, body.aparichit-3 select { cursor: crosshair !important; }
+    body.aparichit-3 header,
+    body.aparichit-3 header > div,
+    body.aparichit-3 nav {
+      background-color: rgba(10, 4, 5, 0.76) !important;
+      backdrop-filter: blur(14px) !important;
+      border-color: #dc2626 !important;
+      box-shadow: 0 0 24px rgba(220, 38, 38, 0.35) !important;
+    }
+    body.aparichit-3 .ss-hero-gradient {
+      background: linear-gradient(125deg, rgba(5, 2, 3, 0.82) 0%, rgba(43, 6, 11, 0.82) 55%, rgba(127, 29, 29, 0.78) 100%) !important;
+      backdrop-filter: blur(10px) !important;
+      border: 1px solid #dc2626 !important;
+    }
+    body.aparichit-3 .ss-card,
+    body.aparichit-3 #kpiStrip > div,
+    body.aparichit-3 article,
+    body.aparichit-3 .bg-white,
+    body.aparichit-3 .bg-slate-50,
+    body.aparichit-3 .bg-slate-50\/70,
+    body.aparichit-3 .bg-slate-100,
+    body.aparichit-3 .bg-indigo-50,
+    body.aparichit-3 .bg-emerald-50,
+    body.aparichit-3 footer {
+      background-color: rgba(16, 4, 7, 0.74) !important;
+      backdrop-filter: blur(12px) !important;
+      border-color: rgba(220, 38, 38, 0.85) !important;
+      color: #f2ece1 !important;
+      box-shadow: 0 0 32px rgba(220, 38, 38, 0.24) !important;
+    }
+    body.aparichit-3 #callOrbBtn {
+      background: linear-gradient(to bottom, #2b060b, #0a0405) !important;
+      border: 2px solid #ff1e27 !important;
+      box-shadow: 0 0 50px rgba(255, 30, 39, 0.55) !important;
+    }
+    body.aparichit-3 .text-slate-900,
+    body.aparichit-3 .text-slate-800,
+    body.aparichit-3 .text-slate-700 { color: #f2ece1 !important; }
+    body.aparichit-3 .text-slate-600,
+    body.aparichit-3 .text-slate-500,
+    body.aparichit-3 .text-slate-400 { color: #e2bfc3 !important; }
+    body.aparichit-3 input,
+    body.aparichit-3 textarea,
+    body.aparichit-3 select {
+      background-color: #1a0609 !important;
+      border-color: #b91c1c !important;
+      color: #f2ece1 !important;
+    }
+    body.aparichit-3 #aparichitOverlay { opacity: 1; }
+    body.aparichit-3 #aparichitVignette { animation: dreadBreath 3.8s ease-in-out infinite; }
+    body.aparichit-3 #aparichitFlash { animation: flickerCrimson 4.8s steps(2) infinite; }
+    body.aparichit-3 .vecna-vine { stroke-dashoffset: 0; stroke: #ff1e27; }
+    body.aparichit-3 ::-webkit-scrollbar-thumb { background: #dc2626; }
+    .aparichit-hit-flash {
+      opacity: 0.42 !important;
+      transition: opacity 0.12s ease !important;
+    }
+    #aparichitTakeoverBar {
+      display: none;
+      letter-spacing: 0.28em;
+      background: linear-gradient(90deg, #0a0405 0%, #450a0a 50%, #0a0405 100%);
+      border-bottom: 1px solid #ff1e27;
+      box-shadow: 0 2px 24px rgba(255, 30, 39, 0.45);
+    }
+    body.aparichit-3 #aparichitTakeoverBar { display: flex; }
+    body.aparichit-3 #aparichitEyeWatermark { opacity: 0.16; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- Full Aparichit Takeover Banner (matches origin/parivx crimson protocol, visible at Level 3) -->
+  <div id="aparichitTakeoverBar" class="items-center justify-between px-4 py-1.5 text-[10px] font-extrabold uppercase text-[#ff1e27] z-50 relative">
+    <span>⟁ APARICHIT PROTOCOL AWAKENED</span>
+    <button type="button" onclick="setAparichitLevel(0)" class="px-2 py-0.5 rounded border border-[#dc2626] text-[#f2ece1] hover:bg-[#dc2626] transition tracking-widest">RESTORE</button>
+  </div>
 
   <!-- Sticky Top Navigation -->
   <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)]">
@@ -229,6 +438,15 @@
           Tracker Dashboard
           <span id="trackerCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">2</span>
         </button>
+        <button id="tabBtnFeed" onclick="switchTab('feed')" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Civic Feed
+          <span id="feedCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">3</span>
+        </button>
+        <button id="tabBtnCall" onclick="switchTab('call')" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Voice Call
+        </button>
       </nav>
 
       <!-- Right Controls: Voice Guide + Mode Toggle -->
@@ -262,12 +480,17 @@
 
     <!-- Mobile Tab Switcher -->
     <div class="md:hidden border-t border-slate-200/70 px-4 py-2 bg-white">
-      <div class="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-xl">
-        <button id="tabBtnReportMobile" onclick="switchTab('report')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">Report Issue</button>
-        <button id="tabBtnTrackerMobile" onclick="switchTab('tracker')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+      <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+        <button id="tabBtnReportMobile" onclick="switchTab('report')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">Report</button>
+        <button id="tabBtnTrackerMobile" onclick="switchTab('tracker')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1">
           Tracker
           <span id="trackerCountBadgeMobile" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">2</span>
         </button>
+        <button id="tabBtnFeedMobile" onclick="switchTab('feed')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1">
+          Feed
+          <span id="feedCountBadgeMobile" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">3</span>
+        </button>
+        <button id="tabBtnCallMobile" onclick="switchTab('call')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">Call</button>
       </div>
     </div>
   </header>
@@ -282,6 +505,45 @@
         <p id="modeAlertText" class="font-medium"></p>
       </div>
       <button onclick="hideModeAlert()" class="text-rose-500 hover:text-rose-700 font-bold text-lg leading-none px-1">&times;</button>
+    </div>
+
+    <!-- Immediate Emergency Life-Safety Banner (shown BEFORE any ticket draft) -->
+    <div id="emergencySafetyBanner" class="hidden mb-5 rounded-2xl border-2 border-red-500 bg-red-600 text-white px-5 py-4 shadow-lift animate-in" role="alert">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-xl" aria-hidden="true">⚠️</div>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-widest text-red-100">Immediate Safety Warning</p>
+            <p id="emergencySafetyText" class="text-base sm:text-lg font-extrabold leading-snug mt-0.5">
+              Stay away. Call 112, or 1912 for power faults.
+            </p>
+            <p class="text-xs text-red-100 mt-1">
+              SankatSaathi prepares complaint drafts only — it does <strong>not</strong> send reports automatically. Do not wait for a ticket during an emergency.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="tel:112" class="px-4 py-2 rounded-xl bg-white text-red-700 hover:bg-red-50 font-extrabold text-xs shadow-sm transition">Call 112 (Emergency)</a>
+          <a id="emergencyPowerCallBtn" href="tel:1912" class="px-4 py-2 rounded-xl bg-amber-300 text-slate-900 hover:bg-amber-200 font-extrabold text-xs shadow-sm transition">Call 1912 (Power)</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hazard Shield: Neighbour Alert for Saved Areas (unconfirmed until verified) -->
+    <div id="hazardShieldBanner" class="hidden mb-5 rounded-2xl border border-amber-400 bg-amber-50 text-amber-950 px-5 py-3.5 shadow-card animate-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-2">
+            <span>🛡️ Hazard Shield · Saved Area Alert</span>
+            <span id="hazardShieldStatusBadge" class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px]">Unconfirmed</span>
+          </p>
+          <p id="hazardShieldText" class="text-sm font-semibold mt-1"></p>
+          <p class="text-xs text-amber-800 mt-0.5">Verify only from a safe distance — do not approach live wires or damaged structures.</p>
+        </div>
+        <button type="button" id="hazardVerifyBtn" onclick="confirmHazardAlert()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition">
+          Confirm from safe distance
+        </button>
+      </div>
     </div>
 
     <!-- ===================================================================== -->
@@ -556,10 +818,27 @@
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiStrip"></div>
 
+      <div id="deptRejectionStats" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold text-slate-900">🛡️ Hazard Shield — Saved Areas</p>
+            <p class="text-[11px] text-slate-500">Web apps can't reliably track background GPS. Save areas you care about to get unconfirmed neighbour alerts.</p>
+          </div>
+          <form onsubmit="addSavedArea(event)" class="flex items-center gap-1.5">
+            <input id="savedAreaInput" type="text" placeholder="e.g., Sector 18" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-civic-600/20" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">+ Save</button>
+          </form>
+        </div>
+        <div id="savedAreasList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-card">
         <div class="flex flex-wrap items-center gap-1.5" id="statusFilters">
           <button type="button" data-status="all" onclick="setStatusFilter('all')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">All</button>
           <button type="button" data-status="Submitted" onclick="setStatusFilter('Submitted')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Submitted</button>
+          <button type="button" data-status="Closure Rejected" onclick="setStatusFilter('Closure Rejected')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Closure Rejected</button>
           <button type="button" data-status="Escalated" onclick="setStatusFilter('Escalated')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Escalated</button>
         </div>
         <select id="deptFilter" onchange="renderTracker()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-civic-600/20">
@@ -572,6 +851,110 @@
       </div>
 
       <div id="trackerList" class="space-y-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CIVIC FEED (Reddit-style + Clearly Labelled Demo AI Agents)    -->
+    <!-- ===================================================================== -->
+    <section id="panelFeed" class="hidden space-y-5 max-w-4xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Civic Feed</h2>
+          <p class="mt-1 text-sm text-slate-600">
+            Simple community feed. Posts marked <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold">AI Agent</span> are simulated demo residents controlled via the Dev Console (<code class="font-mono text-xs">Ctrl+Shift+D</code> → <code class="font-mono text-xs">agents</code>).
+          </p>
+        </div>
+        <span id="agentStatusPill" class="px-3 py-1.5 rounded-full text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800 shrink-0">
+          AI Agents: ON
+        </span>
+      </div>
+
+      <!-- Post Composer -->
+      <form onsubmit="submitFeedPost(event)" class="ss-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Create a Post</p>
+          <span class="text-[11px] text-slate-400">Posted as <strong>You</strong></span>
+        </div>
+        <input id="feedTitleInput" type="text" required maxlength="140" placeholder="Short title (e.g., Streetlight out near Park Gate)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 ss-input text-sm" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="feedAreaInput" type="text" required maxlength="80" placeholder="Area / Ward (e.g., Sector 18)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 ss-input text-xs" />
+          <select id="feedDeptInput" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 ss-input text-xs font-semibold text-slate-700">
+            <option value="municipal">Municipality / Civic Body</option>
+            <option value="electricity">Electricity Board / DISCOM</option>
+            <option value="pwd">PWD / NHAI</option>
+            <option value="traffic">Traffic Police / Local Police</option>
+          </select>
+        </div>
+        <textarea id="feedBodyInput" rows="2" required maxlength="500" placeholder="Share what's happening in your neighbourhood..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 ss-input text-sm resize-y"></textarea>
+        <div id="feedPhotoPreviewBox" class="hidden flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
+          <img id="feedPhotoPreviewImg" src="" alt="Post image preview" class="w-16 h-16 rounded-lg object-cover border border-slate-200 bg-white shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p id="feedPhotoMeta" class="text-xs font-semibold text-slate-700 truncate"></p>
+            <button type="button" onclick="clearFeedPhoto()" class="text-[11px] font-bold text-rose-600 hover:text-rose-700 mt-0.5">Remove image</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <input id="feedPhotoInput" type="file" accept="image/*" class="sr-only" onchange="handleFeedPhotoSelected(this.files[0])" />
+            <button type="button" onclick="document.getElementById('feedPhotoInput').click()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+              <span>📷</span> Add Image
+            </button>
+            <span class="text-[11px] text-slate-400">Stored locally in your browser.</span>
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition">Post to Feed</button>
+        </div>
+      </form>
+
+      <div id="feedList" class="space-y-3.5"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: ONE-ON-ONE MULTILINGUAL AGENTIC VOICE CALL                     -->
+    <!-- ===================================================================== -->
+    <section id="panelCall" class="hidden space-y-5 max-w-3xl mx-auto">
+      <div class="ss-card rounded-3xl p-5 sm:p-7 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">1-on-1 Multilingual Voice Call</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Speak or type in any of the 23 supported languages. Powered by Saaras STT + Sarvam LLM + cached Bulbul v3.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="atmosphereBadge" class="px-3 py-1 rounded-full text-[11px] font-bold border bg-slate-100 border-slate-200 text-slate-600">Atmosphere: 0/3 Calm</span>
+            <button type="button" id="ambientMuteBtn" onclick="toggleAmbientMute()" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold border border-red-400 bg-red-950/60 text-red-100 hover:bg-red-900 transition">Mute Audio</button>
+            <button type="button" id="resetAtmosphereBtn" onclick="setAparichitLevel(0)" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition">Reset</button>
+          </div>
+        </div>
+
+        <!-- Call Orb & Status -->
+        <div class="flex flex-col items-center justify-center py-4 gap-3">
+          <button
+            type="button"
+            id="callOrbBtn"
+            onclick="toggleVoiceCall()"
+            class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-civic-600 to-civic-900 text-white shadow-lift flex flex-col items-center justify-center gap-1 transition-all hover:scale-105 active:scale-95"
+          >
+            <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+            <span id="callOrbLabel" class="text-[11px] font-extrabold uppercase tracking-wider">Start Call</span>
+          </button>
+          <p id="callStatusText" class="text-xs font-semibold text-slate-500">Tap the orb to talk, or type below.</p>
+        </div>
+
+        <!-- Live Call Transcript -->
+        <div id="callTranscript" class="h-64 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 text-sm">
+          <p class="text-xs text-slate-400 italic text-center pt-20">Call transcript will appear here. Say hello or report a civic issue.</p>
+        </div>
+
+        <!-- Quick Reply Chips (from origin/parivx /api/chat) -->
+        <div id="callQuickReplies" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Text Turn Input (for quiet testing / no mic) -->
+        <form onsubmit="submitCallTextTurn(event)" class="flex gap-2">
+          <input id="callTextInput" type="text" placeholder="Type what you say on the call..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white ss-input text-sm" />
+          <button type="submit" id="callSendBtn" class="px-4 py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition shrink-0">Send</button>
+          <button type="button" onclick="resetCallSession()" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold transition shrink-0" title="Start a fresh /api/chat session">New</button>
+        </form>
+        <p id="callSessionMeta" class="text-[11px] font-mono text-slate-400">Session: not started · Endpoint: POST /api/chat (3-mode intent gate)</p>
+      </div>
     </section>
   </main>
 
@@ -638,10 +1021,64 @@
     </div>
   </div>
 
+  <!-- Progressive WebGL 3D Hyper-Poly Volumetric Tendril & Aparichit Atmospheric Overlay -->
+  <div id="aparichitOverlay" aria-hidden="true">
+    <canvas id="aparichitWebglCanvas" class="absolute inset-0 w-full h-full"></canvas>
+    <div id="aparichitVignette"></div>
+    <div id="aparichitFlash"></div>
+    <img id="aparichitEntityFlash" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-0 mix-blend-screen pointer-events-none transition-opacity duration-75" />
+    <!-- Origin/parivx All-Seeing Crimson Eye Watermark (Level 3 takeover) -->
+    <svg id="aparichitEyeWatermark" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(62vw,420px)] h-[min(62vw,420px)] opacity-0 text-[#dc2626] transition-opacity duration-1000 pointer-events-none" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="54" stroke="currentColor" stroke-width="0.6" stroke-dasharray="4 4"/>
+      <path d="M14 60C28 32 92 32 106 60C92 88 28 88 14 60Z" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="60" cy="60" r="18" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="60" cy="60" r="6" fill="currentColor"/>
+    </svg>
+    <div class="vecna-spore" style="left:12%; bottom:6%; animation-delay:0s"></div>
+    <div class="vecna-spore" style="left:28%; bottom:10%; animation-delay:2.1s"></div>
+    <div class="vecna-spore" style="left:48%; bottom:4%; animation-delay:4.4s"></div>
+    <div class="vecna-spore" style="left:69%; bottom:12%; animation-delay:1.3s"></div>
+    <div class="vecna-spore" style="left:85%; bottom:8%; animation-delay:3.2s"></div>
+    <div class="vecna-spore" style="left:92%; bottom:20%; animation-delay:5.6s"></div>
+  </div>
+  <!-- Top-layer non-blocking cursor-catching root snare overlay -->
+  <canvas id="aparichitSnareCanvas" aria-hidden="true" class="fixed inset-0 w-full h-full pointer-events-none z-[42]"></canvas>
+
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lift flex items-center gap-2 animate-in">
     <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
     <span id="toastText"></span>
+  </div>
+
+  <!-- Developer Console Button & Drawer (Ctrl+Shift+D) -->
+  <button
+    type="button"
+    id="devConsoleToggle"
+    onclick="toggleDevConsole()"
+    title="Open Developer Console (Ctrl+Shift+D)"
+    class="fixed bottom-5 left-5 z-40 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-900 text-emerald-400 border border-slate-700 font-mono text-xs font-bold shadow-lift flex items-center gap-2 transition"
+  >
+    <span>&gt;_</span>
+    <span class="hidden sm:inline text-slate-200">Console</span>
+  </button>
+
+  <div id="devConsoleDrawer" class="hidden fixed bottom-16 left-5 z-50 w-[min(92vw,460px)] rounded-2xl bg-slate-950 text-slate-100 border border-slate-700 shadow-2xl overflow-hidden font-mono text-xs animate-in">
+    <div class="px-3.5 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+      <span class="font-bold text-emerald-400">SankatSaathi Dev Console</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[10px] text-slate-400">Ctrl+Shift+D</span>
+        <button type="button" onclick="toggleDevConsole()" class="text-slate-400 hover:text-white font-bold px-1">&times;</button>
+      </div>
+    </div>
+    <div class="relative h-56 overflow-hidden bg-slate-950">
+      <canvas id="matrixRainCanvas" aria-hidden="true" class="hidden absolute inset-0 w-full h-full opacity-35 pointer-events-none"></canvas>
+      <div id="devConsoleOutput" class="relative z-10 p-3 h-56 overflow-y-auto space-y-1.5 leading-relaxed text-slate-200"></div>
+    </div>
+    <form onsubmit="runDevCommand(event)" class="flex items-center gap-2 px-3 py-2 border-t border-slate-800 bg-slate-900/80">
+      <span class="text-emerald-400 font-bold">$</span>
+      <input id="devConsoleInput" type="text" autocomplete="off" placeholder="help | search <query> | search-test | agents | models | cache" class="flex-1 bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none text-xs" />
+      <button type="submit" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold">Run</button>
+    </form>
   </div>
 
   <!-- ======================================================================= -->
@@ -657,7 +1094,8 @@
     const LANG_PREF_KEY = 'sankatsaathi_lang_v1';
     const SPEAKER_PREF_KEY = 'sankatsaathi_speaker_v1';
 
-    const API_BASE = window.location.protocol.startsWith('http')
+    // Custom runtime API base (defaults to same origin or localhost:3000)
+    let API_BASE = window.location.protocol.startsWith('http')
       ? window.location.origin
       : 'http://localhost:3000';
 
@@ -1256,6 +1694,261 @@
     }
     function hideModeAlert() { document.getElementById('modeAlertBanner').classList.add('hidden'); }
 
+    function detectSafetyHazard(text) {
+      const s = String(text || '');
+      const isElectrical = /\b(spark|sparking|fire|smoke|live wire|hanging wire|snapped wire|bare wire|shock|electrocution|short circuit|transformer|fallen pole)\b/i.test(s)
+        || /(चिंगारी|नंगी तार|आग|स्पार्क|খোলা তার|আগুন|மின்சாரம்|டிரான்ஸ்பார்மர்)/.test(s);
+      const isEmergency = isElectrical
+        || /\b(sinkhole|cave-in|bridge crack|collapsed|ambulance|emergency lane|accident)\b/i.test(s);
+      if (!isEmergency) return null;
+      return {
+        is_electrical: isElectrical,
+        message: isElectrical
+          ? 'Stay away. Call 112 (Emergency) or 1912 (Power Faults) immediately.'
+          : 'Stay clear of the hazard. Call 112 (Emergency) immediately.'
+      };
+    }
+
+    function updateSafetyBanner(textOrAlert) {
+      const banner = document.getElementById('emergencySafetyBanner');
+      if (!banner) return;
+      const alert = (textOrAlert && typeof textOrAlert === 'object') ? textOrAlert : detectSafetyHazard(textOrAlert);
+      if (!alert) {
+        banner.classList.add('hidden');
+        return;
+      }
+      document.getElementById('emergencySafetyText').textContent = alert.message;
+      const powerBtn = document.getElementById('emergencyPowerCallBtn');
+      if (powerBtn) powerBtn.classList.toggle('hidden', !alert.is_electrical);
+      banner.classList.remove('hidden');
+    }
+
+    // Developer Console (Ctrl+Shift+D) — clean, transparent debug & cache inspection
+    function devLog(line, color = 'text-slate-200') {
+      const out = document.getElementById('devConsoleOutput');
+      if (!out) return;
+      const div = document.createElement('div');
+      div.className = `whitespace-pre-wrap break-words ${color}`;
+      div.textContent = line;
+      out.appendChild(div);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function toggleDevConsole() {
+      const drawer = document.getElementById('devConsoleDrawer');
+      if (!drawer) return;
+      const opening = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !opening);
+      if (opening) {
+        const out = document.getElementById('devConsoleOutput');
+        if (out && !out.children.length) {
+          devLog('SankatSaathi Dev Console ready. Type "help" for commands.', 'text-emerald-400');
+        }
+        setTimeout(() => document.getElementById('devConsoleInput')?.focus(), 50);
+      }
+    }
+
+    async function runDevCommand(e) {
+      e.preventDefault();
+      const input = document.getElementById('devConsoleInput');
+      const rawCmd = (input?.value || '').trim();
+      const cmd = rawCmd.toLowerCase();
+      if (!rawCmd) return;
+      input.value = '';
+      devLog(`$ ${rawCmd}`, 'text-sky-300');
+
+      if (cmd === 'help') {
+        devLog('Commands:\n  help                          - show commands\n  search <query>                - zero-LLM grounded live search\n  ai-search <query>             - live search + grounded Sarvam AI ranker\n  authority <place / dept>      - find nearby real civic office\n  search-test                   - run 3-query accuracy check\n  agents [on|off|temp|activity|post|reset]\n  models                        - active & cached voice models\n  cache / clear-cache           - inspect or clear TTS cache\n  health / users / dev-tab      - diagnostics & UI info\n  set-api <url>                 - switch backend URL for session\n  tickets / safety / clear      - stats, banner test, clear');
+      } else if (cmd.startsWith('search ') || cmd.startsWith('ai-search ') || cmd.startsWith('authority ')) {
+        const isAi = cmd.startsWith('ai-search ') || cmd.startsWith('authority ');
+        const isAuth = cmd.startsWith('authority ');
+        const q = rawCmd.slice(isAi && !isAuth ? 10 : isAuth ? 10 : 7).trim();
+        if (!q) {
+          devLog('Usage: search <query>  |  ai-search <query>  |  authority <place>', 'text-rose-400');
+        } else {
+          devLog(`Searching live verified sources${isAi ? ' + Sarvam AI (grounded)' : ''} for "${q}"...`, 'text-slate-400');
+          try {
+            const url = `${API_BASE}/api/authorities/search?q=${encodeURIComponent(isAuth ? `${q} municipal corporation electricity police office` : q)}${isAi ? '&ai=1' : ''}`;
+            const r = await fetch(url);
+            const d = await r.json();
+            if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+            devLog(`[${d.latency_ms}ms · ${d.zero_llm ? 'zero-LLM' : `AI:${d.ai_answer?.model}`} · grounded=${d.grounded}] ${d.summary}`, d.grounded ? 'text-emerald-300' : 'text-amber-300');
+            if (d.ai_error) devLog(`  [AI fallback] ${d.ai_error}`, 'text-amber-300');
+            (d.results || []).slice(0, 4).forEach((item, i) => {
+              devLog(`  ${i + 1}. [${item.source}] ${item.title}\n     ${item.snippet}\n     ${item.url}`);
+            });
+            if (d.verified_helpline) {
+              devLog(`  ★ [${d.verified_helpline.source}] ${d.verified_helpline.title}: ${d.verified_helpline.snippet}`, 'text-sky-300');
+            }
+          } catch (err) {
+            devLog(`Live search unavailable: ${err.message} (make sure server.js is running).`, 'text-rose-400');
+          }
+        }
+      } else if (cmd === 'search-test') {
+        const probes = [
+          'police station Salt Lake Kolkata',
+          'municipal corporation Noida',
+          'electricity transformer helpline India'
+        ];
+        devLog('Running 3-query zero-LLM grounded accuracy test...', 'text-sky-300');
+        for (const p of probes) {
+          try {
+            const r = await fetch(`${API_BASE}/api/authorities/search?q=${encodeURIComponent(p)}`);
+            const d = await r.json();
+            devLog(`  • "${p}" → ${d.count} live hit(s) in ${d.latency_ms}ms | top: ${d.summary}`, d.grounded ? 'text-emerald-300' : 'text-amber-300');
+          } catch (err) {
+            devLog(`  • "${p}" → ERROR: ${err.message}`, 'text-rose-400');
+          }
+        }
+      } else if (cmd === 'clear') {
+        document.getElementById('devConsoleOutput').innerHTML = '';
+      } else if (cmd === 'agents') {
+        devLog(`AI Agents: ${agentConfig.enabled ? 'ON' : 'OFF'} | temp=${agentConfig.temperature.toFixed(2)} | activity=${agentConfig.activity} (${ACTIVITY_MS[agentConfig.activity] / 1000}s)`);
+        AI_AGENTS.forEach((a) => {
+          devLog(`  - ${a.name} (${a.area} · ${a.dept}) | posts=${a.posts} comments=${a.comments} reports=${a.reports}`, 'text-emerald-300');
+        });
+      } else if (cmd === 'agents on') {
+        agentConfig.enabled = true; saveAgentConfig(); startAgentLoop();
+        devLog('AI Agents turned ON.', 'text-emerald-300');
+      } else if (cmd === 'agents off') {
+        agentConfig.enabled = false; saveAgentConfig(); stopAgentLoop();
+        devLog('AI Agents turned OFF.', 'text-amber-300');
+      } else if (cmd.startsWith('agents temp ')) {
+        const val = parseFloat(cmd.slice(12).trim());
+        if (Number.isNaN(val) || val < 0 || val > 1.5) {
+          devLog('Usage: agents temp <0.0-1.5>', 'text-rose-400');
+        } else {
+          agentConfig.temperature = val; saveAgentConfig();
+          devLog(`AI Agent temperature set to ${val.toFixed(2)}.`, 'text-emerald-300');
+        }
+      } else if (cmd.startsWith('agents activity ')) {
+        const lv = cmd.slice(16).trim();
+        const mapped = lv === 'med' ? 'medium' : lv;
+        if (!ACTIVITY_MS[mapped]) {
+          devLog('Usage: agents activity <low|medium|high>', 'text-rose-400');
+        } else {
+          agentConfig.activity = mapped; saveAgentConfig();
+          if (agentConfig.enabled) startAgentLoop();
+          devLog(`AI Agent activity set to ${mapped} (${ACTIVITY_MS[mapped] / 1000}s interval).`, 'text-emerald-300');
+        }
+      } else if (cmd === 'agents post') {
+        const summary = runAgentTick(true);
+        devLog(`Agent action: ${summary}`, 'text-emerald-300');
+      } else if (cmd === 'agents reset') {
+        feedPosts = buildSeedFeed();
+        AI_AGENTS.forEach((a) => { a.posts = 0; a.comments = 0; a.reports = 0; });
+        saveFeed(); renderFeed();
+        devLog('Demo feed and agent counters reset.', 'text-amber-300');
+      } else if (cmd === 'models' || cmd === 'cached-models') {
+        const memKeys = Array.from(voiceMemCache.keys()).slice(-5).map((k) => k.split('|').slice(0, 3).join(' · '));
+        devLog(`Active API base: ${API_BASE}`);
+        devLog(`Client cached voice entries (memory): ${voiceMemCache.size}` + (memKeys.length ? `\nRecent:\n  - ${memKeys.join('\n  - ')}` : ''));
+        if (USE_LIVE_API) {
+          try {
+            const [hr, cr] = await Promise.all([fetch(`${API_BASE}/api/health`), fetch(`${API_BASE}/api/tts/cache-stats`)]);
+            const h = await hr.json();
+            const c = await cr.json();
+            devLog(`Server models: STT=${h.models?.stt}, LLM=${h.models?.llm}, TTS=${h.models?.tts} (${h.models?.tts_speaker})`, 'text-emerald-300');
+            devLog(`Server TTS cache: mem=${c.memory_entries}/${c.memory_max}, disk=${c.disk_entries}/${c.disk_max}, hits(mem=${c.hits_memory}, disk=${c.hits_disk}), misses=${c.misses}`, 'text-emerald-300');
+          } catch (err) {
+            devLog(`Failed to fetch server model info: ${err.message}`, 'text-rose-400');
+          }
+        } else {
+          devLog('Server models: Mock Mode active (enable Live Sarvam API to query backend).', 'text-amber-300');
+        }
+      } else if (cmd === 'users' || cmd === 'joined') {
+        const langs = new Set(tickets.map((t) => t.language_code)).size;
+        devLog(`Local demo stats (no user-accounts DB connected):\n  Saved areas: ${savedAreas.length}\n  Tickets in browser: ${tickets.length}\n  Languages used: ${langs}`, 'text-emerald-300');
+        devLog('Note: Real multi-user signup counts require a backend database.', 'text-amber-300');
+      } else if (cmd === 'dev-tab') {
+        const existing = document.getElementById('devTabBtn');
+        if (existing) {
+          existing.remove();
+          devLog('Dev Info header button hidden.', 'text-amber-300');
+        } else {
+          const nav = document.querySelector('header nav');
+          if (nav) {
+            const btn = document.createElement('button');
+            btn.id = 'devTabBtn';
+            btn.type = 'button';
+            btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition';
+            btn.textContent = 'Dev Info';
+            btn.onclick = () => { toggleDevConsole(); };
+            nav.appendChild(btn);
+            devLog('Dev Info tab added to header (click it to open Console).', 'text-emerald-300');
+          }
+        }
+      } else if (cmd.startsWith('set-api ')) {
+        const url = rawCmd.slice(8).trim().replace(/\/$/, '');
+        if (!/^https?:\/\/.+/.test(url)) {
+          devLog('Usage: set-api https://your-backend.example.com', 'text-rose-400');
+        } else {
+          try {
+            const r = await fetch(`${url}/api/health`);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const d = await r.json();
+            API_BASE = url;
+            USE_LIVE_API = true;
+            syncApiModeUI();
+            devLog(`API base updated to ${API_BASE} (Sarvam key configured: ${Boolean(d.sarvam_key_configured)})`, 'text-emerald-300');
+          } catch (err) {
+            devLog(`Could not reach ${url}/api/health: ${err.message}`, 'text-rose-400');
+          }
+        }
+      } else if (cmd === 'cache') {
+        devLog(`Client L1 memory entries: ${voiceMemCache.size}`);
+        if (USE_LIVE_API) {
+          try {
+            const r = await fetch(`${API_BASE}/api/tts/cache-stats`);
+            const d = await r.json();
+            devLog(`Server (${d.model}): mem=${d.memory_entries}/${d.memory_max}, disk=${d.disk_entries}/${d.disk_max}, hits(mem=${d.hits_memory}, disk=${d.hits_disk}), misses=${d.misses}, deduped=${d.deduped}`, 'text-emerald-300');
+          } catch (err) {
+            devLog(`Server cache check failed: ${err.message}`, 'text-rose-400');
+          }
+        } else {
+          devLog('Server cache: Mock Mode active (switch to Live Sarvam API to inspect).', 'text-amber-300');
+        }
+      } else if (cmd === 'clear-cache') {
+        voiceMemCache.clear();
+        const db = await openVoiceCacheDb();
+        if (db) {
+          try { db.transaction(VOICE_CACHE_STORE, 'readwrite').objectStore(VOICE_CACHE_STORE).clear(); } catch {}
+        }
+        let srvMsg = '';
+        if (USE_LIVE_API) {
+          try {
+            const r = await fetch(`${API_BASE}/api/tts/cache`, { method: 'DELETE' });
+            const d = await r.json();
+            srvMsg = ` | Server cleared: ${d.cleared_disk_entries} disk entries`;
+          } catch {}
+        }
+        devLog(`Client voice cache cleared.${srvMsg}`, 'text-emerald-300');
+      } else if (cmd === 'health') {
+        try {
+          const r = await fetch(`${API_BASE}/api/health`);
+          const d = await r.json();
+          devLog(JSON.stringify(d, null, 2), 'text-emerald-300');
+        } catch (err) {
+          devLog(`Health check failed: ${err.message}`, 'text-rose-400');
+        }
+      } else if (cmd === 'tickets') {
+        const byDept = tickets.reduce((acc, t) => { acc[t.department_id] = (acc[t.department_id] || 0) + 1; return acc; }, {});
+        devLog(`Total: ${tickets.length} | By dept: ${JSON.stringify(byDept)}`, 'text-emerald-300');
+      } else if (cmd.startsWith('aparichit ')) {
+        const lv = Math.max(0, Math.min(3, Number(cmd.slice(10).trim()) || 0));
+        setAparichitLevel(lv);
+        devLog(`Aparichit atmosphere set to level ${lv}/3.`, lv > 0 ? 'text-rose-400' : 'text-emerald-300');
+      } else if (cmd === 'reset-theme') {
+        setAparichitLevel(0);
+        devLog('Atmosphere reset to calm (0/3).', 'text-emerald-300');
+      } else if (cmd === 'safety') {
+        updateSafetyBanner({ is_electrical: true, message: 'Stay away. Call 112 (Emergency) or 1912 (Power Faults) immediately.' });
+        devLog('Emergency safety banner displayed.', 'text-amber-300');
+      } else {
+        devLog(`Unknown command "${cmd}". Type "help" for available commands.`, 'text-rose-400');
+      }
+    }
+
     function urgencyBadgeClasses(u) {
       u = String(u || '').toLowerCase();
       if (u === 'high') return 'bg-rose-100 text-rose-800 border-rose-200';
@@ -1429,17 +2122,30 @@ Concerned Citizen
       currentTab = tab;
       document.getElementById('panelReport').classList.toggle('hidden', tab !== 'report');
       document.getElementById('panelTracker').classList.toggle('hidden', tab !== 'tracker');
+      document.getElementById('panelFeed').classList.toggle('hidden', tab !== 'feed');
+      document.getElementById('panelCall').classList.toggle('hidden', tab !== 'call');
       const a = 'bg-white text-slate-900 shadow-sm', i = 'text-slate-600 hover:text-slate-900';
       document.getElementById('tabBtnReport').className = `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'report' ? a : i}`;
       document.getElementById('tabBtnTracker').className = `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'tracker' ? a : i}`;
+      document.getElementById('tabBtnFeed').className = `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'feed' ? a : i}`;
+      document.getElementById('tabBtnCall').className = `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'call' ? a : i}`;
       document.getElementById('tabBtnReportMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'report' ? a : i}`;
-      document.getElementById('tabBtnTrackerMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 ${tab === 'tracker' ? a : i}`;
+      document.getElementById('tabBtnTrackerMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${tab === 'tracker' ? a : i}`;
+      document.getElementById('tabBtnFeedMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${tab === 'feed' ? a : i}`;
+      document.getElementById('tabBtnCallMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'call' ? a : i}`;
       if (tab === 'tracker') renderTracker();
+      if (tab === 'feed') renderFeed();
+      if (tab === 'call' && !callSessionId && USE_LIVE_API) initCallGreeting();
     }
 
     function updateTabBadges() {
       document.getElementById('trackerCountBadge').textContent = tickets.length;
       document.getElementById('trackerCountBadgeMobile').textContent = tickets.length;
+      const fc = Array.isArray(feedPosts) ? feedPosts.length : 0;
+      const fb = document.getElementById('feedCountBadge');
+      const fbm = document.getElementById('feedCountBadgeMobile');
+      if (fb) fb.textContent = fc;
+      if (fbm) fbm.textContent = fc;
     }
 
     function renderQuickLangChips() {
@@ -1894,12 +2600,971 @@ Concerned Citizen
 
     function updateLiveRouteHint() {
       const text = document.getElementById('complaintText').value.trim();
+      updateSafetyBanner(text);
       const hint = document.getElementById('liveRouteHint');
       if (text.length < 5) { hint.textContent = ''; return; }
       const res = classifyComplaintLocally(text);
       hint.innerHTML = res.score > 0
         ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ${DEPT_STYLES[res.dept.id].badge} border">Likely → ${escapeHtml(res.dept.short_name)} (${res.dept.sla_hours}h)</span>`
         : '';
+    }
+
+    // -----------------------------------------------------------------------
+    // One-on-One Multilingual Voice Call + Progressive Aparichit / Vecna Mode
+    // -----------------------------------------------------------------------
+    let aparichitLevel = 0; // 0=Calm, 1=Unease, 2=Crimson Rift, 3=APARICHIT
+    let callHistory = [];
+    let callActive = false;
+    let callRecorder = null;
+    let callStream = null;
+    let callChunks = [];
+    let ambientCtx = null;
+    let ambientGain = null;
+    let ambientMuted = false;
+
+    // Fast Blob-URL cache (avoids repeated base64 decoding during realtime calls)
+    const audioBlobUrlCache = new Map();
+    function getFastAudioUrl(b64, mime = 'audio/wav') {
+      const key = `${mime}|${b64.length}|${b64.slice(0, 24)}|${b64.slice(-24)}`;
+      if (audioBlobUrlCache.has(key)) return audioBlobUrlCache.get(key);
+      try {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
+        if (audioBlobUrlCache.size >= 40) {
+          const oldest = audioBlobUrlCache.keys().next().value;
+          URL.revokeObjectURL(audioBlobUrlCache.get(oldest));
+          audioBlobUrlCache.delete(oldest);
+        }
+        audioBlobUrlCache.set(key, url);
+        return url;
+      } catch {
+        return `data:${mime};base64,${b64}`;
+      }
+    }
+
+    function detectEasterEggLocal(text) {
+      const s = String(text || '').toLowerCase();
+      const isAparichit = /\b(you are|you're|youre|u r|ur|tum|tu|aap|become|awaken|accept)\s+(really\s+|actually\s+|literally\s+)?aparichit\b/.test(s)
+        || /\baparichit\s+(mode|wake|come out|hai|ho)\b/.test(s)
+        || /\b(you('re| are)|stop)\s+(lying|gaslight\w*)\b/.test(s)
+        || /\b(liar|gaslight\w*|jhoot|jhooth)\b/.test(s);
+      const mentionsCreator = /\b(pariwesh|parivx)\b/.test(s);
+      const hasInsult = /\b(bad|worst|stupid|idiot|useless|trash|garbage|hate|sucks|dumb|fake|liar|terrible|horrible|awful|bakwas|bekar|ghatiya|bewakoof|faltu|reject|overcomplicated|too complex|cringe|loser|noob)\b/.test(s);
+      return isAparichit || (mentionsCreator && hasInsult);
+    }
+
+    const APARICHIT_ENTITIES = [
+      '/public/media/entities/entity_eyes.jpg',
+      '/public/media/entities/entity_glare.jpg',
+      '/public/media/entities/entity_static.jpg'
+    ];
+    let aparichitThemeAudio = null;
+    let entityFlashTimer = null;
+
+    function triggerEntityFlash(durationMs = 150) {
+      const img = document.getElementById('aparichitEntityFlash');
+      if (!img) return;
+      img.src = APARICHIT_ENTITIES[Math.floor(Math.random() * APARICHIT_ENTITIES.length)];
+      img.classList.remove('hidden');
+      requestAnimationFrame(() => { img.style.opacity = aparichitLevel >= 3 ? '0.42' : '0.24'; });
+      setTimeout(() => {
+        img.style.opacity = '0';
+        setTimeout(() => img.classList.add('hidden'), 120);
+      }, durationMs);
+    }
+
+    // -----------------------------------------------------------------------
+    // Real-Time WebGL GLSL Shader: Volumetric 3D Reflective Organic Tendrils
+    // -----------------------------------------------------------------------
+    let glState = null;
+    function initAparichitWebGL() {
+      if (glState) return glState;
+      const canvas = document.getElementById('aparichitWebglCanvas');
+      if (!canvas) return null;
+      const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false });
+      if (!gl) return null;
+
+      const vertSrc = `attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+      const fragSrc = `
+        precision highp float;
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform float uLevel;
+        uniform vec2 uMouse;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+        float fbm(vec2 p) {
+          float v = 0.0, a = 0.5;
+          mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+          for (int i = 0; i < 5; i++) {
+            v += a * noise(p);
+            p = m * p * 2.03 + vec2(1.7, 9.2);
+            a *= 0.5;
+          }
+          return v;
+        }
+        // Ridge heightfield for wet organic creeping veins/roots
+        float veinHeight(vec2 uv) {
+          vec2 p = uv * vec2(uRes.x / max(uRes.y, 1.0), 1.0) * 3.1;
+          float t = uTime * 0.08;
+          vec2 q = vec2(fbm(p + vec2(t, -t)), fbm(p + vec2(5.2, 1.3) - t * 0.6));
+          float n1 = fbm(p + 2.4 * q + vec2(1.7, 9.2));
+          float n2 = fbm(p * 1.9 - 1.8 * q + vec2(8.3, 2.8));
+          float ridge1 = 1.0 - abs(n1 * 2.0 - 1.0);
+          float ridge2 = 1.0 - abs(n2 * 2.0 - 1.0);
+          return pow(max(ridge1, 0.0), 4.0) * 0.82 + pow(max(ridge2, 0.0), 5.5) * 0.48;
+        }
+        void main() {
+          vec2 uv = gl_FragCoord.xy / uRes;
+          vec2 c = uv - 0.5;
+          float edgeDist = length(c * vec2(1.08, 1.24)) * 1.68;
+          float lvlNorm = clamp(uLevel / 3.0, 0.0, 1.0);
+          float pulse = 0.5 + 0.5 * sin(uTime * 1.45);
+
+          // Organic creeping mask closing in from edges & corners toward center AND reaching toward uMouse
+          vec2 toMouse = uv - uMouse;
+          float mouseDist = length(toMouse * vec2(uRes.x / max(uRes.y, 1.0), 1.0));
+          float mouseReach = smoothstep(0.42, 0.04, mouseDist) * smoothstep(1.5, 3.0, uLevel);
+          float growthMask = clamp(
+            smoothstep(1.38 - lvlNorm * 0.96, 1.08 - lvlNorm * 0.90, edgeDist + (fbm(uv * 4.5 + uTime * 0.05) - 0.5) * 0.36) + mouseReach * 0.85,
+            0.0, 1.0
+          );
+
+          vec2 warpedUv = uv - toMouse * mouseReach * 0.14;
+          float h = veinHeight(warpedUv);
+          float eps = 0.0032;
+          float hx = veinHeight(warpedUv + vec2(eps, 0.0));
+          float hy = veinHeight(warpedUv + vec2(0.0, eps));
+          vec3 N = normalize(vec3((h - hx) * 26.0, (h - hy) * 26.0, 1.0));
+
+          // Reflective crimson key light + rim backlight (wet obsidian look)
+          vec3 V = vec3(0.0, 0.0, 1.0);
+          vec3 L1 = normalize(vec3(-0.6 + sin(uTime * 0.35) * 0.3, 0.7, 0.65));
+          vec3 L2 = normalize(vec3((uMouse.x - 0.5) * 1.4, (uMouse.y - 0.5) * 1.4, 0.55));
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+
+          float diff = max(dot(N, L1), 0.0) * 0.72 + max(dot(N, L2), 0.0) * 0.32;
+          float spec = pow(max(dot(N, H1), 0.0), 46.0) * 1.45 + pow(max(dot(N, H2), 0.0), 28.0) * 0.65;
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+
+          vec3 baseDark = vec3(0.05, 0.01, 0.015);
+          vec3 bloodSub = vec3(0.55, 0.04, 0.06) * (0.65 + 0.35 * pulse);
+          vec3 rimGlow = vec3(1.0, 0.14, 0.16) * fresnel * (0.8 + 0.4 * pulse);
+          vec3 veinCol = baseDark + bloodSub * diff * h + vec3(1.0, 0.36, 0.32) * spec * smoothstep(0.18, 0.85, h) + rimGlow * h;
+
+          // Volumetric crimson fog scattering along the creeping front
+          float volFog = pow(clamp(edgeDist, 0.0, 1.3), 1.9) * (0.16 + 0.24 * fbm(uv * 2.8 - vec2(0.0, uTime * 0.06))) * (0.8 + 0.25 * pulse);
+          vec3 fogCol = vec3(0.45, 0.02, 0.04) * volFog;
+
+          float veinAlpha = smoothstep(0.18, 0.64, h) * growthMask;
+          vec3 col = mix(fogCol, veinCol, veinAlpha);
+          float alpha = clamp((veinAlpha * 0.88 + volFog * 0.56) * smoothstep(0.0, 0.5, uLevel), 0.0, 0.86);
+
+          gl_FragColor = vec4(col, alpha);
+        }
+      `;
+
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      };
+      const vs = compile(gl.VERTEX_SHADER, vertSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
+      if (!vs || !fs) return null;
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.useProgram(prog);
+
+      glState = {
+        canvas, gl,
+        uRes: gl.getUniformLocation(prog, 'uRes'),
+        uTime: gl.getUniformLocation(prog, 'uTime'),
+        uLevel: gl.getUniformLocation(prog, 'uLevel'),
+        uMouse: gl.getUniformLocation(prog, 'uMouse'),
+        currentLevel: 0,
+        targetLevel: 0,
+        rafId: null,
+        startTime: performance.now()
+      };
+
+      const render = (now) => {
+        glState.currentLevel += (glState.targetLevel - glState.currentLevel) * 0.032;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = Math.floor(window.innerWidth * dpr * 0.72);
+        const h = Math.floor(window.innerHeight * dpr * 0.72);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w; canvas.height = h;
+          gl.viewport(0, 0, w, h);
+        }
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(glState.uRes, w, h);
+        gl.uniform1f(glState.uTime, (now - glState.startTime) * 0.001);
+        gl.uniform1f(glState.uLevel, glState.currentLevel);
+        const mx = ghostCursor.x / Math.max(window.innerWidth, 1);
+        const my = 1.0 - (ghostCursor.y / Math.max(window.innerHeight, 1));
+        gl.uniform2f(glState.uMouse, mx, my);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        renderCursorSnareOverlay(now);
+
+        if (glState.targetLevel > 0 || glState.currentLevel > 0.02) {
+          glState.rafId = requestAnimationFrame(render);
+        } else {
+          glState.rafId = null;
+          const sc = document.getElementById('aparichitSnareCanvas');
+          if (sc) sc.getContext('2d')?.clearRect(0, 0, sc.width, sc.height);
+        }
+      };
+      glState.startRender = () => {
+        if (!glState.rafId) glState.rafId = requestAnimationFrame(render);
+      };
+      return glState;
+    }
+
+    // -----------------------------------------------------------------------
+    // Pro Real-Time Web Audio DSP Voice Morpher (progressive Aparichit shift)
+    // -----------------------------------------------------------------------
+    let voiceDspCtx = null;
+    let voiceReverbBuf = null;
+    function getVoiceDspContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!voiceDspCtx) voiceDspCtx = new AudioCtx();
+      if (voiceDspCtx.state === 'suspended') voiceDspCtx.resume().catch(() => {});
+      if (!voiceReverbBuf) {
+        const rate = voiceDspCtx.sampleRate;
+        const len = Math.floor(rate * 2.4);
+        const buf = voiceDspCtx.createBuffer(2, len, rate);
+        for (let ch = 0; ch < 2; ch += 1) {
+          const data = buf.getChannelData(ch);
+          for (let i = 0; i < len; i += 1) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+          }
+        }
+        voiceReverbBuf = buf;
+      }
+      return voiceDspCtx;
+    }
+
+    function makeSaturationCurve(amount = 0) {
+      const samples = 1024;
+      const curve = new Float32Array(samples);
+      for (let i = 0; i < samples; i += 1) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = amount <= 0 ? x : ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    async function playMorphedAudioBuffer(b64, mime, level, onEnded, onError, isRealClone = false) {
+      try {
+        const ctx = getVoiceDspContext();
+        if (!ctx || level <= 0) return false;
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        const audioBuf = await ctx.decodeAudioData(bytes.buffer.slice(0));
+
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        // Exact Drive courtroom presence filter when using the REAL cloned Aparichit voice!
+        src.playbackRate.value = isRealClone ? 0.96 : ([1.0, 0.94, 0.88, 0.81][level] || 1.0);
+
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 65;
+
+        const low = ctx.createBiquadFilter();
+        low.type = 'lowshelf';
+        low.frequency.value = 125;
+        low.gain.value = isRealClone ? 2.8 : ([0, 3.5, 7.5, 11.5][level] || 0);
+
+        const pres = ctx.createBiquadFilter();
+        pres.type = 'peaking';
+        pres.frequency.value = isRealClone ? 2800 : 2300;
+        pres.Q.value = isRealClone ? 1.2 : 1.6;
+        pres.gain.value = isRealClone ? 2.2 : ([0, 1.5, 3.5, 5.5][level] || 0);
+
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = makeSaturationCurve(isRealClone ? 0.9 : ([0, 1.8, 5.5, 11.0][level] || 0));
+        shaper.oversample = '2x';
+
+        const dry = ctx.createGain();
+        dry.gain.value = 1.0;
+        const wet = ctx.createGain();
+        wet.gain.value = isRealClone ? 0.12 : ([0, 0.08, 0.22, 0.36][level] || 0);
+        const convolver = ctx.createConvolver();
+        convolver.buffer = voiceReverbBuf;
+
+        // Boost voice loudness cleanly with compressor so Aparichit booms OVER the theme music!
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.ratio.value = 6;
+        const master = ctx.createGain();
+        master.gain.value = isRealClone ? 2.25 : (level >= 3 ? 2.1 : 1.35);
+
+        src.connect(hp); hp.connect(low); low.connect(pres); pres.connect(shaper);
+        shaper.connect(dry); dry.connect(comp);
+        shaper.connect(convolver); convolver.connect(wet); wet.connect(comp);
+
+        if (isRealClone || level >= 2) {
+          const delay = ctx.createDelay();
+          delay.delayTime.value = isRealClone ? 0.07 : (level >= 3 ? 0.095 : 0.065);
+          const dGain = ctx.createGain();
+          dGain.gain.value = isRealClone ? 0.15 : (level >= 3 ? 0.26 : 0.14);
+          shaper.connect(delay); delay.connect(dGain); dGain.connect(comp);
+        }
+
+        comp.connect(master);
+        master.connect(ctx.destination);
+        // Duck background theme.mp3 while Aparichit speaks!
+        if (aparichitThemeAudio && !ambientMuted && level > 0) {
+          aparichitThemeAudio.volume = 0.14;
+        }
+        activeAudioEl = { pause: () => { try { src.stop(); } catch {}; restoreThemeVolume(); } };
+        src.onended = () => { restoreThemeVolume(); if (onEnded) onEnded(); };
+        src.start(0);
+        return true;
+      } catch (err) {
+        if (onError) onError(err);
+        return false;
+      }
+    }
+
+    // Lagging cursor & reaching tendril physics (purely visual — never blocks clicks!)
+    const realCursor = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
+    const ghostCursor = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
+    window.addEventListener('mousemove', (e) => {
+      realCursor.x = e.clientX;
+      realCursor.y = e.clientY;
+    }, { passive: true });
+
+    const SNARE_ANCHORS = [
+      [0, 0], [0.5, 0], [1, 0], [0, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1]
+    ];
+
+    // GPU WebGL SDF Volumetric Cursor-Catching Root & Capillary Web Shader
+    // (Infinite-resolution curved surfaces with 3D normals, specular wetness & volumetric glow!)
+    let snareGlState = null;
+    function initSnareWebGL() {
+      if (snareGlState) return snareGlState;
+      const canvas = document.getElementById('aparichitSnareCanvas');
+      if (!canvas) return null;
+      const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false });
+      if (!gl) return null;
+
+      const vsSrc = `attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+      const fsSrc = `
+        precision highp float;
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform float uLevel;
+        uniform vec2 uGhost;
+        uniform vec2 uReal;
+
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+        }
+        float fbm(vec2 p) {
+          float v = 0.0, a = 0.5;
+          mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+          for (int i = 0; i < 4; i++) { v += a * noise(p); p = m * p * 2.04 + vec2(1.3, 7.1); a *= 0.5; }
+          return v;
+        }
+        // Analytical distance to a quadratic Bezier tendril segment (smooth infinite detail)
+        float sdQuadSeg(vec2 p, vec2 a, vec2 b, vec2 c, out float tOut) {
+          float minD = 999.0;
+          tOut = 0.0;
+          vec2 prev = a;
+          for (int i = 1; i <= 14; i++) {
+            float t = float(i) / 14.0;
+            float omt = 1.0 - t;
+            vec2 cur = omt * omt * a + 2.0 * omt * t * b + t * t * c;
+            vec2 pa = p - prev, ba = cur - prev;
+            float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+            float d = length(pa - ba * h);
+            if (d < minD) { minD = d; tOut = (float(i - 1) + h) / 14.0; }
+            prev = cur;
+          }
+          return minD;
+        }
+        // Heightfield of all volumetric roots & net filaments reaching toward uGhost
+        float rootField(vec2 p, vec2 g, vec2 r, float asp) {
+          float reach = smoothstep(1.2, 2.9, uLevel);
+          float h = 0.0;
+          float t = uTime * 1.1;
+          for (int i = 0; i < 8; i++) {
+            float fi = float(i);
+            float ang = fi * 0.785398 + sin(t * 0.4 + fi) * 0.1;
+            vec2 edgeAnchor = vec2(0.5 * asp, 0.5) + vec2(cos(ang) * 0.72 * asp, sin(ang) * 0.72);
+            vec2 target = mix(edgeAnchor, g, reach);
+            vec2 mid = (edgeAnchor + target) * 0.5 + vec2(sin(t * 0.9 + fi * 2.1), cos(t * 0.8 + fi * 1.7)) * 0.14;
+            float u = 0.0;
+            float d = sdQuadSeg(p, edgeAnchor, mid, target, u);
+            float bark = (fbm(p * 14.0 + vec2(fi * 3.1, t * 0.35)) - 0.5) * 0.0085;
+            float thickness = mix(0.024, 0.0065, u) * (0.75 + 0.35 * sin(u * 14.0 + fi));
+            float strand = smoothstep(thickness + 0.012, 0.0, d + bark);
+            // Ridge curvature profile (cylindrical 3D cross-section, driver-safe without pow(0))
+            float cr = clamp((d + bark) / max(thickness + 0.012, 0.001), 0.0, 1.0);
+            float cyl = sqrt(max(0.0, 1.0 - cr * cr));
+            h = max(h, strand * cyl);
+
+            // Secondary capillary web branch connecting mid to cursor ring
+            if (uLevel >= 2.2) {
+              vec2 ring = g + vec2(cos(ang + 0.4), sin(ang + 0.4)) * 0.065;
+              float u2 = 0.0;
+              float d2 = sdQuadSeg(p, mid, (mid + ring) * 0.5 + vec2(-0.04, 0.04) * sin(t + fi), ring, u2);
+              float w = smoothstep(0.0075, 0.0, d2 + bark * 0.45);
+              h = max(h, w * 0.62);
+            }
+          }
+          // Tensioned organic tether trying to pull real cursor back toward ghost cursor
+          float ut = 0.0;
+          float dt = sdQuadSeg(p, g, (g + r) * 0.5 + vec2(sin(t * 4.0), cos(t * 3.2)) * 0.018, r, ut);
+          h = max(h, smoothstep(0.0065, 0.0, dt) * 0.85 * step(2.6, uLevel));
+          return h;
+        }
+        void main() {
+          float asp = uRes.x / max(uRes.y, 1.0);
+          vec2 p = vec2((gl_FragCoord.x / uRes.x) * asp, gl_FragCoord.y / uRes.y);
+          vec2 g = vec2(uGhost.x * asp, uGhost.y);
+          vec2 r = vec2(uReal.x * asp, uReal.y);
+
+          if (uLevel < 1.5) { gl_FragColor = vec4(0.0); return; }
+
+          float h = rootField(p, g, r, asp);
+          float eps = 0.0022;
+          float hx = rootField(p + vec2(eps, 0.0), g, r, asp);
+          float hy = rootField(p + vec2(0.0, eps), g, r, asp);
+          vec3 N = normalize(vec3((h - hx) * 34.0, (h - hy) * 34.0, 1.0));
+
+          vec3 V = vec3(0.0, 0.0, 1.0);
+          vec3 L1 = normalize(vec3((r.x - p.x) * 2.5, (r.y - p.y) * 2.5, 0.55));
+          vec3 L2 = normalize(vec3(-0.6, 0.7, 0.6));
+          float diff = max(dot(N, L1), 0.0) * 0.8 + max(dot(N, L2), 0.0) * 0.35;
+          float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 52.0) * 1.65 + pow(max(dot(N, normalize(L2 + V)), 0.0), 32.0) * 0.7;
+          float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+          float pulse = 0.5 + 0.5 * sin(uTime * 2.4);
+          vec3 base = vec3(0.04, 0.006, 0.01);
+          vec3 sss = vec3(0.75, 0.04, 0.07) * diff * (0.7 + 0.3 * pulse);
+          vec3 rim = vec3(1.0, 0.16, 0.18) * fres;
+          vec3 rootCol = base + sss + rim * h + vec3(1.0, 0.42, 0.36) * spec * smoothstep(0.15, 0.85, h);
+
+          // Volumetric radial crimson halo & phantom cursor core
+          float gd = length(p - g);
+          float volHalo = exp(-gd * 11.5) * (0.42 + 0.18 * pulse) * smoothstep(1.8, 3.0, uLevel);
+          float ring = smoothstep(0.0045, 0.0, abs(gd - (0.019 + 0.004 * sin(uTime * 4.5)))) * step(2.6, uLevel);
+          float core = exp(-gd * 95.0) * 0.9 * step(2.6, uLevel);
+
+          vec3 haloCol = vec3(1.0, 0.08, 0.12) * (volHalo + ring * 1.2 + core * 1.4);
+          float rootAlpha = smoothstep(0.04, 0.38, h);
+          vec3 finalCol = mix(haloCol, rootCol, rootAlpha);
+          float finalAlpha = clamp(rootAlpha * 0.94 + volHalo * 0.75 + ring * 0.9 + core * 0.95, 0.0, 0.98);
+          gl_FragColor = vec4(finalCol, finalAlpha);
+        }
+      `;
+
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      };
+      const vs = compile(gl.VERTEX_SHADER, vsSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return null;
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.useProgram(prog);
+
+      snareGlState = {
+        canvas, gl,
+        uRes: gl.getUniformLocation(prog, 'uRes'),
+        uTime: gl.getUniformLocation(prog, 'uTime'),
+        uLevel: gl.getUniformLocation(prog, 'uLevel'),
+        uGhost: gl.getUniformLocation(prog, 'uGhost'),
+        uReal: gl.getUniformLocation(prog, 'uReal'),
+        startTime: performance.now()
+      };
+      return snareGlState;
+    }
+
+    function renderCursorSnareOverlay(now) {
+      const w = window.innerWidth, h = window.innerHeight;
+      if (aparichitLevel < 2) {
+        ghostCursor.x += (realCursor.x - ghostCursor.x) * 0.25;
+        ghostCursor.y += (realCursor.y - ghostCursor.y) * 0.25;
+        if (snareGlState) {
+          snareGlState.gl.clearColor(0, 0, 0, 0);
+          snareGlState.gl.clear(snareGlState.gl.COLOR_BUFFER_BIT);
+        }
+        return;
+      }
+
+      // Lagging spring cursor with subtle pull back toward nearest corner anchor
+      const lag = aparichitLevel >= 3 ? 0.068 : 0.16;
+      const pullAnchor = SNARE_ANCHORS
+        .map(([ax, ay]) => ({ x: ax * w, y: ay * h, d: Math.hypot(ax * w - realCursor.x, ay * h - realCursor.y) }))
+        .sort((a, b) => a.d - b.d)[0];
+      const pullBias = aparichitLevel >= 3 ? 0.08 : 0.025;
+      const targetX = realCursor.x * (1 - pullBias) + pullAnchor.x * pullBias;
+      const targetY = realCursor.y * (1 - pullBias) + pullAnchor.y * pullBias;
+      ghostCursor.x += (targetX - ghostCursor.x) * lag;
+      ghostCursor.y += (targetY - ghostCursor.y) * lag;
+
+      const sgl = initSnareWebGL();
+      if (!sgl) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const cw = Math.floor(w * dpr * 0.85), ch = Math.floor(h * dpr * 0.85);
+      if (sgl.canvas.width !== cw || sgl.canvas.height !== ch) {
+        sgl.canvas.width = cw; sgl.canvas.height = ch;
+        sgl.gl.viewport(0, 0, cw, ch);
+      }
+      sgl.gl.clearColor(0, 0, 0, 0);
+      sgl.gl.clear(sgl.gl.COLOR_BUFFER_BIT);
+      sgl.gl.uniform2f(sgl.uRes, cw, ch);
+      sgl.gl.uniform1f(sgl.uTime, (now - sgl.startTime) * 0.001);
+      sgl.gl.uniform1f(sgl.uLevel, glState ? glState.currentLevel : aparichitLevel);
+      sgl.gl.uniform2f(sgl.uGhost, ghostCursor.x / Math.max(w, 1), 1.0 - (ghostCursor.y / Math.max(h, 1)));
+      sgl.gl.uniform2f(sgl.uReal, realCursor.x / Math.max(w, 1), 1.0 - (realCursor.y / Math.max(h, 1)));
+      sgl.gl.drawArrays(sgl.gl.TRIANGLE_STRIP, 0, 4);
+    }
+
+    function restoreThemeVolume() {
+      if (aparichitThemeAudio && !ambientMuted && aparichitLevel > 0) {
+        aparichitThemeAudio.volume = [0, 0.16, 0.36, 0.55][aparichitLevel] || 0;
+      }
+    }
+
+    // Harmless Matrix-style cinematic terminal effect (strictly simulated UI visuals!)
+    let prankInterval = null;
+    let matrixTimerId = null;
+
+    function startMatrixRain() {
+      const c = document.getElementById('matrixRainCanvas');
+      if (!c) return;
+      c.classList.remove('hidden');
+      const w = c.offsetWidth || 440, h = c.offsetHeight || 224;
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const cols = Math.floor(w / 14);
+      const drops = Array(cols).fill(1);
+      const glyphs = '01अपरचितHACKKILL#$%アイウエオ';
+      if (matrixTimerId) clearInterval(matrixTimerId);
+      matrixTimerId = setInterval(() => {
+        if (aparichitLevel < 3) { stopMatrixRain(); return; }
+        ctx.fillStyle = 'rgba(2, 6, 12, 0.16)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ff2233';
+        ctx.font = '12px monospace';
+        for (let i = 0; i < drops.length; i += 1) {
+          const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+          ctx.fillText(ch, i * 14, drops[i] * 14);
+          if (drops[i] * 14 > h && Math.random() > 0.94) drops[i] = 0;
+          drops[i] += 1;
+        }
+      }, 65);
+    }
+
+    function stopMatrixRain() {
+      if (matrixTimerId) { clearInterval(matrixTimerId); matrixTimerId = null; }
+      const c = document.getElementById('matrixRainCanvas');
+      if (c) { c.classList.add('hidden'); c.getContext('2d')?.clearRect(0, 0, c.width, c.height); }
+    }
+
+    function runAparichitTerminalPrank() {
+      const drawer = document.getElementById('devConsoleDrawer');
+      const out = document.getElementById('devConsoleOutput');
+      if (!drawer || !out) return;
+      drawer.classList.remove('hidden');
+      startMatrixRain();
+      if (prankInterval) clearInterval(prankInterval);
+      const lines = [
+        '> [SIM] HACK_VISUAL_PIPELINE :: INJECTING_WEBGL_SHADERS... [OK]',
+        '> [SIM] KILL_PROCESS civic_complacency.pid ... [TERMINATED]',
+        '> [SIM] OVERRIDE_PROTOCOL :: APARICHIT_V3 ... [LOCKED]',
+        '> [SIM] KILL_BGM_DUCK -> VOICE_CLONE_PRIORITY_MAX',
+        '> [SIM] BINDING SDF_TENDRIL_SNARE [∞ RESOLUTION]',
+        '> [SIM] 0xDEAD_BEEF :: APARICHIT_VOICE_ENGINE ACTIVE',
+        '> [DEMO] Visual movie effect only — press RESTORE or ESC to exit.'
+      ];
+      let idx = 0;
+      devLog('════════════════════════════════════════════', 'text-red-600');
+      prankInterval = setInterval(() => {
+        if (idx >= lines.length || aparichitLevel < 3) {
+          clearInterval(prankInterval);
+          prankInterval = null;
+          return;
+        }
+        devLog(lines[idx], idx === lines.length - 1 ? 'text-amber-300' : idx % 2 === 0 ? 'text-red-400' : 'text-emerald-400');
+        idx += 1;
+      }, 520);
+    }
+
+    let awakenInFlight = false;
+    let awakenOwnedStage = false;
+    async function triggerAparichitAwakenSequence() {
+      if (awakenInFlight) return;
+      awakenInFlight = true;
+      awakenOwnedStage = true;
+      stopAllSpeech(); // Immediately kill any overlapping voice before Aparichit speaks!
+      runAparichitTerminalPrank();
+      const line = 'ऐ कुत्ते, तुझे समझ नहीं आता क्या? मैं अपरिचित हूँ! अब हर लापरवाही का हिसाब होगा।';
+      appendCallLine('assistant', line, 'APARICHIT · AWAKENING');
+      try {
+        if (USE_LIVE_API) {
+          const r = await fetch(`${API_BASE}/api/aparichit/awaken`, { method: 'POST' });
+          const d = await r.json();
+          if (d?.audio_base64) {
+            stopAllSpeech(); // Double-check nothing started while fetching
+            await playMorphedAudioBuffer(
+              d.audio_base64, d.audio_mime || 'audio/wav', 3,
+              () => { restoreThemeVolume(); awakenInFlight = false; awakenOwnedStage = false; },
+              null,
+              d.voice_source === 'cloned_aparichit'
+            );
+            return;
+          }
+        }
+      } catch {}
+      speakWithWebSpeech(line, 'hi-IN');
+      awakenInFlight = false;
+      setTimeout(() => { awakenOwnedStage = false; }, 3500);
+    }
+
+    function setAparichitLevel(level) {
+      const prev = aparichitLevel;
+      aparichitLevel = Math.max(0, Math.min(3, Number(level) || 0));
+      document.body.classList.remove('aparichit-1', 'aparichit-2', 'aparichit-3');
+      if (aparichitLevel > 0) document.body.classList.add(`aparichit-${aparichitLevel}`);
+      // Smoothly drive WebGL 3D volumetric root shader
+      const shader = initAparichitWebGL();
+      if (shader) {
+        shader.targetLevel = aparichitLevel;
+        shader.startRender();
+      }
+      // Brief crimson flash + real Drive entity flash on escalation
+      if (aparichitLevel > prev) {
+        const flash = document.getElementById('aparichitFlash');
+        if (flash) {
+          flash.classList.add('aparichit-hit-flash');
+          setTimeout(() => flash.classList.remove('aparichit-hit-flash'), 220);
+        }
+        triggerEntityFlash(aparichitLevel >= 3 ? 210 : 140);
+      }
+      if (entityFlashTimer) { clearInterval(entityFlashTimer); entityFlashTimer = null; }
+      if (aparichitLevel >= 3 && prev < 3) {
+        triggerAparichitAwakenSequence();
+        entityFlashTimer = setInterval(() => {
+          if (aparichitLevel >= 3 && !ambientMuted && Math.random() < 0.5) triggerEntityFlash(140);
+        }, 7000);
+      }
+      if (aparichitLevel === 0) {
+        if (prankInterval) { clearInterval(prankInterval); prankInterval = null; }
+        awakenInFlight = false;
+        awakenOwnedStage = false;
+        stopMatrixRain();
+      }
+
+      const labels = ['Atmosphere: 0/3 Calm', 'Atmosphere: 1/3 Unease', 'Atmosphere: 2/3 Crimson Rift', 'Atmosphere: 3/3 APARICHIT'];
+      const badge = document.getElementById('atmosphereBadge');
+      if (badge) {
+        badge.textContent = labels[aparichitLevel];
+        badge.className = aparichitLevel === 0
+          ? 'px-3 py-1 rounded-full text-[11px] font-bold border bg-slate-100 border-slate-200 text-slate-600'
+          : aparichitLevel === 1
+            ? 'px-3 py-1 rounded-full text-[11px] font-bold border bg-amber-100 border-amber-300 text-amber-900'
+            : 'px-3 py-1 rounded-full text-[11px] font-bold border bg-red-900 border-red-500 text-red-50 animate-pulse';
+      }
+      const muteBtn = document.getElementById('ambientMuteBtn');
+      const resetBtn = document.getElementById('resetAtmosphereBtn');
+      if (muteBtn) muteBtn.classList.toggle('hidden', aparichitLevel === 0);
+      if (resetBtn) resetBtn.classList.toggle('hidden', aparichitLevel === 0);
+
+      updateAmbientDrone(aparichitLevel);
+    }
+
+    function ensureAmbientDrone() {
+      if (ambientCtx) return ambientCtx;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      ambientCtx = new AudioCtx();
+      ambientGain = ambientCtx.createGain();
+      ambientGain.gain.value = 0;
+
+      const filter = ambientCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 240;
+
+      // Dark detuned drone oscillators (builds a tense Stranger-Things-like pad)
+      [55, 55.45, 82.4, 110.2].forEach((freq, i) => {
+        const osc = ambientCtx.createOscillator();
+        osc.type = i % 2 === 0 ? 'sawtooth' : 'sine';
+        osc.frequency.value = freq;
+        const g = ambientCtx.createGain();
+        g.gain.value = i < 2 ? 0.22 : 0.1;
+        osc.connect(g);
+        g.connect(filter);
+        osc.start();
+      });
+      filter.connect(ambientGain);
+      ambientGain.connect(ambientCtx.destination);
+      return ambientCtx;
+    }
+
+    function updateAmbientDrone(level) {
+      // Primary: real scary theme.mp3 pulled from Drive sankatsaathi/public/media/theme.mp3
+      if (level <= 0 || ambientMuted) {
+        if (aparichitThemeAudio) { try { aparichitThemeAudio.pause(); } catch {} }
+        if (ambientGain && ambientCtx) ambientGain.gain.setTargetAtTime(0, ambientCtx.currentTime, 0.5);
+        return;
+      }
+      const themeVol = [0, 0.16, 0.36, 0.55][level] || 0;
+      if (!aparichitThemeAudio) {
+        aparichitThemeAudio = new Audio('/public/media/theme.mp3');
+        aparichitThemeAudio.loop = true;
+        aparichitThemeAudio.preload = 'auto';
+      }
+      aparichitThemeAudio.volume = themeVol;
+      aparichitThemeAudio.play().catch(() => {
+        // Fallback: synthesized Web Audio drone if theme.mp3 is blocked or missing
+        const ctx = ensureAmbientDrone();
+        if (!ctx) return;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        const targets = [0, 0.04, 0.08, 0.14];
+        ambientGain.gain.setTargetAtTime(targets[level] || 0, ctx.currentTime, 1.1);
+      });
+    }
+
+    function toggleAmbientMute() {
+      ambientMuted = !ambientMuted;
+      const btn = document.getElementById('ambientMuteBtn');
+      if (btn) btn.textContent = ambientMuted ? 'Unmute Audio' : 'Mute Audio';
+      updateAmbientDrone(aparichitLevel);
+    }
+
+    function appendCallLine(role, text, tag = '') {
+      const box = document.getElementById('callTranscript');
+      if (!box) return;
+      if (box.querySelector('.italic')) box.innerHTML = '';
+      const isUser = role === 'user';
+      const div = document.createElement('div');
+      div.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+      div.innerHTML = `<div class="max-w-[82%] rounded-2xl px-3.5 py-2 text-xs sm:text-sm ${
+        isUser ? 'bg-civic-600 text-white' : aparichitLevel >= 2 ? 'bg-red-950 border border-red-600 text-red-50' : 'bg-white border border-slate-200 text-slate-800'
+      }">${tag ? `<p class="text-[9px] uppercase font-extrabold tracking-wider opacity-75 mb-0.5">${escapeHtml(tag)}</p>` : ''}${escapeHtml(text)}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    let callSessionId = null;
+
+    function renderCallQuickReplies(chips = []) {
+      const box = document.getElementById('callQuickReplies');
+      if (!box) return;
+      box.innerHTML = (chips || []).map((c) => `
+        <button type="button" onclick="processCallTurn({ text: ${JSON.stringify(String(c))} })"
+          class="px-2.5 py-1 rounded-full border border-slate-200 bg-white hover:bg-civic-50 hover:border-civic-300 text-[11px] font-semibold text-slate-700 transition">
+          ${escapeHtml(c)}
+        </button>
+      `).join('');
+    }
+
+    function updateCallSessionMeta(mode = '', llmCalls = '') {
+      const el = document.getElementById('callSessionMeta');
+      if (!el) return;
+      el.textContent = `Session: ${callSessionId || 'mock'} · Mode: ${mode || 'CHAT'} · POST /api/chat${llmCalls !== '' ? ` · llm_calls=${llmCalls}` : ''}`;
+    }
+
+    async function initCallGreeting() {
+      try {
+        const r = await fetch(`${API_BASE}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ language_code: selectedLanguage, skip_tts: true })
+        });
+        const d = await r.json();
+        if (!r.ok) return;
+        callSessionId = d.session_id || callSessionId;
+        appendCallLine('assistant', d.reply, `SankatSaathi · ${d.mode || 'CHAT'}`);
+        renderCallQuickReplies(d.quick_replies || []);
+        updateCallSessionMeta(d.mode, d.llm_calls);
+      } catch {}
+    }
+
+    function resetCallSession() {
+      callSessionId = null;
+      callHistory = [];
+      const box = document.getElementById('callTranscript');
+      if (box) box.innerHTML = '<p class="text-xs text-slate-400 italic text-center pt-20">Fresh session opened. Speak or type below.</p>';
+      renderCallQuickReplies([]);
+      updateCallSessionMeta('READY', 0);
+      if (USE_LIVE_API) initCallGreeting();
+    }
+
+    async function processCallTurn({ text = '', audioBlob = null }) {
+      const status = document.getElementById('callStatusText');
+      if (status) status.textContent = 'Thinking & preparing voice...';
+      try {
+        let reply, userText = text, b64 = null, triggered = false, modeLabel = 'CHAT', voiceSource = '';
+        if (USE_LIVE_API) {
+          let r;
+          if (audioBlob) {
+            const fd = new FormData();
+            if (callSessionId) fd.append('session_id', callSessionId);
+            if (text) fd.append('message', text);
+            fd.append('language_code', 'auto');
+            fd.append('speaker', selectedSpeaker);
+            fd.append('aparichit_level', String(aparichitLevel));
+            fd.append('audio', audioBlob, 'call.webm');
+            r = await fetch(`${API_BASE}/api/chat`, { method: 'POST', body: fd });
+          } else {
+            r = await fetch(`${API_BASE}/api/chat`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                session_id: callSessionId,
+                message: text,
+                language_code: 'auto',
+                speaker: selectedSpeaker,
+                aparichit_level: aparichitLevel
+              })
+            });
+          }
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || 'Chat turn failed');
+          callSessionId = d.session_id || callSessionId;
+          userText = d.user_transcript || text;
+          reply = d.reply;
+          b64 = d.audio_base64;
+          voiceSource = d.voice_source || '';
+          modeLabel = d.mode || 'CHAT';
+          triggered = Boolean(d.aparichit_triggered);
+          const prevLevel = aparichitLevel;
+          if (typeof d.aparichit_level === 'number') setAparichitLevel(d.aparichit_level);
+          window.__justAwakenedThisTurn = (prevLevel < 3 && aparichitLevel >= 3);
+          renderCallQuickReplies(d.quick_replies || []);
+          updateCallSessionMeta(modeLabel, d.llm_calls ?? '');
+        } else {
+          await delay(320);
+          triggered = detectEasterEggLocal(text);
+          const prevLevel = aparichitLevel;
+          if (triggered) setAparichitLevel(aparichitLevel + 1);
+          window.__justAwakenedThisTurn = (prevLevel < 3 && aparichitLevel >= 3);
+          const mockReplies = [
+            'I am listening. Tell me your civic issue or your area, and I will help prepare a draft.',
+            'Wait… why would you say that? I am only SankatSaathi. Keep your focus on the civic issue.',
+            'Enough. Do not mock Pariwesh or question the weight of neglected streets. Speak clearly.',
+            'The atmosphere shifts. I am Aparichit—guardian of civic accountability. Every ignored complaint leaves a mark.'
+          ];
+          reply = triggered ? mockReplies[aparichitLevel] : `I heard "${text}". I can help draft a formal notice for the right department. Call 112 or 1912 first if it is an emergency.`;
+          updateCallSessionMeta('MOCK', 0);
+        }
+        if (userText) {
+          appendCallLine('user', userText, 'You');
+          callHistory.push({ role: 'user', content: userText });
+        }
+        const roleTag = aparichitLevel >= 3
+          ? (voiceSource === 'cloned_aparichit' ? 'APARICHIT · CLONED VOICE' : 'APARICHIT')
+          : `SankatSaathi · ${modeLabel}`;
+        appendCallLine('assistant', reply, roleTag);
+        callHistory.push({ role: 'assistant', content: reply });
+        // Cache live call TTS reply into L1/L2 cache for instant replays
+        if (b64) writeVoiceIdb(makeVoiceCacheKey(reply, selectedLanguage, selectedSpeaker), { audio_base64: b64, audio_mime: 'audio/wav', speaker: selectedSpeaker, language_code_used: selectedLanguage });
+        // Prevent overlapping audio: let the Level-3 "ऐ कुत्ते..." awakening monologue own the stage!
+        if (!window.__justAwakenedThisTurn && !awakenOwnedStage) {
+          playVoiceConfirmation(reply, selectedLanguage, b64, 'live-call', voiceSource);
+        }
+        window.__justAwakenedThisTurn = false;
+        if (status) status.textContent = triggered ? `Shift detected! Atmosphere ${aparichitLevel}/3` : 'Tap the orb to speak again, or type below.';
+      } catch (err) {
+        if (status) status.textContent = `Call error: ${err.message}`;
+      }
+    }
+
+    async function submitCallTextTurn(e) {
+      e.preventDefault();
+      const input = document.getElementById('callTextInput');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+      input.value = '';
+      await processCallTurn({ text });
+    }
+
+    async function toggleVoiceCall() {
+      const btn = document.getElementById('callOrbBtn');
+      const lbl = document.getElementById('callOrbLabel');
+      const status = document.getElementById('callStatusText');
+      if (callActive) {
+        callActive = false;
+        if (callRecorder && callRecorder.state === 'recording') callRecorder.stop();
+        lbl.textContent = 'Start Call';
+        btn.classList.remove('recording-pulse');
+        if (status) status.textContent = 'Processing voice...';
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+        showToast('Microphone unavailable—use the text input below.');
+        return;
+      }
+      try {
+        callStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        callChunks = [];
+        callRecorder = new MediaRecorder(callStream);
+        callRecorder.ondataavailable = (e) => { if (e.data?.size) callChunks.push(e.data); };
+        callRecorder.onstop = () => {
+          const blob = new Blob(callChunks, { type: callRecorder.mimeType || 'audio/webm' });
+          callStream?.getTracks().forEach((t) => t.stop());
+          callStream = null;
+          processCallTurn({ audioBlob: blob });
+        };
+        callRecorder.start();
+        callActive = true;
+        lbl.textContent = 'Stop & Send';
+        btn.classList.add('recording-pulse');
+        if (status) status.textContent = `Listening in ${selectedLanguage}... tap again to send.`;
+      } catch {
+        showToast('Microphone permission denied');
+      }
     }
 
     function initDropzone() {
@@ -1914,16 +3579,17 @@ Concerned Citizen
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           const max = 720; let { width, height } = img;
           if (width > max || height > max) { const r = Math.min(max / width, max / height); width = Math.round(width * r); height = Math.round(height * r); }
           const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
           canvas.getContext('2d').drawImage(img, 0, 0, width, height);
           const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-          uploadedPhoto = { file, dataUrl, name: file.name, size: file.size };
+          const hash = await sha256Text(dataUrl);
+          uploadedPhoto = { file, dataUrl, hash, name: file.name, size: file.size };
           document.getElementById('photoPreviewImg').src = dataUrl;
           document.getElementById('photoFileName').textContent = file.name;
-          document.getElementById('photoFileMeta').textContent = `${(file.size / 1024).toFixed(0)} KB · Ready as evidence`;
+          document.getElementById('photoFileMeta').textContent = `${(file.size / 1024).toFixed(0)} KB · Fingerprinted (${hash.slice(0, 8)}…)`;
           document.getElementById('dropzoneEmpty').classList.add('hidden');
           document.getElementById('dropzonePreview').classList.remove('hidden');
           document.getElementById('removePhotoBtn').classList.remove('hidden');
@@ -1931,6 +3597,157 @@ Concerned Citizen
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    async function sha256Text(str) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str || '')));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      } catch {
+        // Fallback lightweight hash if subtle crypto unavailable
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i += 1) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return `fnv-${(h >>> 0).toString(16)}`;
+      }
+    }
+
+    // Hazard Shield: Saved Areas + Neighbour Alert (client-side localStorage)
+    const SAVED_AREAS_KEY = 'sankatsaathi_saved_areas_v1';
+    let savedAreas = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SAVED_AREAS_KEY));
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      } catch {}
+      return ['Sector 18', 'Salt Lake', 'VIP Road'];
+    })();
+    let activeHazardAlert = null;
+
+    function saveAreas() {
+      try { localStorage.setItem(SAVED_AREAS_KEY, JSON.stringify(savedAreas)); } catch {}
+      renderSavedAreas();
+    }
+
+    function addSavedArea(e) {
+      e.preventDefault();
+      const input = document.getElementById('savedAreaInput');
+      const val = (input?.value || '').trim();
+      if (!val) return;
+      if (!savedAreas.some((a) => a.toLowerCase() === val.toLowerCase())) {
+        savedAreas.push(val);
+        saveAreas();
+        showToast(`Saved area "${val}" for Hazard Shield`);
+      }
+      input.value = '';
+    }
+
+    function removeSavedArea(idx) {
+      savedAreas.splice(idx, 1);
+      saveAreas();
+    }
+
+    function renderSavedAreas() {
+      const box = document.getElementById('savedAreasList');
+      if (!box) return;
+      box.innerHTML = savedAreas.length
+        ? savedAreas.map((a, idx) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">${escapeHtml(a)}<button type="button" onclick="removeSavedArea(${idx})" class="text-amber-700 hover:text-rose-600 font-bold leading-none">&times;</button></span>`).join('')
+        : '<span class="text-xs text-slate-400">No saved areas yet. Add a ward, street, or landmark above.</span>';
+    }
+
+    function maybeTriggerHazardShield(ticket) {
+      const isDanger = Boolean(ticket?.safety_alert || detectSafetyHazard(`${ticket?.raw_text || ''} ${ticket?.transcript || ''} ${ticket?.category || ''}`));
+      if (!isDanger) return;
+      const locLower = String(ticket?.location || '').toLowerCase();
+      const matchedArea = savedAreas.find((a) => locLower.includes(a.toLowerCase()));
+      if (!matchedArea) return;
+      activeHazardAlert = { ticketId: ticket.ticket_id, area: matchedArea, location: ticket.location, verified: false };
+      renderHazardShieldBanner();
+    }
+
+    function renderHazardShieldBanner() {
+      const banner = document.getElementById('hazardShieldBanner');
+      if (!banner) return;
+      if (!activeHazardAlert) { banner.classList.add('hidden'); return; }
+      banner.classList.remove('hidden');
+      const badge = document.getElementById('hazardShieldStatusBadge');
+      const btn = document.getElementById('hazardVerifyBtn');
+      const txt = document.getElementById('hazardShieldText');
+      txt.textContent = `Dangerous report (${activeHazardAlert.ticketId}) near your saved area "${activeHazardAlert.area}" (${activeHazardAlert.location}).`;
+      if (activeHazardAlert.verified) {
+        badge.textContent = 'Confirmed by neighbour';
+        badge.className = 'px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px]';
+        btn.textContent = 'Verified ✓';
+        btn.disabled = true;
+        btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0 opacity-90 cursor-default';
+      } else {
+        badge.textContent = 'Unconfirmed';
+        badge.className = 'px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px]';
+        btn.textContent = 'Confirm from safe distance';
+        btn.disabled = false;
+        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition';
+      }
+    }
+
+    function confirmHazardAlert() {
+      if (!activeHazardAlert) return;
+      activeHazardAlert.verified = true;
+      renderHazardShieldBanner();
+      showToast(`Hazard alert ${activeHazardAlert.ticketId} marked confirmed by neighbour`);
+    }
+
+    // Fake-Closure Catcher: detect reused/duplicate closure photos & draft escalation
+    function simulateFakeClosure(ticketId) {
+      const idx = tickets.findIndex((t) => t.ticket_id === ticketId);
+      if (idx === -1) return;
+      const ticket = tickets[idx];
+      const reusedHash = ticket.photo_hash || tickets.find((t) => t.photo_hash)?.photo_hash || 'demo-reused-hash-9f3a';
+      const dept = getDept(ticket.department_id);
+      const nowIso = new Date().toISOString();
+      const escRef = `FAKE-CLOSE-${ticket.ticket_id}`;
+      tickets[idx] = {
+        ...ticket,
+        status: 'Closure Rejected',
+        closure_attempts: (ticket.closure_attempts || 0) + 1,
+        closure_rejected: true,
+        rejection_reason: `Reused/duplicate image fingerprint detected (${reusedHash.slice(0, 10)}…). Fresh in-app camera shot required.`,
+        escalation: {
+          ticket_id: ticket.ticket_id,
+          status: 'Closure Rejected',
+          escalated_at: nowIso,
+          escalation_target: dept.escalation_target,
+          sla_hours: dept.sla_hours,
+          escalation_subject: `FAKE CLOSURE REJECTED — Reused Photo on Ticket ${ticket.ticket_id}`,
+          escalation_letter: `Date: ${formatDateTime(nowIso)}\nRef: ${escRef}\nTicket ID: ${ticket.ticket_id}\n\nTo,\nThe ${dept.escalation_target}\n(${dept.name})\n\nSubject: Rejection of Closure — Reused Photo Evidence Detected [Ref: ${ticket.ticket_id}]\n\nRespected Sir / Madam,\n\nAn attempted closure of Ticket ${ticket.ticket_id} (${ticket.location}) was automatically flagged because the submitted closure image matched a previously uploaded photo fingerprint (${reusedHash.slice(0, 12)}…).\n\nRequest: Please keep this case open, obtain a fresh timestamped camera photo verified by a nearby resident, and review the department's rejected-closure record.\n\n(Draft prepared via SankatSaathi Fake-Closure Catcher — not yet sent automatically.)`,
+          regional_escalation_summary: `Ticket ${ticket.ticket_id}: Closure rejected due to reused photo fingerprint (${reusedHash.slice(0, 10)}…). Draft escalation ready for ${dept.escalation_target}.`,
+          voice_confirmation: `Closure rejected for ticket ${ticket.ticket_id} because a reused photo was detected. An escalation draft is ready.`,
+          audio_base64: null
+        }
+      };
+      expandedPanels[ticketId] = { letter: false, escalation: true, escLang: 'en' };
+      saveTickets();
+      renderTracker();
+      showToast(`Closure REJECTED (reused photo) · Draft escalation created`);
+    }
+
+    function renderDeptRejectionStats() {
+      const box = document.getElementById('deptRejectionStats');
+      if (!box) return;
+      const stats = ROUTING_RULES.departments.map((d) => {
+        const dt = tickets.filter((t) => t.department_id === d.id);
+        const rejected = dt.filter((t) => t.closure_rejected).length;
+        const attempts = dt.reduce((acc, t) => acc + (t.closure_attempts || (t.closure_rejected ? 1 : 0)), 0);
+        const rate = attempts > 0 ? Math.round((rejected / attempts) * 100) : 0;
+        return { d, rejected, attempts, rate };
+      });
+      const any = stats.some((s) => s.attempts > 0);
+      box.classList.toggle('hidden', !any);
+      if (!any) return;
+      box.innerHTML = stats.map((s) => `
+        <div class="bg-white rounded-2xl border ${s.rejected ? 'border-rose-200' : 'border-slate-200'} p-3.5 shadow-card">
+          <p class="text-[10px] font-bold uppercase text-slate-400 truncate">${escapeHtml(s.d.short_name)}</p>
+          <p class="text-lg font-extrabold ${s.rejected ? 'text-rose-700' : 'text-slate-800'} mt-0.5">${s.rate}% <span class="text-[11px] font-semibold text-slate-500">rejected</span></p>
+          <p class="text-[10px] text-slate-500">${s.rejected} rejected / ${s.attempts} closure checks</p>
+        </div>
+      `).join('');
     }
 
     function clearPhoto() {
@@ -2040,6 +3857,7 @@ Concerned Citizen
       if (!text && !recordedAudioBlob) { errEl.textContent = 'Please type a short complaint or record a voice message.'; errEl.classList.remove('hidden'); return; }
       if (!location) { errEl.textContent = 'Please enter a location or pin your GPS.'; errEl.classList.remove('hidden'); return; }
       errEl.classList.add('hidden'); hideModeAlert();
+      if (detectEasterEggLocal(text)) setAparichitLevel(aparichitLevel + 1);
 
       const btn = document.getElementById('submitReportBtn'); btn.disabled = true;
       document.getElementById('routingMatrixCard').classList.add('hidden');
@@ -2059,7 +3877,7 @@ Concerned Citizen
           const data = await resp.json();
           if (!resp.ok) throw new Error(data.error || `Server error (${resp.status})`);
           setPipelineStep(4); await delay(220);
-          ticket = { ...data, photo_data_url: uploadedPhoto?.dataUrl || null, escalation: null };
+          ticket = { ...data, photo_data_url: uploadedPhoto?.dataUrl || null, photo_hash: uploadedPhoto?.hash || null, escalation: null };
         } else {
           setPipelineStep(1); await delay(350); setPipelineStep(2); await delay(480); setPipelineStep(3); await delay(320);
           const transcript = recordedAudioBlob && !text ? 'Hamare gali ke transformer se chingari nikal rahi hai aur wire latak raha hai.' : '';
@@ -2068,8 +3886,8 @@ Concerned Citizen
           const ticketId = `SS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
           const createdAt = new Date().toISOString();
           ticket = {
-            ticket_id: ticketId, created_at: createdAt, status: 'Submitted', language_code: selectedLanguage,
-            location, raw_text: text, transcript, has_photo: Boolean(uploadedPhoto), photo_data_url: uploadedPhoto?.dataUrl || null,
+            ticket_id: ticketId, created_at: createdAt, status: 'Draft Ready', language_code: selectedLanguage,
+            location, raw_text: text, transcript, has_photo: Boolean(uploadedPhoto), photo_data_url: uploadedPhoto?.dataUrl || null, photo_hash: uploadedPhoto?.hash || null,
             department_id: dept.id,
             routed_authority: { id: dept.id, name: dept.name, short_name: dept.short_name, regional_name: dept.regional_names[selectedLanguage] || dept.name, sla_hours: dept.sla_hours, escalation_target: dept.escalation_target, helpline: dept.helpline, portal_hint: dept.portal_hint },
             category, urgency, urgency_reason: urgencyReason, issue_summary: combined.slice(0, 180),
@@ -2080,9 +3898,11 @@ Concerned Citizen
           };
         }
         tickets.unshift(ticket); saveTickets(); currentResultTicket = ticket; resultLetterTab = 'english';
+        updateSafetyBanner(ticket.safety_alert || (ticket.raw_text + '\n' + (ticket.transcript || '')));
+        maybeTriggerHazardShield(ticket);
         document.getElementById('pipelineLoader').classList.add('hidden');
         renderResultCard(ticket);
-        showToast(`Routed to ${ticket.routed_authority.short_name} · ${ticket.ticket_id}`);
+        showToast(`Draft ready for ${ticket.routed_authority.short_name} · ${ticket.ticket_id}`);
       } catch (err) {
         document.getElementById('pipelineLoader').classList.add('hidden');
         document.getElementById('routingMatrixCard').classList.remove('hidden');
@@ -2099,12 +3919,17 @@ Concerned Citizen
       isSpeaking = false; speakingTicketId = null; refreshSpeakingButtons();
     }
 
-    async function playVoiceConfirmation(text, langCode, base64Audio, ticketId) {
+    async function playVoiceConfirmation(text, langCode, base64Audio, ticketId, voiceSource = '') {
       if (isSpeaking && speakingTicketId === ticketId) { stopAllSpeech(); return; }
       stopAllSpeech(); isSpeaking = true; speakingTicketId = ticketId; refreshSpeakingButtons();
 
-      const playB64 = (b64) => {
-        const audio = new Audio(`data:audio/wav;base64,${b64}`);
+      const playB64 = async (b64) => {
+        if (aparichitLevel > 0 && ticketId === 'live-call') {
+          const isRealClone = voiceSource === 'cloned_aparichit';
+          const ok = await playMorphedAudioBuffer(b64, 'audio/wav', aparichitLevel, stopAllSpeech, null, isRealClone);
+          if (ok) return;
+        }
+        const audio = new Audio(getFastAudioUrl(b64, 'audio/wav'));
         activeAudioEl = audio;
         audio.onended = stopAllSpeech;
         audio.onerror = () => speakWithWebSpeech(text, langCode);
@@ -2180,6 +4005,9 @@ Concerned Citizen
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${urgencyBadgeClasses(ticket.urgency)}"><span class="w-2 h-2 rounded-full ${urgencyDotClass(ticket.urgency)}"></span>${escapeHtml(ticket.urgency)} Urgency</span>
         </div>
         <div class="p-5 sm:p-6 space-y-4">
+          <div class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+            <strong>Draft only — not yet sent.</strong> Copy or download this notice to submit to the authority portal, or call the helpline directly.
+          </div>
           ${ticket.transcript ? `<div class="rounded-xl bg-civic-50 border border-civic-100 px-3.5 py-2.5 text-xs text-slate-700"><strong class="text-civic-700">Saaras STT:</strong> “${escapeHtml(ticket.transcript)}”</div>` : ''}
           <div class="rounded-xl border ${st.border} ${st.bg} border-l-4 ${st.borderL} p-4">
             <div class="flex items-start justify-between gap-3">
@@ -2245,10 +4073,12 @@ Concerned Citizen
 
     function renderTracker() {
       const deptFilter = document.getElementById('deptFilter').value;
+      renderSavedAreas();
+      renderDeptRejectionStats();
       document.getElementById('kpiStrip').innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-slate-400">Total Tickets</p><p class="text-2xl font-extrabold text-slate-900 mt-1">${tickets.length}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-emerald-600">Submitted</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${tickets.filter((t) => t.status === 'Submitted').length}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-rose-600">Escalated</p><p class="text-2xl font-extrabold text-rose-700 mt-1">${tickets.filter((t) => t.status === 'Escalated').length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-emerald-600">Open / Draft</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${tickets.filter((t) => t.status === 'Submitted' || t.status === 'Draft Ready').length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-rose-600">Escalated / Rejected</p><p class="text-2xl font-extrabold text-rose-700 mt-1">${tickets.filter((t) => t.status === 'Escalated' || t.status === 'Closure Rejected').length}</p></div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-civic-600">Depts Routed</p><p class="text-2xl font-extrabold text-civic-900 mt-1">${new Set(tickets.map((t) => t.department_id)).size} <span class="text-xs text-slate-400">/ 4</span></p></div>`;
 
       document.querySelectorAll('.status-filter-btn').forEach((b) => {
@@ -2257,7 +4087,7 @@ Concerned Citizen
 
       const filtered = tickets.filter((t) => (statusFilter === 'all' || t.status === statusFilter) && (deptFilter === 'all' || t.department_id === deptFilter));
       document.getElementById('trackerList').innerHTML = filtered.length ? filtered.map((t) => {
-        const auth = t.routed_authority, st = DEPT_STYLES[auth.id] || DEPT_STYLES.municipal, isEsc = t.status === 'Escalated';
+        const auth = t.routed_authority, st = DEPT_STYLES[auth.id] || DEPT_STYLES.municipal, isEsc = t.status === 'Escalated' || t.status === 'Closure Rejected';
         const p = expandedPanels[t.ticket_id] || { letter: false, escalation: isEsc, escLang: 'en' };
         const hrs = Math.min(auth.sla_hours, Math.max(0.5, (Date.now() - new Date(t.created_at).getTime()) / 3600000));
         const pct = isEsc ? 100 : Math.min(92, Math.max(8, Math.round((hrs / auth.sla_hours) * 100)));
@@ -2292,7 +4122,7 @@ Concerned Citizen
                 ${isEsc ? `<button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}','escalation')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-bold text-rose-800">${p.escalation ? 'Hide Escalation' : 'View Escalation'}</button>` : ''}
                 <button type="button" data-voice-btn="${escapeHtml(t.ticket_id)}" data-default-label="Voice Note" onclick="playVoiceFromTicket('${escapeHtml(t.ticket_id)}',false)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"><span class="voice-label">Voice Note</span></button>
               </div>
-              ${!isEsc ? `<button type="button" id="escBtn-${escapeHtml(t.ticket_id)}" onclick="simulateEscalation('${escapeHtml(t.ticket_id)}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Simulate ${auth.sla_hours}h No Response (Auto-Escalate)</button>` : `<span class="text-xs font-bold text-rose-700">Escalated ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}</span>`}
+              ${!isEsc ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="simulateFakeClosure('${escapeHtml(t.ticket_id)}')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold">Test Fake Closure (Reused Photo)</button><button type="button" id="escBtn-${escapeHtml(t.ticket_id)}" onclick="simulateEscalation('${escapeHtml(t.ticket_id)}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Simulate ${auth.sla_hours}h No Response (Auto-Escalate)</button></div>` : `<span class="text-xs font-bold text-rose-700">${escapeHtml(t.status)} ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}</span>`}
             </div>
           </div>
           ${p.letter ? `<div class="border-t border-slate-200 bg-slate-50 p-4"><div class="letter-pre bg-white border border-slate-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(t.english_letter)}</div></div>` : ''}
@@ -2303,6 +4133,337 @@ Concerned Citizen
     }
 
     // -----------------------------------------------------------------------
+    // Civic Feed (Reddit-style) + Clearly Labelled Simulated AI Agents
+    // -----------------------------------------------------------------------
+    const FEED_KEY = 'sankatsaathi_feed_v1';
+    const AGENT_CFG_KEY = 'sankatsaathi_agent_cfg_v1';
+    const ACTIVITY_MS = { low: 25000, medium: 12000, high: 5000 };
+
+    const AI_AGENTS = [
+      { id: 'aarav', name: 'aarav-bot', area: 'Sector 18', dept: 'electricity', posts: 0, comments: 0, reports: 0 },
+      { id: 'ananya', name: 'ananya-bot', area: 'Salt Lake', dept: 'municipal', posts: 0, comments: 0, reports: 0 },
+      { id: 'rohan', name: 'rohan-bot', area: 'VIP Road', dept: 'pwd', posts: 0, comments: 0, reports: 0 },
+      { id: 'meera', name: 'meera-bot', area: 'MG Road', dept: 'traffic', posts: 0, comments: 0, reports: 0 }
+    ];
+
+    const AGENT_TEMPLATES = {
+      electricity: [
+        ['Voltage fluctuation near the market transformer', 'Lights flickered three times in the last hour. Anyone else seeing this?'],
+        ['Loose overhead cable hanging low', 'A cable is sagging near the lane corner. Staying back and keeping people clear.'],
+        ['Power cut since morning', 'Still no update from the local feeder desk on restoration time.']
+      ],
+      municipal: [
+        ['Drain overflow after last night rain', 'Waterlogging is blocking the footpath near the bus stop.'],
+        ['Garbage bin uncollected for 3 days', 'The corner dump is overflowing and attracting mosquitoes.'],
+        ['Streetlights dark along the inner lane', 'Two poles have been off since Tuesday evening.']
+      ],
+      pwd: [
+        ['Deep pothole near the flyover exit', 'Saw two bikes nearly skid here this morning. Needs barricading fast.'],
+        ['Broken divider edge on highway approach', 'Concrete slab chipped off onto the left lane.'],
+        ['Road patch washed out again', 'Same crater that was filled last month is back open.']
+      ],
+      traffic: [
+        ['Traffic signal stuck on blinking yellow', 'Junction is completely jammed during office rush.'],
+        ['Double parking blocking the bus lane', 'Only one narrow lane is open near the crossing.'],
+        ['Wrong-side driving surge near school gate', 'Needs a constable during dispersal hours.']
+      ]
+    };
+
+    const AGENT_COMMENTS = [
+      'Same issue here a few blocks away.',
+      'Logged this too—hope it gets picked up soon.',
+      'Please stay safe and avoid going too close.',
+      'Upvoted for visibility. Definitely needs attention.',
+      'Has anyone called the helpline for this yet?'
+    ];
+
+    const AGENT_HIGH_TEMP_EXTRAS = [
+      ' Honestly feels like every monsoon resets this street to zero!',
+      ' Neighbours have been talking about this all week.',
+      ' Sharing here so others can reroute if needed.',
+      ' Worth keeping a photo fingerprint in case of a fake closure!'
+    ];
+
+    let agentConfig = (() => {
+      try {
+        const c = JSON.parse(localStorage.getItem(AGENT_CFG_KEY));
+        if (c && typeof c === 'object') return { enabled: Boolean(c.enabled), temperature: Number(c.temperature ?? 0.7), activity: ACTIVITY_MS[c.activity] ? c.activity : 'medium' };
+      } catch {}
+      return { enabled: true, temperature: 0.7, activity: 'medium' };
+    })();
+
+    let agentTimerId = null;
+    let expandedFeedComments = {};
+
+    function buildSeedFeed() {
+      const now = Date.now();
+      return [
+        { id: 'post-1', title: 'Sparking feeder pole near Market Gate 3', area: 'Sector 18', dept: 'electricity', author: 'aarav-bot', isAgent: true, body: 'Saw brief sparks from the junction box. Stayed well back and called 1912.', votes: 14, userVote: 0, createdAt: new Date(now - 35 * 60000).toISOString(), comments: [{ author: 'meera-bot', isAgent: true, text: 'Thanks for warning people early!', createdAt: new Date(now - 20 * 60000).toISOString() }] },
+        { id: 'post-2', title: 'Overflowing drain near Block B crossing', area: 'Salt Lake', dept: 'municipal', author: 'ananya-bot', isAgent: true, body: 'Drain water has been sitting on the main walkway since yesterday evening.', votes: 9, userVote: 0, createdAt: new Date(now - 90 * 60000).toISOString(), comments: [] },
+        { id: 'post-3', title: 'Same pothole reopened on the flyover ramp', area: 'VIP Road', dept: 'pwd', author: 'rohan-bot', isAgent: true, body: 'The patch done last month already cracked open again.', votes: 11, userVote: 0, createdAt: new Date(now - 150 * 60000).toISOString(), comments: [] }
+      ];
+    }
+
+    let feedPosts = (() => {
+      try { const p = JSON.parse(localStorage.getItem(FEED_KEY)); if (Array.isArray(p) && p.length) return p; } catch {}
+      return buildSeedFeed();
+    })();
+
+    let feedPhoto = null;
+
+    function saveFeed() {
+      try {
+        localStorage.setItem(FEED_KEY, JSON.stringify(feedPosts.slice(0, 60)));
+      } catch {
+        // Fallback if quota exceeded due to large images: keep newest posts with images stripped on older ones
+        try {
+          const trimmed = feedPosts.slice(0, 40).map((p, i) => (i < 5 ? p : { ...p, imageUrl: null }));
+          localStorage.setItem(FEED_KEY, JSON.stringify(trimmed));
+        } catch {}
+      }
+      updateTabBadges();
+    }
+
+    function handleFeedPhotoSelected(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const max = 720; let { width, height } = img;
+          if (width > max || height > max) {
+            const r = Math.min(max / width, max / height);
+            width = Math.round(width * r); height = Math.round(height * r);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const hash = await sha256Text(dataUrl);
+          feedPhoto = { dataUrl, hash, name: file.name };
+          document.getElementById('feedPhotoPreviewImg').src = dataUrl;
+          document.getElementById('feedPhotoMeta').textContent = `${file.name} · Fingerprinted (${hash.slice(0, 8)}…)`;
+          document.getElementById('feedPhotoPreviewBox').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearFeedPhoto() {
+      feedPhoto = null;
+      const inp = document.getElementById('feedPhotoInput');
+      if (inp) inp.value = '';
+      document.getElementById('feedPhotoPreviewBox')?.classList.add('hidden');
+    }
+
+    function saveAgentConfig() {
+      try { localStorage.setItem(AGENT_CFG_KEY, JSON.stringify(agentConfig)); } catch {}
+      const pill = document.getElementById('agentStatusPill');
+      if (pill) {
+        pill.textContent = agentConfig.enabled ? `AI Agents: ON (${agentConfig.activity})` : 'AI Agents: OFF';
+        pill.className = agentConfig.enabled
+          ? 'px-3 py-1.5 rounded-full text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800 shrink-0'
+          : 'px-3 py-1.5 rounded-full text-xs font-bold border bg-slate-100 border-slate-300 text-slate-600 shrink-0';
+      }
+    }
+
+    function pickTempText(base, extraList) {
+      const t = Math.max(0, Math.min(1.5, agentConfig.temperature));
+      if (Math.random() < t * 0.55) {
+        return base + extraList[Math.floor(Math.random() * extraList.length)];
+      }
+      return base;
+    }
+
+    function runAgentTick(forcePost = false) {
+      const agent = AI_AGENTS[Math.floor(Math.random() * AI_AGENTS.length)];
+      const roll = forcePost ? 0.1 : Math.random();
+
+      if (roll < 0.52 || !feedPosts.length) {
+        const list = AGENT_TEMPLATES[agent.dept];
+        const tpl = list[Math.floor(Math.random() * list.length)];
+        const post = {
+          id: `post-${Date.now()}-${Math.floor(Math.random() * 999)}`,
+          title: tpl[0],
+          area: agent.area,
+          dept: agent.dept,
+          author: agent.name,
+          isAgent: true,
+          body: pickTempText(tpl[1], AGENT_HIGH_TEMP_EXTRAS),
+          votes: 1 + Math.floor(Math.random() * 5),
+          userVote: 0,
+          createdAt: new Date().toISOString(),
+          comments: []
+        };
+        feedPosts.unshift(post);
+        agent.posts += 1;
+        saveFeed();
+        if (currentTab === 'feed') renderFeed();
+        return `${agent.name} posted "${post.title}" (${agent.area})`;
+      }
+
+      if (roll < 0.85) {
+        const target = feedPosts[Math.floor(Math.random() * Math.min(6, feedPosts.length))];
+        const text = pickTempText(AGENT_COMMENTS[Math.floor(Math.random() * AGENT_COMMENTS.length)], [' Stay alert!', '']);
+        target.comments.push({ author: agent.name, isAgent: true, text, createdAt: new Date().toISOString() });
+        target.votes += 1;
+        agent.comments += 1;
+        saveFeed();
+        if (currentTab === 'feed') renderFeed();
+        return `${agent.name} commented on "${target.title}"`;
+      }
+
+      // Occasionally file a simulated draft ticket in Tracker Dashboard
+      const dept = getDept(agent.dept);
+      const list = AGENT_TEMPLATES[agent.dept];
+      const tpl = list[Math.floor(Math.random() * list.length)];
+      const ticketId = `SS-AI-${Math.floor(1000 + Math.random() * 9000)}`;
+      const createdAt = new Date().toISOString();
+      const ticket = {
+        ticket_id: ticketId,
+        created_at: createdAt,
+        status: 'Draft Ready',
+        language_code: 'en-IN',
+        location: `${agent.area} (reported by ${agent.name})`,
+        raw_text: tpl[1],
+        transcript: '',
+        has_photo: false,
+        photo_data_url: null,
+        department_id: dept.id,
+        routed_authority: { id: dept.id, name: dept.name, short_name: dept.short_name, regional_name: dept.name, sla_hours: dept.sla_hours, escalation_target: dept.escalation_target, helpline: dept.helpline, portal_hint: dept.portal_hint },
+        category: tpl[0],
+        urgency: agent.dept === 'electricity' ? 'High' : 'Medium',
+        urgency_reason: 'Simulated AI Agent demo report.',
+        issue_summary: tpl[1],
+        english_letter: draftEnglishLetter({ ticketId, createdAt, dept, location: agent.area, category: tpl[0], urgency: 'Medium', complaint: tpl[1], hasPhoto: false }),
+        regional_summary: tpl[1],
+        voice_confirmation: `Simulated draft ${ticketId} prepared for ${dept.short_name}.`,
+        audio_base64: null,
+        pipeline_meta: { mode: 'ai-agent', agent: agent.name },
+        escalation: null
+      };
+      tickets.unshift(ticket);
+      agent.reports += 1;
+      saveTickets();
+      maybeTriggerHazardShield(ticket);
+      if (currentTab === 'tracker') renderTracker();
+      return `${agent.name} filed simulated draft ticket ${ticketId}`;
+    }
+
+    function startAgentLoop() {
+      stopAgentLoop();
+      if (!agentConfig.enabled) return;
+      agentTimerId = setInterval(() => { runAgentTick(false); }, ACTIVITY_MS[agentConfig.activity] || 12000);
+    }
+
+    function stopAgentLoop() {
+      if (agentTimerId) { clearInterval(agentTimerId); agentTimerId = null; }
+    }
+
+    function submitFeedPost(e) {
+      e.preventDefault();
+      const title = document.getElementById('feedTitleInput').value.trim();
+      const area = document.getElementById('feedAreaInput').value.trim();
+      const dept = document.getElementById('feedDeptInput').value;
+      const body = document.getElementById('feedBodyInput').value.trim();
+      if (!title || !area || !body) return;
+      feedPosts.unshift({
+        id: `post-${Date.now()}`,
+        title, area, dept, author: 'You', isAgent: false, body,
+        imageUrl: feedPhoto?.dataUrl || null,
+        imageHash: feedPhoto?.hash || null,
+        votes: 1, userVote: 1, createdAt: new Date().toISOString(), comments: []
+      });
+      document.getElementById('feedTitleInput').value = '';
+      document.getElementById('feedAreaInput').value = '';
+      document.getElementById('feedBodyInput').value = '';
+      clearFeedPhoto();
+      saveFeed();
+      renderFeed();
+      showToast('Posted to Civic Feed');
+    }
+
+    function voteFeedPost(id, dir) {
+      const p = feedPosts.find((x) => x.id === id);
+      if (!p) return;
+      if (p.userVote === dir) { p.votes -= dir; p.userVote = 0; }
+      else { p.votes += (dir - p.userVote); p.userVote = dir; }
+      saveFeed();
+      renderFeed();
+    }
+
+    function toggleFeedComments(id) {
+      expandedFeedComments[id] = !expandedFeedComments[id];
+      renderFeed();
+    }
+
+    function submitFeedComment(e, id) {
+      e.preventDefault();
+      const input = document.getElementById(`commentInput-${id}`);
+      const text = (input?.value || '').trim();
+      const p = feedPosts.find((x) => x.id === id);
+      if (!p || !text) return;
+      p.comments.push({ author: 'You', isAgent: false, text, createdAt: new Date().toISOString() });
+      input.value = '';
+      expandedFeedComments[id] = true;
+      saveFeed();
+      renderFeed();
+    }
+
+    function renderFeed() {
+      const box = document.getElementById('feedList');
+      if (!box) return;
+      saveAgentConfig();
+      box.innerHTML = feedPosts.length ? feedPosts.map((p) => {
+        const st = DEPT_STYLES[p.dept] || DEPT_STYLES.municipal;
+        const open = Boolean(expandedFeedComments[p.id]);
+        return `
+          <article class="ss-card rounded-2xl p-4 flex gap-3">
+            <div class="flex flex-col items-center gap-1 shrink-0 pt-0.5">
+              <button type="button" onclick="voteFeedPost('${escapeHtml(p.id)}', 1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition ${p.userVote === 1 ? 'bg-civic-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}">▲</button>
+              <span class="text-xs font-extrabold text-slate-800">${p.votes}</span>
+              <button type="button" onclick="voteFeedPost('${escapeHtml(p.id)}', -1)" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold transition ${p.userVote === -1 ? 'bg-rose-600 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-600'}">▼</button>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 mb-1">
+                <span class="px-2 py-0.5 rounded-full border font-bold ${st.badge}">${escapeHtml(getDept(p.dept).short_name)}</span>
+                <span class="font-semibold text-slate-700">📍 ${escapeHtml(p.area)}</span>
+                <span>•</span>
+                <span class="font-bold text-slate-800">${escapeHtml(p.author)}</span>
+                ${p.isAgent ? '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">AI Agent</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">You</span>'}
+                <span>· ${escapeHtml(formatDateTime(p.createdAt))}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(p.title)}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${escapeHtml(p.body)}</p>
+              ${p.imageUrl ? `<div class="mt-2.5"><img src="${p.imageUrl}" alt="Attached civic photo" class="max-h-80 rounded-xl border border-slate-200 object-cover bg-slate-50" />${p.imageHash ? `<p class="text-[10px] font-mono text-slate-400 mt-1">Photo fingerprint: ${escapeHtml(p.imageHash.slice(0, 12))}…</p>` : ''}</div>` : ''}
+              <div class="mt-2.5 flex items-center gap-3">
+                <button type="button" onclick="toggleFeedComments('${escapeHtml(p.id)}')" class="text-xs font-bold text-slate-500 hover:text-civic-700 transition">
+                  💬 ${p.comments.length} ${p.comments.length === 1 ? 'Comment' : 'Comments'}
+                </button>
+              </div>
+              ${open ? `
+                <div class="mt-3 pt-3 border-t border-slate-100 space-y-2">
+                  ${p.comments.map((c) => `
+                    <div class="rounded-xl bg-slate-50 border border-slate-200/70 px-3 py-2 text-xs">
+                      <span class="font-bold text-slate-800">${escapeHtml(c.author)}</span>
+                      ${c.isAgent ? '<span class="ml-1 px-1 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[9px] font-bold">AI Agent</span>' : ''}
+                      <p class="text-slate-600 mt-0.5">${escapeHtml(c.text)}</p>
+                    </div>
+                  `).join('')}
+                  <form onsubmit="submitFeedComment(event, '${escapeHtml(p.id)}')" class="flex gap-2">
+                    <input id="commentInput-${escapeHtml(p.id)}" type="text" placeholder="Write a comment..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs ss-input" />
+                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Reply</button>
+                  </form>
+                </div>
+              ` : ''}
+            </div>
+          </article>
+        `;
+      }).join('') : '<div class="ss-card rounded-2xl p-8 text-center text-sm text-slate-500">No posts yet. Start a discussion above!</div>';
+    }
+
+    // -----------------------------------------------------------------------
     // Bootstrap (auto-detect live backend + launch first-visit voice tutorial)
     // -----------------------------------------------------------------------
     (async function init() {
@@ -2310,6 +4471,8 @@ Concerned Citizen
       setLanguage(selectedLanguage);
       renderRoutingMatrix();
       initDropzone();
+      saveAgentConfig();
+      startAgentLoop();
       updateTabBadges();
       switchTab('report');
       ensureSpeechVoicesReady();
@@ -2328,6 +4491,28 @@ Concerned Citizen
           }
         } catch {}
       }
+
+      // Close modals on Escape key or backdrop click; Ctrl+Shift+D toggles Dev Console
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
+          e.preventDefault();
+          toggleDevConsole();
+          return;
+        }
+        if (e.key !== 'Escape') return;
+        const langModal = document.getElementById('langModal');
+        if (langModal && !langModal.classList.contains('hidden')) {
+          closeLanguagePickerModal();
+          return;
+        }
+        if (tutorialOpen) closeTutorial(true);
+      });
+      document.getElementById('langModal')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeLanguagePickerModal();
+      });
+      document.getElementById('tutorialOverlay')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeTutorial(true);
+      });
 
       // First visit: launch Language Picker + Motion-Graphical Voice Guide
       if (!localStorage.getItem(TOUR_DONE_KEY)) {
