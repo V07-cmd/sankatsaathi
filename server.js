@@ -7,6 +7,7 @@ const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
+const { geocodePlace, fetchNearbyAuthorityOffices, fetchRealNicDirectory } = require('./lib/geo_lookup');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -291,12 +292,36 @@ function stripCacheMeta(entry) {
 // ---------------------------------------------------------------------------
 // Sarvam AI API Clients
 // ---------------------------------------------------------------------------
+function sanitizeMimeAndExt(mimeType, originalName = '') {
+  // Sarvam rejects codec suffixes like "audio/webm;codecs=opus" with HTTP 400!
+  const baseMime = String(mimeType || 'audio/webm').split(';')[0].trim().toLowerCase() || 'audio/webm';
+  const extMap = {
+    'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav',
+    'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/opus': 'opus',
+    'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a',
+    'audio/x-m4a': 'm4a', 'audio/m4a': 'm4a', 'audio/aac': 'aac', 'audio/flac': 'flac'
+  };
+  const ext = extMap[baseMime] || 'webm';
+  const filename = originalName ? originalName.replace(/\.[a-z0-9]+$/i, `.${ext}`) : `complaint.${ext}`;
+  return { baseMime, ext, filename };
+}
+
+function cleanTextForSpeech(rawText, maxLen = 900) {
+  return String(rawText || '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/[*_`#>~|]/g, '')
+    .replace(/•/g, ', ')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLen);
+}
+
 async function callSarvamSTT(audioFile, locationHint, languageCode) {
   const formData = new FormData();
-  const mimeType = audioFile.mimetype || 'audio/webm';
-  const ext = mimeType.includes('wav') ? 'wav' : mimeType.includes('ogg') ? 'ogg' : mimeType.includes('mp3') ? 'mp3' : 'webm';
-  const filename = audioFile.originalname || `complaint.${ext}`;
-  formData.append('file', new Blob([audioFile.buffer], { type: mimeType }), filename);
+  const { baseMime, filename } = sanitizeMimeAndExt(audioFile.mimetype, audioFile.originalname);
+  formData.append('file', new Blob([audioFile.buffer], { type: baseMime }), filename);
   formData.append('model', SARVAM_STT_MODEL);
 
   // saaras:v3 / saaras:v4 use /speech-to-text with mode=translate; legacy v1/v2.5 use /speech-to-text-translate
@@ -371,7 +396,8 @@ async function callSarvamTTS(text, requestedLangCode, requestedSpeaker) {
   // If language doesn't have GA Bulbul voice, use configured fallback language (e.g., hi-IN / bn-IN / mr-IN)
   const ttsLang = langMeta.bulbul_tts ? langMeta.code : (langMeta.tts_fallback_lang || 'hi-IN');
   const speaker = normalizeSpeaker(requestedSpeaker || langMeta.tts_speaker);
-  const trimmedText = String(text).trim().slice(0, 1200);
+  const trimmedText = cleanTextForSpeech(text, 1200);
+  if (!trimmedText) return { audio_base64: null, tts_fallback: true, cache_source: 'none' };
   const cacheKey = makeTtsCacheKey(ttsLang, speaker, trimmedText);
 
   // L1: Memory LRU cache hit
@@ -526,6 +552,20 @@ app.get('/api/authorities/search', async (req, res) => {
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`OSM HTTP ${r.status}`))))
         .then((data) => ({ kind: 'osm', data }))
     );
+
+    // Real Overpass physical offices + Official Govt of India NIC Who's Who directory (from Drive project!)
+    const placeGuess = fullQuery.replace(/\b(municipal|corporation|electricity|police|office|board|pwd|nhai|station|near|nearby|helpline)\b/gi, '').replace(/\s+/g, ' ').trim() || fullQuery;
+    tasks.push(
+      (async () => {
+        const geo = await geocodePlace(placeGuess);
+        if (!geo) return { kind: 'geo_intel', offices: [], officers: [], portal_url: null };
+        const [offices, nic] = await Promise.all([
+          fetchNearbyAuthorityOffices(geo.lat, geo.lng, 8000),
+          fetchRealNicDirectory(geo.district || geo.city || placeGuess)
+        ]);
+        return { kind: 'geo_intel', offices, officers: nic.officers, portal_url: nic.portal_url };
+      })()
+    );
   }
 
   const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(fullQuery)}&format=json&no_html=1&skip_disambig=1`;
@@ -561,6 +601,25 @@ app.get('/api/authorities/search', async (req, res) => {
           lat: item.lat,
           lon: item.lon,
           url: `https://www.openstreetmap.org/?mlat=${encodeURIComponent(item.lat)}&mlon=${encodeURIComponent(item.lon)}#map=16/${encodeURIComponent(item.lat)}/${encodeURIComponent(item.lon)}`
+        });
+      }
+    }
+
+    if (kind === 'geo_intel') {
+      for (const o of (s.value.officers || []).slice(0, 4)) {
+        results.push({
+          source: 'Govt NIC Directory',
+          title: `${o.name} — ${o.role}`,
+          snippet: [o.email ? `Email: ${o.email}` : '', o.phone ? `Phone: ${o.phone}` : ''].filter(Boolean).join(' | ') || 'Official district directory entry',
+          url: o.source_url
+        });
+      }
+      for (const off of (s.value.offices || []).slice(0, 4)) {
+        results.push({
+          source: 'Overpass Office',
+          title: `${off.name} (${off.distance_km} km)`,
+          snippet: [off.category, off.address, off.phone ? `Ph: ${off.phone}` : ''].filter(Boolean).join(' · '),
+          url: off.url
         });
       }
     }
@@ -612,10 +671,12 @@ app.get('/api/authorities/search', async (req, res) => {
     seenTitles.add(key);
     deduped.push(r);
   }
+  const placeSourceRank = (src) =>
+    src === 'Govt NIC Directory' ? 0 : src === 'Overpass Office' ? 1 : src === 'OpenStreetMap' ? 2 : 3;
   const ranked = isPlaceQuery
-    ? deduped.sort((a, b) => (a.source === 'OpenStreetMap' ? -1 : b.source === 'OpenStreetMap' ? 1 : 0))
+    ? deduped.sort((a, b) => placeSourceRank(a.source) - placeSourceRank(b.source))
     : deduped.sort((a, b) => (a.source === 'Wikipedia' ? -1 : b.source === 'Wikipedia' ? 1 : 0));
-  const finalResults = ranked.slice(0, 5);
+  const finalResults = ranked.slice(0, 6);
 
   // Verified static Indian civic helpline match (only for civic queries)
   const matchedDept = classifyByKeywords(fullQuery);
