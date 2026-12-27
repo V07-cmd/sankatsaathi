@@ -41,21 +41,53 @@
     };
   </script>
   <style>
+    :root {
+      --ss-bg: #f4f6fa;
+      --ss-surface: #ffffff;
+      --ss-border: #e2e8f0;
+      --ss-ink: #0b1220;
+      --ss-muted: #556278;
+      --ss-accent: #1d4ed8;
+      --ss-accent-dark: #0f2964;
+    }
     body {
-      background-color: #f8fafc;
+      background-color: var(--ss-bg);
       background-image:
-        radial-gradient(at 0% 0%, rgba(219, 234, 254, 0.55) 0px, transparent 48%),
-        radial-gradient(at 100% 0%, rgba(236, 253, 245, 0.55) 0px, transparent 45%);
-      color: #0f172a;
+        radial-gradient(60rem 36rem at -10% -10%, rgba(29, 78, 216, 0.08) 0%, transparent 60%),
+        radial-gradient(50rem 32rem at 110% -5%, rgba(16, 185, 129, 0.08) 0%, transparent 55%),
+        radial-gradient(40rem 28rem at 50% 105%, rgba(255, 153, 51, 0.05) 0%, transparent 60%);
+      color: var(--ss-ink);
       -webkit-font-smoothing: antialiased;
     }
     .tricolor-bar {
       height: 3px;
-      background: linear-gradient(90deg, #ff9933 0%, #ff9933 33%, #f1f5f9 33%, #f1f5f9 66%, #138808 66%, #138808 100%);
+      background: linear-gradient(90deg, #ff9933 0%, #ff9933 33.3%, #ffffff 33.3%, #ffffff 66.6%, #138808 66.6%, #138808 100%);
+    }
+    .ss-card {
+      background: var(--ss-surface);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 12px 32px -18px rgba(15, 23, 42, 0.14);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .ss-card:hover {
+      border-color: rgba(203, 213, 225, 0.95);
+    }
+    .ss-hero-gradient {
+      background: linear-gradient(125deg, #0b1220 0%, #0f2964 58%, #1e40af 100%);
+    }
+    .ss-input {
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .ss-input:focus {
+      outline: none;
+      border-color: #1d4ed8;
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
+      background-color: #ffffff;
     }
     .dropzone-active {
       border-color: #1d4ed8 !important;
       background-color: #eff6ff !important;
+      transform: scale(1.005);
     }
     .tour-spotlight {
       position: relative;
@@ -161,7 +193,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- Sticky Top Navigation -->
-  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)]">
     <div class="tricolor-bar w-full"></div>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
 
@@ -257,24 +289,34 @@
     <!-- ===================================================================== -->
     <section id="panelReport" class="space-y-6">
 
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-            Speak or snap a civic issue.
-            <span class="text-civic-600">We route it right.</span>
-          </h2>
-          <p class="mt-1.5 text-sm sm:text-base text-slate-600 max-w-2xl">
-            Supports all <strong>22 scheduled Indian languages + English</strong> via Sarvam Saaras STT &amp; <strong>11 expressive Bulbul v3 voices</strong>. Get a formal complaint letter and SLA tracker in seconds.
-          </p>
-        </div>
+      <!-- Elevated Hero Strip -->
+      <div class="ss-hero-gradient rounded-3xl p-5 sm:p-7 text-white shadow-lift relative overflow-hidden">
+        <div class="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-sky-400/15 blur-2xl"></div>
+        <div class="pointer-events-none absolute right-24 -bottom-16 w-48 h-48 rounded-full bg-emerald-400/15 blur-2xl"></div>
 
-        <div class="flex flex-col gap-1.5 shrink-0">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">One-click demo scenarios</span>
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="loadSample('electricity')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">⚡ Live Wire (HI)</button>
-            <button type="button" onclick="loadSample('pwd')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200 hover:bg-orange-100 transition">🛣️ Highway Pothole (BN)</button>
-            <button type="button" onclick="loadSample('municipal')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition">🚰 Drain Leak (TA)</button>
-            <button type="button" onclick="loadSample('traffic')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition">🚦 Dead Signal (EN)</button>
+        <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wide text-sky-200 mb-3">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              22 Scheduled Languages + English · Instant Voice Cache
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+              Speak or snap a civic issue.
+              <span class="text-sky-300">We route it right.</span>
+            </h2>
+            <p class="mt-2 text-sm text-slate-200/90 leading-relaxed">
+              Transcribed with Sarvam Saaras STT, classified by SLA-backed routing rules, and confirmed aloud with cached Bulbul v3 voice playback.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2 shrink-0 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-sky-200">Quick demo scenarios</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="loadSample('electricity')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-amber-400/25 text-amber-100 border border-amber-300/30 transition text-left">⚡ Live Wire (HI)</button>
+              <button type="button" onclick="loadSample('pwd')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-orange-400/25 text-orange-100 border border-orange-300/30 transition text-left">🛣️ Pothole (BN)</button>
+              <button type="button" onclick="loadSample('municipal')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-emerald-400/25 text-emerald-100 border border-emerald-300/30 transition text-left">🚰 Drain Leak (TA)</button>
+              <button type="button" onclick="loadSample('traffic')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-rose-400/25 text-rose-100 border border-rose-300/30 transition text-left">🚦 Dead Signal (EN)</button>
+            </div>
           </div>
         </div>
       </div>
@@ -282,7 +324,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Left Column: Citizen Submission Form -->
-        <form id="reportForm" onsubmit="handleReportSubmit(event)" class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+        <form id="reportForm" onsubmit="handleReportSubmit(event)" class="lg:col-span-6 ss-card rounded-3xl overflow-hidden">
           <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-civic-50 text-civic-700 flex items-center justify-center text-xs font-extrabold">1</span>
@@ -439,7 +481,7 @@
         <!-- Right Column: Routing Matrix / Pipeline Progress / Result Card -->
         <div class="lg:col-span-6 space-y-5">
 
-          <div id="routingMatrixCard" class="bg-white rounded-2xl border border-slate-200 shadow-card overflow-hidden">
+          <div id="routingMatrixCard" class="ss-card rounded-3xl overflow-hidden">
             <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <h3 class="text-sm font-bold text-slate-900">Smart 4-Department Routing Matrix</h3>
@@ -978,6 +1020,205 @@
     let tutorialStep = -1; // -1 = language picker, 0..4 = 5 motion steps
     let tutorialAudio = null;
     let tutorialAudioState = 'idle'; // 'idle' | 'loading' | 'playing' | 'paused'
+    let tutorialCacheSource = null; // 'memory' | 'idb' | 'server-memory' | 'server-disk' | 'deduped' | 'miss' | null
+
+    // -----------------------------------------------------------------------
+    // Client-Side Voice Model Cache (L1 Memory LRU + L2 IndexedDB + Prefetch)
+    // -----------------------------------------------------------------------
+    const VOICE_CACHE_DB = 'sankatsaathi_voice_cache_v1';
+    const VOICE_CACHE_STORE = 'audio';
+    const VOICE_CACHE_MEM_MAX = 80;
+    const VOICE_CACHE_TTL_MS = 7 * 24 * 3600 * 1000;
+    const voiceMemCache = new Map();
+    const voiceInFlight = new Map();
+    let voiceCacheDbPromise = null;
+    let speechVoicesCache = [];
+    let speechVoicesReadyPromise = null;
+
+    function openVoiceCacheDb() {
+      if (voiceCacheDbPromise) return voiceCacheDbPromise;
+      if (typeof indexedDB === 'undefined') {
+        voiceCacheDbPromise = Promise.resolve(null);
+        return voiceCacheDbPromise;
+      }
+      voiceCacheDbPromise = new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(VOICE_CACHE_DB, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(VOICE_CACHE_STORE)) {
+              db.createObjectStore(VOICE_CACHE_STORE, { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+      return voiceCacheDbPromise;
+    }
+
+    function makeVoiceCacheKey(text, langCode, speaker) {
+      return `v1|${String(langCode || 'hi-IN').trim()}|${String(speaker || 'shubh').trim().toLowerCase()}|${String(text || '').trim().slice(0, 1200)}`;
+    }
+
+    function readVoiceMem(key) {
+      if (!voiceMemCache.has(key)) return null;
+      const entry = voiceMemCache.get(key);
+      if (Date.now() - entry.savedAt > VOICE_CACHE_TTL_MS) {
+        voiceMemCache.delete(key);
+        return null;
+      }
+      voiceMemCache.delete(key);
+      voiceMemCache.set(key, entry);
+      return entry;
+    }
+
+    function writeVoiceMem(key, entry) {
+      if (voiceMemCache.has(key)) voiceMemCache.delete(key);
+      else if (voiceMemCache.size >= VOICE_CACHE_MEM_MAX) {
+        voiceMemCache.delete(voiceMemCache.keys().next().value);
+      }
+      voiceMemCache.set(key, entry);
+    }
+
+    async function readVoiceIdb(key) {
+      const db = await openVoiceCacheDb();
+      if (!db) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(VOICE_CACHE_STORE, 'readonly');
+          const req = tx.objectStore(VOICE_CACHE_STORE).get(key);
+          req.onsuccess = () => {
+            const val = req.result;
+            if (!val || !val.audio_base64 || Date.now() - (val.savedAt || 0) > VOICE_CACHE_TTL_MS) {
+              resolve(null);
+              return;
+            }
+            writeVoiceMem(key, val);
+            resolve(val);
+          };
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function writeVoiceIdb(key, data) {
+      const entry = {
+        key,
+        audio_base64: data.audio_base64,
+        audio_mime: data.audio_mime || 'audio/wav',
+        speaker: data.speaker || selectedSpeaker,
+        language_code_used: data.language_code_used || selectedLanguage,
+        savedAt: Date.now()
+      };
+      writeVoiceMem(key, entry);
+      const db = await openVoiceCacheDb();
+      if (!db) return;
+      try {
+        const tx = db.transaction(VOICE_CACHE_STORE, 'readwrite');
+        tx.objectStore(VOICE_CACHE_STORE).put(entry);
+      } catch {}
+    }
+
+    async function fetchTtsWithCache(text, langCode, speaker = selectedSpeaker) {
+      const cleanText = String(text || '').trim();
+      if (!cleanText) return null;
+      const key = makeVoiceCacheKey(cleanText, langCode, speaker);
+
+      // L1: Instant in-memory hit
+      const mem = readVoiceMem(key);
+      if (mem) return { ...mem, source: 'memory' };
+
+      // L2: Persistent IndexedDB hit (instant across reloads!)
+      const idb = await readVoiceIdb(key);
+      if (idb) return { ...idb, source: 'idb' };
+
+      // In-flight request dedupe
+      if (voiceInFlight.has(key)) {
+        const shared = await voiceInFlight.get(key);
+        return shared ? { ...shared, source: 'deduped' } : null;
+      }
+
+      const reqPromise = (async () => {
+        try {
+          const resp = await fetch(`${API_BASE}/api/tts`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: cleanText, language_code: langCode, speaker })
+          });
+          if (!resp.ok) return null;
+          const data = await resp.json();
+          if (!data?.audio_base64) return null;
+          await writeVoiceIdb(key, data);
+          const srv = String(data.cache_source || 'miss').toLowerCase();
+          return {
+            audio_base64: data.audio_base64,
+            audio_mime: data.audio_mime || 'audio/wav',
+            source: srv === 'memory' ? 'server-memory' : srv === 'disk' ? 'server-disk' : srv === 'deduped' ? 'deduped' : 'miss'
+          };
+        } catch {
+          return null;
+        } finally {
+          voiceInFlight.delete(key);
+        }
+      })();
+
+      voiceInFlight.set(key, reqPromise);
+      return reqPromise;
+    }
+
+    function prefetchTutorialVoices(langCode, startIdx = 0) {
+      if (!USE_LIVE_API) return;
+      const { steps, voiceLang } = getTutorialStepsForLang(langCode);
+      const upcoming = steps.slice(startIdx, startIdx + 3).map((s) => ({
+        text: `${s.title}. ${s.text}`,
+        language_code: voiceLang,
+        speaker: selectedSpeaker
+      }));
+      // Warm client cache sequentially in background (low contention)
+      (async () => {
+        for (const item of upcoming) {
+          const key = makeVoiceCacheKey(item.text, item.language_code, item.speaker);
+          if (voiceMemCache.has(key)) continue;
+          const existing = await readVoiceIdb(key);
+          if (existing) continue;
+          await fetchTtsWithCache(item.text, item.language_code, item.speaker);
+        }
+      })();
+    }
+
+    function ensureSpeechVoicesReady() {
+      if (!('speechSynthesis' in window)) return Promise.resolve([]);
+      if (speechVoicesCache.length) return Promise.resolve(speechVoicesCache);
+      if (speechVoicesReadyPromise) return speechVoicesReadyPromise;
+
+      speechVoicesReadyPromise = new Promise((resolve) => {
+        const current = window.speechSynthesis.getVoices();
+        if (current && current.length) {
+          speechVoicesCache = current;
+          resolve(current);
+          return;
+        }
+        const finish = () => {
+          speechVoicesCache = window.speechSynthesis.getVoices() || [];
+          resolve(speechVoicesCache);
+        };
+        window.speechSynthesis.addEventListener('voiceschanged', finish, { once: true });
+        setTimeout(finish, 900);
+      });
+      return speechVoicesReadyPromise;
+    }
+
+    function formatCacheSourceBadge(source) {
+      if (source === 'memory' || source === 'idb') return 'Instant Cache';
+      if (source === 'server-memory' || source === 'server-disk') return 'Server Cache';
+      if (source === 'deduped') return 'Shared Load';
+      return '';
+    }
 
     // -----------------------------------------------------------------------
     // Helpers
@@ -1353,17 +1594,18 @@ Concerned Citizen
       if (!eq || !status || !playBtn) return;
 
       eq.classList.toggle('eq-paused', tutorialAudioState !== 'playing');
+      const cacheBadge = formatCacheSourceBadge(tutorialCacheSource);
       if (tutorialAudioState === 'loading') {
         status.textContent = 'Synthesizing Bulbul v3 voice...';
         playBtn.textContent = 'Loading...';
       } else if (tutorialAudioState === 'playing') {
-        status.textContent = `Bulbul v3 (${selectedSpeaker}) · Speaking`;
+        status.textContent = `Bulbul v3 (${selectedSpeaker}) · Speaking${cacheBadge ? ` · ${cacheBadge}` : ''}`;
         playBtn.textContent = '❚❚ Pause';
       } else if (tutorialAudioState === 'paused') {
         status.textContent = 'Paused';
         playBtn.textContent = '▶ Resume';
       } else {
-        status.textContent = USE_LIVE_API ? `Sarvam Bulbul v3 (${selectedSpeaker}) Ready` : 'Voice Guide Ready (Web Speech fallback)';
+        status.textContent = USE_LIVE_API ? `Sarvam Bulbul v3 (${selectedSpeaker}) · Cached` : 'Voice Guide Ready (Web Speech cached)';
         playBtn.textContent = '▶ Play Voice';
       }
     }
@@ -1375,25 +1617,17 @@ Concerned Citizen
       const step = steps[stepIdx];
       if (!step) return;
       const spokenText = `${step.title}. ${step.text}`;
+      tutorialCacheSource = null;
 
       if (USE_LIVE_API) {
         tutorialAudioState = 'loading';
         updateTutorialVoiceUI();
         try {
-          const resp = await fetch(`${API_BASE}/api/tts`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              text: spokenText,
-              language_code: voiceLang,
-              speaker: selectedSpeaker
-            })
-          });
-          if (!resp.ok) throw new Error('TTS request failed');
-          const data = await resp.json();
+          const cached = await fetchTtsWithCache(spokenText, voiceLang, selectedSpeaker);
           if (!tutorialOpen || tutorialStep !== stepIdx) return; // User navigated away
-          if (data.audio_base64) {
-            tutorialAudio = new Audio(`data:${data.audio_mime || 'audio/wav'};base64,${data.audio_base64}`);
+          if (cached?.audio_base64) {
+            tutorialCacheSource = cached.source;
+            tutorialAudio = new Audio(`data:${cached.audio_mime || 'audio/wav'};base64,${cached.audio_base64}`);
             tutorialAudio.onended = () => {
               tutorialAudioState = 'idle';
               updateTutorialVoiceUI();
@@ -1401,6 +1635,8 @@ Concerned Citizen
             tutorialAudio.onerror = () => speakTutorialFallback(spokenText, voiceLang);
             tutorialAudioState = 'playing';
             updateTutorialVoiceUI();
+            // Prefetch next steps in background so Next Step is instant
+            prefetchTutorialVoices(selectedLanguage, stepIdx + 1);
             await tutorialAudio.play().catch(() => {
               tutorialAudioState = 'paused';
               updateTutorialVoiceUI();
@@ -1414,7 +1650,7 @@ Concerned Citizen
       speakTutorialFallback(spokenText, voiceLang);
     }
 
-    function speakTutorialFallback(text, langCode) {
+    async function speakTutorialFallback(text, langCode) {
       if (!('speechSynthesis' in window)) {
         tutorialAudioState = 'idle';
         updateTutorialVoiceUI();
@@ -1424,7 +1660,7 @@ Concerned Citizen
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = langCode || 'hi-IN';
       utter.rate = 0.96;
-      const voices = window.speechSynthesis.getVoices();
+      const voices = await ensureSpeechVoicesReady();
       const match = voices.find((v) => v.lang.toLowerCase() === utter.lang.toLowerCase()) ||
                     voices.find((v) => v.lang.toLowerCase().startsWith(utter.lang.split('-')[0].toLowerCase()));
       if (match) utter.voice = match;
@@ -1877,21 +2113,17 @@ Concerned Citizen
 
       if (base64Audio) { playB64(base64Audio); return; }
       if (USE_LIVE_API) {
-        try {
-          const r = await fetch(`${API_BASE}/api/tts`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text, language_code: langCode, speaker: selectedSpeaker })
-          });
-          if (r.ok) { const d = await r.json(); if (d.audio_base64) { playB64(d.audio_base64); return; } }
-        } catch {}
+        const cached = await fetchTtsWithCache(text, langCode, selectedSpeaker);
+        if (!isSpeaking || speakingTicketId !== ticketId) return;
+        if (cached?.audio_base64) { playB64(cached.audio_base64); return; }
       }
       speakWithWebSpeech(text, langCode);
     }
 
-    function speakWithWebSpeech(text, langCode) {
+    async function speakWithWebSpeech(text, langCode) {
       if (!('speechSynthesis' in window)) { stopAllSpeech(); showToast('Voice unavailable'); return; }
       const u = new SpeechSynthesisUtterance(text); u.lang = langCode || 'hi-IN'; u.rate = 0.96;
-      const voices = window.speechSynthesis.getVoices();
+      const voices = await ensureSpeechVoicesReady();
       const m = voices.find((v) => v.lang.toLowerCase() === u.lang.toLowerCase()) || voices.find((v) => v.lang.toLowerCase().startsWith(u.lang.split('-')[0].toLowerCase()));
       if (m) u.voice = m;
       u.onend = stopAllSpeech; u.onerror = stopAllSpeech;
@@ -2080,7 +2312,7 @@ Concerned Citizen
       initDropzone();
       updateTabBadges();
       switchTab('report');
-      if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
+      ensureSpeechVoicesReady();
 
       // Auto-enable Live Sarvam API when served from configured server.js
       if (window.location.protocol.startsWith('http')) {
@@ -2091,6 +2323,7 @@ Concerned Citizen
             if (d.sarvam_key_configured) {
               USE_LIVE_API = true;
               syncApiModeUI();
+              prefetchTutorialVoices(selectedLanguage, 0);
             }
           }
         } catch {}
