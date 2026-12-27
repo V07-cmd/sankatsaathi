@@ -640,8 +640,8 @@ app.post(
         '  "urgency_reason": "One concise sentence explaining safety/public impact",',
         '  "issue_summary": "Clean 1-2 sentence English summary of the problem",',
         '  "english_letter": "Complete, submission-ready formal complaint letter addressed to the exact department with Date, Ticket Ref, Subject, Location, factual details, photo-evidence mention if attached, requested action within SLA, and polite sign-off.",',
-        `  "regional_summary": "Clear, reassuring 3-4 sentence summary written in ${langMeta.name} (${langMeta.script} script) explaining which authority received the complaint, the SLA hours, and escalation path.",`,
-        `  "voice_confirmation": "Exactly 1 warm, natural spoken sentence in ${voiceLangMeta.name} (${voiceLangMeta.script} script) confirming ticket ${ticketId} has been routed to the authority and stating the SLA hours."`,
+        `  "regional_summary": "Clear, reassuring 3-4 sentence summary written in ${langMeta.name} (${langMeta.script} script) stating the complaint draft is READY to submit (do NOT claim it was already sent or received by the authority), the target authority, typical SLA hours, and escalation path.",`,
+        `  "voice_confirmation": "Exactly 1 warm, natural spoken sentence in ${voiceLangMeta.name} (${voiceLangMeta.script} script) confirming a draft for ticket ${ticketId} is ready for submission to the authority (do NOT say it was already sent or received)."`,
         '}'
       ].join('\n');
 
@@ -669,21 +669,34 @@ app.post(
 
       const voiceConfirmation =
         (llmResult.voice_confirmation || '').trim() ||
-        `Your complaint ${ticketId} has been routed to ${matchedDept.short_name} with a ${matchedDept.sla_hours}-hour SLA.`;
+        `Your complaint draft ${ticketId} is ready to submit to ${matchedDept.short_name}. Typical SLA is ${matchedDept.sla_hours} hours.`;
 
       // Step 3: Spoken confirmation (Sarvam Bulbul v3 TTS)
       const ttsResult = await callSarvamTTS(voiceConfirmation, voiceLangMeta.code, speaker);
 
+      const isElectricalHazard = /\b(spark|sparking|fire|smoke|live wire|hanging wire|snapped wire|bare wire|shock|electrocution|short circuit|transformer|fallen pole)\b/i.test(combinedComplaint)
+        || /(चिंगारी|नंगी तार|आग|स्पार्क|খোলা তার|আগুন)/.test(combinedComplaint);
+      const isEmergencyHazard = isElectricalHazard
+        || /\b(sinkhole|cave-in|bridge crack|collapsed|ambulance|emergency lane|accident)\b/i.test(combinedComplaint);
+
       return res.json({
         ticket_id: ticketId,
         created_at: createdAt,
-        status: 'Submitted',
+        status: 'Draft Ready',
         language_code: languageCode,
         detected_language_code: detectedLanguage,
         location,
         raw_text: rawText,
         transcript: sttTranscript,
         has_photo: Boolean(photoFile),
+        safety_alert: isEmergencyHazard ? {
+          level: 'critical',
+          is_electrical: isElectricalHazard,
+          message: isElectricalHazard
+            ? 'Stay away. Call 112 (Emergency) or 1912 (Power Faults) immediately.'
+            : 'Stay clear of the hazard. Call 112 (Emergency) immediately.',
+          helplines: isElectricalHazard ? ['112', '1912'] : ['112']
+        } : null,
         department_id: matchedDept.id,
         routed_authority: {
           id: matchedDept.id,
@@ -769,8 +782,8 @@ app.post('/api/escalate', async (req, res) => {
       '{',
       '  "escalation_subject": "Formal escalation subject line citing ticket ID and SLA breach",',
       '  "escalation_letter": "Complete, firm escalation notice addressed to the higher authority with Date, Escalation Ref, Original Ticket ID, SLA Breach summary, concise factual timeline, formal request for urgent intervention and accountability within 12 hours, and sign-off.",',
-      `  "regional_escalation_summary": "2-3 clear sentences in ${langMeta.name} (${langMeta.script} script) confirming the escalation notice has been drafted for the higher authority due to the ${resolvedSla}-hour SLA breach.",`,
-      `  "voice_confirmation": "1 short spoken sentence in ${voiceLangMeta.name} (${voiceLangMeta.script} script) confirming ticket ${ticket_id} has been escalated to the higher authority."`,
+      `  "regional_escalation_summary": "2-3 clear sentences in ${langMeta.name} (${langMeta.script} script) confirming the escalation notice DRAFT is ready to send to the higher authority due to the ${resolvedSla}-hour SLA breach (do NOT claim it was already sent).",`,
+      `  "voice_confirmation": "1 short spoken sentence in ${voiceLangMeta.name} (${voiceLangMeta.script} script) confirming an escalation draft for ticket ${ticket_id} is ready for the higher authority."`,
       '}'
     ].join('\n');
 

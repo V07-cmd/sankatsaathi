@@ -284,6 +284,28 @@
       <button onclick="hideModeAlert()" class="text-rose-500 hover:text-rose-700 font-bold text-lg leading-none px-1">&times;</button>
     </div>
 
+    <!-- Immediate Emergency Life-Safety Banner (shown BEFORE any ticket draft) -->
+    <div id="emergencySafetyBanner" class="hidden mb-5 rounded-2xl border-2 border-red-500 bg-red-600 text-white px-5 py-4 shadow-lift animate-in" role="alert">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-xl" aria-hidden="true">⚠️</div>
+          <div>
+            <p class="text-[11px] font-extrabold uppercase tracking-widest text-red-100">Immediate Safety Warning</p>
+            <p id="emergencySafetyText" class="text-base sm:text-lg font-extrabold leading-snug mt-0.5">
+              Stay away. Call 112, or 1912 for power faults.
+            </p>
+            <p class="text-xs text-red-100 mt-1">
+              SankatSaathi prepares complaint drafts only — it does <strong>not</strong> send reports automatically. Do not wait for a ticket during an emergency.
+            </p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="tel:112" class="px-4 py-2 rounded-xl bg-white text-red-700 hover:bg-red-50 font-extrabold text-xs shadow-sm transition">Call 112 (Emergency)</a>
+          <a id="emergencyPowerCallBtn" href="tel:1912" class="px-4 py-2 rounded-xl bg-amber-300 text-slate-900 hover:bg-amber-200 font-extrabold text-xs shadow-sm transition">Call 1912 (Power)</a>
+        </div>
+      </div>
+    </div>
+
     <!-- ===================================================================== -->
     <!-- TAB 1: REPORT ISSUE                                                   -->
     <!-- ===================================================================== -->
@@ -642,6 +664,34 @@
   <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lift flex items-center gap-2 animate-in">
     <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
     <span id="toastText"></span>
+  </div>
+
+  <!-- Developer Console Button & Drawer (Ctrl+Shift+D) -->
+  <button
+    type="button"
+    id="devConsoleToggle"
+    onclick="toggleDevConsole()"
+    title="Open Developer Console (Ctrl+Shift+D)"
+    class="fixed bottom-5 left-5 z-40 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-900 text-emerald-400 border border-slate-700 font-mono text-xs font-bold shadow-lift flex items-center gap-2 transition"
+  >
+    <span>&gt;_</span>
+    <span class="hidden sm:inline text-slate-200">Console</span>
+  </button>
+
+  <div id="devConsoleDrawer" class="hidden fixed bottom-16 left-5 z-50 w-[min(92vw,460px)] rounded-2xl bg-slate-950 text-slate-100 border border-slate-700 shadow-2xl overflow-hidden font-mono text-xs animate-in">
+    <div class="px-3.5 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center justify-between">
+      <span class="font-bold text-emerald-400">SankatSaathi Dev Console</span>
+      <div class="flex items-center gap-2">
+        <span class="text-[10px] text-slate-400">Ctrl+Shift+D</span>
+        <button type="button" onclick="toggleDevConsole()" class="text-slate-400 hover:text-white font-bold px-1">&times;</button>
+      </div>
+    </div>
+    <div id="devConsoleOutput" class="p-3 h-52 overflow-y-auto space-y-1.5 leading-relaxed text-slate-200"></div>
+    <form onsubmit="runDevCommand(event)" class="flex items-center gap-2 px-3 py-2 border-t border-slate-800 bg-slate-900/80">
+      <span class="text-emerald-400 font-bold">$</span>
+      <input id="devConsoleInput" type="text" autocomplete="off" placeholder="Type help, cache, clear-cache, health, tickets, safety" class="flex-1 bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none text-xs" />
+      <button type="submit" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold">Run</button>
+    </form>
   </div>
 
   <!-- ======================================================================= -->
@@ -1255,6 +1305,119 @@
       document.getElementById('modeAlertBanner').classList.remove('hidden');
     }
     function hideModeAlert() { document.getElementById('modeAlertBanner').classList.add('hidden'); }
+
+    function detectSafetyHazard(text) {
+      const s = String(text || '');
+      const isElectrical = /\b(spark|sparking|fire|smoke|live wire|hanging wire|snapped wire|bare wire|shock|electrocution|short circuit|transformer|fallen pole)\b/i.test(s)
+        || /(चिंगारी|नंगी तार|आग|स्पार्क|খোলা তার|আগুন|மின்சாரம்|டிரான்ஸ்பார்மர்)/.test(s);
+      const isEmergency = isElectrical
+        || /\b(sinkhole|cave-in|bridge crack|collapsed|ambulance|emergency lane|accident)\b/i.test(s);
+      if (!isEmergency) return null;
+      return {
+        is_electrical: isElectrical,
+        message: isElectrical
+          ? 'Stay away. Call 112 (Emergency) or 1912 (Power Faults) immediately.'
+          : 'Stay clear of the hazard. Call 112 (Emergency) immediately.'
+      };
+    }
+
+    function updateSafetyBanner(textOrAlert) {
+      const banner = document.getElementById('emergencySafetyBanner');
+      if (!banner) return;
+      const alert = (textOrAlert && typeof textOrAlert === 'object') ? textOrAlert : detectSafetyHazard(textOrAlert);
+      if (!alert) {
+        banner.classList.add('hidden');
+        return;
+      }
+      document.getElementById('emergencySafetyText').textContent = alert.message;
+      const powerBtn = document.getElementById('emergencyPowerCallBtn');
+      if (powerBtn) powerBtn.classList.toggle('hidden', !alert.is_electrical);
+      banner.classList.remove('hidden');
+    }
+
+    // Developer Console (Ctrl+Shift+D) — clean, transparent debug & cache inspection
+    function devLog(line, color = 'text-slate-200') {
+      const out = document.getElementById('devConsoleOutput');
+      if (!out) return;
+      const div = document.createElement('div');
+      div.className = `whitespace-pre-wrap break-words ${color}`;
+      div.textContent = line;
+      out.appendChild(div);
+      out.scrollTop = out.scrollHeight;
+    }
+
+    function toggleDevConsole() {
+      const drawer = document.getElementById('devConsoleDrawer');
+      if (!drawer) return;
+      const opening = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !opening);
+      if (opening) {
+        const out = document.getElementById('devConsoleOutput');
+        if (out && !out.children.length) {
+          devLog('SankatSaathi Dev Console ready. Type "help" for commands.', 'text-emerald-400');
+        }
+        setTimeout(() => document.getElementById('devConsoleInput')?.focus(), 50);
+      }
+    }
+
+    async function runDevCommand(e) {
+      e.preventDefault();
+      const input = document.getElementById('devConsoleInput');
+      const cmd = (input?.value || '').trim().toLowerCase();
+      if (!cmd) return;
+      input.value = '';
+      devLog(`$ ${cmd}`, 'text-sky-300');
+
+      if (cmd === 'help') {
+        devLog('Commands: help | cache | clear-cache | health | tickets | safety | clear');
+      } else if (cmd === 'clear') {
+        document.getElementById('devConsoleOutput').innerHTML = '';
+      } else if (cmd === 'cache') {
+        devLog(`Client L1 memory entries: ${voiceMemCache.size}`);
+        if (USE_LIVE_API) {
+          try {
+            const r = await fetch(`${API_BASE}/api/tts/cache-stats`);
+            const d = await r.json();
+            devLog(`Server (${d.model}): mem=${d.memory_entries}/${d.memory_max}, disk=${d.disk_entries}/${d.disk_max}, hits(mem=${d.hits_memory}, disk=${d.hits_disk}), misses=${d.misses}, deduped=${d.deduped}`, 'text-emerald-300');
+          } catch (err) {
+            devLog(`Server cache check failed: ${err.message}`, 'text-rose-400');
+          }
+        } else {
+          devLog('Server cache: Mock Mode active (switch to Live Sarvam API to inspect).', 'text-amber-300');
+        }
+      } else if (cmd === 'clear-cache') {
+        voiceMemCache.clear();
+        const db = await openVoiceCacheDb();
+        if (db) {
+          try { db.transaction(VOICE_CACHE_STORE, 'readwrite').objectStore(VOICE_CACHE_STORE).clear(); } catch {}
+        }
+        let srvMsg = '';
+        if (USE_LIVE_API) {
+          try {
+            const r = await fetch(`${API_BASE}/api/tts/cache`, { method: 'DELETE' });
+            const d = await r.json();
+            srvMsg = ` | Server cleared: ${d.cleared_disk_entries} disk entries`;
+          } catch {}
+        }
+        devLog(`Client voice cache cleared.${srvMsg}`, 'text-emerald-300');
+      } else if (cmd === 'health') {
+        try {
+          const r = await fetch(`${API_BASE}/api/health`);
+          const d = await r.json();
+          devLog(JSON.stringify(d, null, 2), 'text-emerald-300');
+        } catch (err) {
+          devLog(`Health check failed: ${err.message}`, 'text-rose-400');
+        }
+      } else if (cmd === 'tickets') {
+        const byDept = tickets.reduce((acc, t) => { acc[t.department_id] = (acc[t.department_id] || 0) + 1; return acc; }, {});
+        devLog(`Total: ${tickets.length} | By dept: ${JSON.stringify(byDept)}`, 'text-emerald-300');
+      } else if (cmd === 'safety') {
+        updateSafetyBanner({ is_electrical: true, message: 'Stay away. Call 112 (Emergency) or 1912 (Power Faults) immediately.' });
+        devLog('Emergency safety banner displayed.', 'text-amber-300');
+      } else {
+        devLog(`Unknown command "${cmd}". Type "help" for available commands.`, 'text-rose-400');
+      }
+    }
 
     function urgencyBadgeClasses(u) {
       u = String(u || '').toLowerCase();
@@ -1894,6 +2057,7 @@ Concerned Citizen
 
     function updateLiveRouteHint() {
       const text = document.getElementById('complaintText').value.trim();
+      updateSafetyBanner(text);
       const hint = document.getElementById('liveRouteHint');
       if (text.length < 5) { hint.textContent = ''; return; }
       const res = classifyComplaintLocally(text);
@@ -2080,9 +2244,10 @@ Concerned Citizen
           };
         }
         tickets.unshift(ticket); saveTickets(); currentResultTicket = ticket; resultLetterTab = 'english';
+        updateSafetyBanner(ticket.safety_alert || (ticket.raw_text + '\n' + (ticket.transcript || '')));
         document.getElementById('pipelineLoader').classList.add('hidden');
         renderResultCard(ticket);
-        showToast(`Routed to ${ticket.routed_authority.short_name} · ${ticket.ticket_id}`);
+        showToast(`Draft ready for ${ticket.routed_authority.short_name} · ${ticket.ticket_id}`);
       } catch (err) {
         document.getElementById('pipelineLoader').classList.add('hidden');
         document.getElementById('routingMatrixCard').classList.remove('hidden');
@@ -2180,6 +2345,9 @@ Concerned Citizen
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${urgencyBadgeClasses(ticket.urgency)}"><span class="w-2 h-2 rounded-full ${urgencyDotClass(ticket.urgency)}"></span>${escapeHtml(ticket.urgency)} Urgency</span>
         </div>
         <div class="p-5 sm:p-6 space-y-4">
+          <div class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+            <strong>Draft only — not yet sent.</strong> Copy or download this notice to submit to the authority portal, or call the helpline directly.
+          </div>
           ${ticket.transcript ? `<div class="rounded-xl bg-civic-50 border border-civic-100 px-3.5 py-2.5 text-xs text-slate-700"><strong class="text-civic-700">Saaras STT:</strong> “${escapeHtml(ticket.transcript)}”</div>` : ''}
           <div class="rounded-xl border ${st.border} ${st.bg} border-l-4 ${st.borderL} p-4">
             <div class="flex items-start justify-between gap-3">
@@ -2329,8 +2497,13 @@ Concerned Citizen
         } catch {}
       }
 
-      // Close modals on Escape key or backdrop click
+      // Close modals on Escape key or backdrop click; Ctrl+Shift+D toggles Dev Console
       document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
+          e.preventDefault();
+          toggleDevConsole();
+          return;
+        }
         if (e.key !== 'Escape') return;
         const langModal = document.getElementById('langModal');
         if (langModal && !langModal.classList.contains('hidden')) {
