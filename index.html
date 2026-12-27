@@ -1471,15 +1471,15 @@
       if (cmd === 'help') {
         devLog('Commands:\n  help                          - show commands\n  search <query>                - zero-LLM grounded live search\n  ai-search <query>             - live search + grounded Sarvam AI ranker\n  authority <place / dept>      - find nearby real civic office\n  search-test                   - run 3-query accuracy check\n  agents [on|off|temp|activity|post|reset]\n  models                        - active & cached voice models\n  cache / clear-cache           - inspect or clear TTS cache\n  health / users / dev-tab      - diagnostics & UI info\n  set-api <url>                 - switch backend URL for session\n  tickets / safety / clear      - stats, banner test, clear');
       } else if (cmd.startsWith('search ') || cmd.startsWith('ai-search ') || cmd.startsWith('authority ')) {
-        const isAi = cmd.startsWith('ai-search ');
+        const isAi = cmd.startsWith('ai-search ') || cmd.startsWith('authority ');
         const isAuth = cmd.startsWith('authority ');
-        const q = rawCmd.slice(isAi ? 10 : isAuth ? 10 : 7).trim();
+        const q = rawCmd.slice(isAi && !isAuth ? 10 : isAuth ? 10 : 7).trim();
         if (!q) {
           devLog('Usage: search <query>  |  ai-search <query>  |  authority <place>', 'text-rose-400');
         } else {
           devLog(`Searching live verified sources${isAi ? ' + Sarvam AI (grounded)' : ''} for "${q}"...`, 'text-slate-400');
           try {
-            const url = `${API_BASE}/api/authorities/search?q=${encodeURIComponent(isAuth ? `${q} office` : q)}${isAi ? '&ai=1' : ''}`;
+            const url = `${API_BASE}/api/authorities/search?q=${encodeURIComponent(isAuth ? `${q} municipal corporation electricity police office` : q)}${isAi ? '&ai=1' : ''}`;
             const r = await fetch(url);
             const d = await r.json();
             if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
