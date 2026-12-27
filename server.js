@@ -626,17 +626,53 @@ app.get('/api/authorities/search', async (req, res) => {
       }
     : null;
 
+  const useAi = req.query.ai === '1' || req.query.ai === 'true';
+  let aiAnswer = null;
+  let aiError = null;
+  if (useAi && finalResults.length > 0 && hasApiKey()) {
+    try {
+      const groundedContext = finalResults.map((r, i) => `[${i + 1}] (${r.source}) ${r.title}: ${r.snippet}`).join('\n');
+      const helplineLine = verifiedHelpline ? `\nVerified Helpline: ${verifiedHelpline.title} — ${verifiedHelpline.snippet}` : '';
+      const llmJson = await callSarvamLLM([
+        {
+          role: 'system',
+          content: 'You are a grounded civic authority assistant for India. Return STRICT JSON ONLY: {"answer": "1-3 concise sentences", "best_index": 1}. Use ONLY the provided sources. Do NOT invent phone numbers, names, addresses, or URLs. If the sources do not clearly list the right authority, state that directly.'
+        },
+        {
+          role: 'user',
+          content: `Query: ${fullQuery}\n\nSources:\n${groundedContext}${helplineLine}`
+        }
+      ], 0.1, 350);
+      if (llmJson?.answer) {
+        aiAnswer = {
+          text: String(llmJson.answer).trim(),
+          best_index: Number(llmJson.best_index) || 1,
+          model: SARVAM_LLM_MODEL,
+          grounded_only: true
+        };
+      }
+    } catch (err) {
+      aiError = err.message || 'AI synthesis unavailable';
+    }
+  } else if (useAi && !hasApiKey()) {
+    aiError = 'SARVAM_API_KEY not configured (showing zero-LLM grounded results).';
+  }
+
   return res.json({
     ok: true,
-    zero_llm: true,
+    zero_llm: !aiAnswer,
     grounded: finalResults.length > 0,
     query: fullQuery,
     query_type: isPlaceQuery ? 'place' : 'general',
     latency_ms: Date.now() - startedAt,
     count: finalResults.length,
-    summary: finalResults.length
-      ? `${finalResults[0].title} (${finalResults[0].source})`
-      : 'No verified live match found (refusing to guess).',
+    summary: aiAnswer
+      ? aiAnswer.text
+      : finalResults.length
+        ? `${finalResults[0].title} (${finalResults[0].source})`
+        : 'No verified live match found (refusing to guess).',
+    ai_answer: aiAnswer,
+    ai_error: aiError || undefined,
     results: finalResults,
     verified_helpline: verifiedHelpline,
     errors: errors.length ? errors : undefined
