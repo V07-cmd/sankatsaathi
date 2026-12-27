@@ -490,6 +490,101 @@ app.get('/api/rules', (req, res) => {
   res.json(routingRules);
 });
 
+// Zero-LLM grounded live search for nearby civic authorities (no hallucinations, source-linked)
+app.get('/api/authorities/search', async (req, res) => {
+  const q = String(req.query.q || '').trim().slice(0, 160);
+  const location = String(req.query.location || '').trim().slice(0, 120);
+  if (!q) {
+    return res.status(400).json({ error: 'Query parameter "q" is required.' });
+  }
+
+  const startedAt = Date.now();
+  const fullQuery = [q, location].filter(Boolean).join(' ');
+  const results = [];
+  const errors = [];
+
+  const nominatimUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&countrycodes=in&q=${encodeURIComponent(fullQuery)}`;
+  const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(fullQuery)}&format=json&no_html=1&skip_disambig=1`;
+
+  const [osmRes, ddgRes] = await Promise.allSettled([
+    fetchWithTimeout(nominatimUrl, {
+      headers: { 'User-Agent': 'SankatSaathi/1.0 (civic complaint router)' }
+    }, 8000).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`OSM HTTP ${r.status}`)))),
+    fetchWithTimeout(ddgUrl, {
+      headers: { 'User-Agent': 'SankatSaathi/1.0 (civic complaint router)' }
+    }, 8000).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`DDG HTTP ${r.status}`))))
+  ]);
+
+  if (osmRes.status === 'fulfilled' && Array.isArray(osmRes.value)) {
+    for (const item of osmRes.value.slice(0, 4)) {
+      if (!item?.display_name) continue;
+      results.push({
+        source: 'OpenStreetMap',
+        title: (item.name || item.display_name.split(',')[0]).trim(),
+        snippet: item.display_name,
+        lat: item.lat,
+        lon: item.lon,
+        url: `https://www.openstreetmap.org/?mlat=${encodeURIComponent(item.lat)}&mlon=${encodeURIComponent(item.lon)}#map=16/${encodeURIComponent(item.lat)}/${encodeURIComponent(item.lon)}`
+      });
+    }
+  } else if (osmRes.status === 'rejected') {
+    errors.push(osmRes.reason?.message || 'OpenStreetMap lookup failed');
+  }
+
+  if (ddgRes.status === 'fulfilled' && ddgRes.value) {
+    const d = ddgRes.value;
+    if (d.AbstractText) {
+      results.push({
+        source: 'DuckDuckGo',
+        title: d.Heading || q,
+        snippet: String(d.AbstractText).slice(0, 260),
+        url: d.AbstractURL || `https://duckduckgo.com/?q=${encodeURIComponent(fullQuery)}`
+      });
+    }
+    if (Array.isArray(d.RelatedTopics)) {
+      for (const topic of d.RelatedTopics) {
+        if (results.length >= 6) break;
+        if (topic?.Text && topic?.FirstURL) {
+          results.push({
+            source: 'DuckDuckGo',
+            title: String(topic.Text).split(' - ')[0].slice(0, 80),
+            snippet: String(topic.Text).slice(0, 200),
+            url: topic.FirstURL
+          });
+        }
+      }
+    }
+  } else if (ddgRes.status === 'rejected') {
+    errors.push(ddgRes.reason?.message || 'DuckDuckGo lookup failed');
+  }
+
+  // Verified static Indian civic helpline match (never fabricated)
+  const matchedDept = classifyByKeywords(fullQuery);
+  const verifiedHelpline = matchedDept.confidence > 0.45
+    ? {
+        source: 'Verified Helpline',
+        title: matchedDept.department.short_name,
+        snippet: `Helpline: ${matchedDept.department.helpline} | SLA: ${matchedDept.department.sla_hours}h | Portal: ${matchedDept.department.portal_hint}`,
+        url: `https://duckduckgo.com/?q=${encodeURIComponent(matchedDept.department.name + ' official portal')}`
+      }
+    : null;
+
+  return res.json({
+    ok: true,
+    zero_llm: true,
+    grounded: results.length > 0,
+    query: fullQuery,
+    latency_ms: Date.now() - startedAt,
+    count: results.length,
+    summary: results.length
+      ? `${results[0].title} (${results[0].source})`
+      : 'No verified live match found (refusing to guess).',
+    results,
+    verified_helpline: verifiedHelpline,
+    errors: errors.length ? errors : undefined
+  });
+});
+
 app.get('/api/tts/cache-stats', (req, res) => {
   res.json({
     model: SARVAM_TTS_MODEL,

@@ -774,7 +774,7 @@
     <div id="devConsoleOutput" class="p-3 h-52 overflow-y-auto space-y-1.5 leading-relaxed text-slate-200"></div>
     <form onsubmit="runDevCommand(event)" class="flex items-center gap-2 px-3 py-2 border-t border-slate-800 bg-slate-900/80">
       <span class="text-emerald-400 font-bold">$</span>
-      <input id="devConsoleInput" type="text" autocomplete="off" placeholder="help | models | users | dev-tab | set-api <url> | cache | health" class="flex-1 bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none text-xs" />
+      <input id="devConsoleInput" type="text" autocomplete="off" placeholder="help | search <query> | search-test | agents | models | cache" class="flex-1 bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none text-xs" />
       <button type="submit" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold">Run</button>
     </form>
   </div>
@@ -1456,7 +1456,45 @@
       devLog(`$ ${rawCmd}`, 'text-sky-300');
 
       if (cmd === 'help') {
-        devLog('Commands:\n  help                          - show commands\n  agents                        - list AI agents & status\n  agents on | off               - toggle AI agent simulation\n  agents temp <0.0-1.5>         - set variation temperature\n  agents activity <low|med|high>- set posting speed\n  agents post                   - trigger one agent action now\n  agents reset                  - reset demo feed & counts\n  models                        - active & cached voice models\n  cache / clear-cache           - inspect or clear TTS cache\n  health / users / dev-tab      - diagnostics & UI info\n  set-api <url>                 - switch backend URL for session\n  tickets / safety / clear      - stats, banner test, clear');
+        devLog('Commands:\n  help                          - show commands\n  search <query>                - zero-LLM grounded live search\n  authority <place / dept>      - find nearby real civic office\n  search-test                   - run 3-query accuracy check\n  agents [on|off|temp|activity|post|reset]\n  models                        - active & cached voice models\n  cache / clear-cache           - inspect or clear TTS cache\n  health / users / dev-tab      - diagnostics & UI info\n  set-api <url>                 - switch backend URL for session\n  tickets / safety / clear      - stats, banner test, clear');
+      } else if (cmd.startsWith('search ') || cmd.startsWith('authority ')) {
+        const isAuth = cmd.startsWith('authority ');
+        const q = rawCmd.slice(isAuth ? 10 : 7).trim();
+        if (!q) {
+          devLog('Usage: search <query>  or  authority <department location>', 'text-rose-400');
+        } else {
+          devLog(`Searching live verified sources for "${q}"...`, 'text-slate-400');
+          try {
+            const r = await fetch(`${API_BASE}/api/authorities/search?q=${encodeURIComponent(isAuth ? `${q} office` : q)}`);
+            const d = await r.json();
+            if (!r.ok) throw new Error(d.error || `HTTP ${r.status}`);
+            devLog(`[${d.latency_ms}ms · zero-LLM · grounded=${d.grounded}] ${d.summary}`, d.grounded ? 'text-emerald-300' : 'text-amber-300');
+            (d.results || []).slice(0, 4).forEach((item, i) => {
+              devLog(`  ${i + 1}. [${item.source}] ${item.title}\n     ${item.snippet}\n     ${item.url}`);
+            });
+            if (d.verified_helpline) {
+              devLog(`  ★ [${d.verified_helpline.source}] ${d.verified_helpline.title}: ${d.verified_helpline.snippet}`, 'text-sky-300');
+            }
+          } catch (err) {
+            devLog(`Live search unavailable: ${err.message} (make sure server.js is running).`, 'text-rose-400');
+          }
+        }
+      } else if (cmd === 'search-test') {
+        const probes = [
+          'police station Salt Lake Kolkata',
+          'municipal corporation Noida',
+          'electricity transformer helpline India'
+        ];
+        devLog('Running 3-query zero-LLM grounded accuracy test...', 'text-sky-300');
+        for (const p of probes) {
+          try {
+            const r = await fetch(`${API_BASE}/api/authorities/search?q=${encodeURIComponent(p)}`);
+            const d = await r.json();
+            devLog(`  • "${p}" → ${d.count} live hit(s) in ${d.latency_ms}ms | top: ${d.summary}`, d.grounded ? 'text-emerald-300' : 'text-amber-300');
+          } catch (err) {
+            devLog(`  • "${p}" → ERROR: ${err.message}`, 'text-rose-400');
+          }
+        }
       } else if (cmd === 'clear') {
         document.getElementById('devConsoleOutput').innerHTML = '';
       } else if (cmd === 'agents') {
