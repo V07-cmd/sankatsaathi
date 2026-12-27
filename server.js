@@ -1,8 +1,8 @@
 'use strict';
 
-require('dotenv').config();
 const fs = require('fs');
 const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const crypto = require('crypto');
 const express = require('express');
 const cors = require('cors');
@@ -12,24 +12,30 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 // ---------------------------------------------------------------------------
-// Configuration & Routing Matrix
+// Configuration & Routing Matrix (Verified live Sarvam AI models)
 // ---------------------------------------------------------------------------
 const SARVAM_BASE_URL = (process.env.SARVAM_BASE_URL || 'https://api.sarvam.ai').replace(/\/$/, '');
 const SARVAM_API_KEY = (process.env.SARVAM_API_KEY || '').trim();
-const SARVAM_STT_MODEL = process.env.SARVAM_STT_MODEL || 'saaras:v1';
-const SARVAM_LLM_MODEL = process.env.SARVAM_LLM_MODEL || 'sarvam-m';
-const SARVAM_TTS_MODEL = process.env.SARVAM_TTS_MODEL || 'bulbul:v1';
-const SARVAM_TTS_SPEAKER = process.env.SARVAM_TTS_SPEAKER || 'meera';
+const SARVAM_STT_MODEL = process.env.SARVAM_STT_MODEL || 'saaras:v3';
+const SARVAM_LLM_MODEL = process.env.SARVAM_LLM_MODEL || 'sarvam-105b-conversations';
+const SARVAM_TTS_MODEL = process.env.SARVAM_TTS_MODEL || 'bulbul:v3';
+const SARVAM_TTS_SPEAKER = process.env.SARVAM_TTS_SPEAKER || 'shubh';
+
+const ALLOWED_BULBUL_SPEAKERS = new Set([
+  'shubh', 'ritu', 'priya', 'neha', 'rahul', 'pooja', 'rohan', 'simran',
+  'kavya', 'amit', 'dev', 'ishita', 'shreya', 'ratan', 'varun', 'manan',
+  'sumit', 'roopa', 'kabir', 'aayan', 'ashutosh', 'advait', 'anushka',
+  'abhilash', 'manisha', 'vidya', 'arya', 'karun', 'hitesh', 'aditya'
+]);
 
 const ROUTING_RULES_PATH = path.join(__dirname, 'routing_rules.json');
 const routingRules = JSON.parse(fs.readFileSync(ROUTING_RULES_PATH, 'utf8'));
 const departmentById = new Map(routingRules.departments.map((d) => [d.id, d]));
+const languageByCode = new Map(routingRules.supported_languages.map((l) => [l.code, l]));
 
-const LANGUAGE_MAP = {
-  'hi-IN': { name: 'Hindi / Hinglish', scriptHint: 'Devanagari or easy Hindi' },
-  'bn-IN': { name: 'Bengali', scriptHint: 'Bengali script (বাংলা)' },
-  'en-IN': { name: 'English (India)', scriptHint: 'Clear Indian English' }
-};
+// In-memory LRU-like cache for Bulbul TTS audio (instant tutorial replay!)
+const ttsCache = new Map();
+const TTS_CACHE_MAX = 150;
 
 // ---------------------------------------------------------------------------
 // Middleware
@@ -47,8 +53,12 @@ const upload = multer({
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+function hasApiKey() {
+  return Boolean(SARVAM_API_KEY && SARVAM_API_KEY !== 'your_sarvam_api_subscription_key_here');
+}
+
 function ensureApiKey() {
-  if (!SARVAM_API_KEY || SARVAM_API_KEY === 'your_sarvam_api_subscription_key_here') {
+  if (!hasApiKey()) {
     const err = new Error('SARVAM_API_KEY is not configured. Add it to your .env file to use Live API mode.');
     err.statusCode = 503;
     throw err;
@@ -61,15 +71,23 @@ function generateTicketId() {
   return `SS-${year}-${suffix}`;
 }
 
+function getLanguageMeta(code) {
+  return languageByCode.get(code) || languageByCode.get('hi-IN') || routingRules.supported_languages[0];
+}
+
 function normalizeLanguageCode(code) {
-  return LANGUAGE_MAP[code] ? code : 'hi-IN';
+  return getLanguageMeta(code).code;
+}
+
+function normalizeSpeaker(speaker) {
+  const s = String(speaker || '').trim().toLowerCase();
+  return ALLOWED_BULBUL_SPEAKERS.has(s) ? s : SARVAM_TTS_SPEAKER;
 }
 
 function extractJsonObject(rawText) {
   if (!rawText || typeof rawText !== 'string') {
     throw new Error('LLM returned an empty response.');
   }
-  // Strip optional reasoning blocks (<think>...</think>) or markdown code fences
   const cleaned = rawText
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
     .replace(/```(?:json)?\s*/gi, '')
@@ -145,21 +163,39 @@ async function parseErrorBody(response) {
   }
 }
 
+function cacheTtsResult(key, value) {
+  if (ttsCache.size >= TTS_CACHE_MAX) {
+    const firstKey = ttsCache.keys().next().value;
+    ttsCache.delete(firstKey);
+  }
+  ttsCache.set(key, value);
+}
+
 // ---------------------------------------------------------------------------
 // Sarvam AI API Clients
 // ---------------------------------------------------------------------------
-async function callSarvamSTT(audioFile, locationHint) {
+async function callSarvamSTT(audioFile, locationHint, languageCode) {
   const formData = new FormData();
   const mimeType = audioFile.mimetype || 'audio/webm';
   const ext = mimeType.includes('wav') ? 'wav' : mimeType.includes('ogg') ? 'ogg' : mimeType.includes('mp3') ? 'mp3' : 'webm';
   const filename = audioFile.originalname || `complaint.${ext}`;
   formData.append('file', new Blob([audioFile.buffer], { type: mimeType }), filename);
   formData.append('model', SARVAM_STT_MODEL);
-  if (locationHint) {
+
+  // saaras:v3 / saaras:v4 use /speech-to-text with mode=translate; legacy v1/v2.5 use /speech-to-text-translate
+  const isLegacyTranslate = SARVAM_STT_MODEL === 'saaras:v1' || SARVAM_STT_MODEL === 'saaras:v2.5';
+  const endpoint = isLegacyTranslate ? '/speech-to-text-translate' : '/speech-to-text';
+
+  if (!isLegacyTranslate) {
+    formData.append('mode', 'translate');
+    if (languageCode) {
+      formData.append('language_code', languageCode);
+    }
+  } else if (locationHint) {
     formData.append('prompt', `Indian civic complaint near ${locationHint}.`);
   }
 
-  const response = await fetch(`${SARVAM_BASE_URL}/speech-to-text-translate`, {
+  const response = await fetch(`${SARVAM_BASE_URL}${endpoint}`, {
     method: 'POST',
     headers: { 'api-subscription-key': SARVAM_API_KEY },
     body: formData
@@ -175,11 +211,11 @@ async function callSarvamSTT(audioFile, locationHint) {
   const data = await response.json();
   return {
     transcript: (data.transcript || '').trim(),
-    detected_language_code: data.language_code || null
+    detected_language_code: data.language_code || languageCode || null
   };
 }
 
-async function callSarvamLLM(messages, temperature = 0.2, maxTokens = 1400) {
+async function callSarvamLLM(messages, temperature = 0.2, maxTokens = 1600) {
   const response = await fetch(`${SARVAM_BASE_URL}/v1/chat/completions`, {
     method: 'POST',
     headers: {
@@ -206,17 +242,36 @@ async function callSarvamLLM(messages, temperature = 0.2, maxTokens = 1400) {
   return extractJsonObject(content);
 }
 
-async function callSarvamTTS(text, languageCode) {
+async function callSarvamTTS(text, requestedLangCode, requestedSpeaker) {
   if (!text) return { audio_base64: null, tts_fallback: true };
 
-  const speaker = routingRules.supported_languages.find((l) => l.code === languageCode)?.tts_speaker || SARVAM_TTS_SPEAKER;
-  const payload = {
-    inputs: [text.slice(0, 480)],
-    target_language_code: languageCode,
-    speaker,
-    model: SARVAM_TTS_MODEL,
-    enable_preprocessing: true
-  };
+  const langMeta = getLanguageMeta(requestedLangCode);
+  // If language doesn't have GA Bulbul voice, use configured fallback language (e.g., hi-IN / bn-IN / mr-IN)
+  const ttsLang = langMeta.bulbul_tts ? langMeta.code : (langMeta.tts_fallback_lang || 'hi-IN');
+  const speaker = normalizeSpeaker(requestedSpeaker || langMeta.tts_speaker);
+  const trimmedText = String(text).trim().slice(0, 1200);
+  const cacheKey = `${ttsLang}|${speaker}|${trimmedText}`;
+
+  if (ttsCache.has(cacheKey)) {
+    const cached = ttsCache.get(cacheKey);
+    return { ...cached, cached: true };
+  }
+
+  const payload =
+    SARVAM_TTS_MODEL === 'bulbul:v3' || SARVAM_TTS_MODEL === 'bulbul:v4-flash'
+      ? {
+          text: trimmedText,
+          target_language_code: ttsLang,
+          speaker,
+          model: SARVAM_TTS_MODEL
+        }
+      : {
+          inputs: [trimmedText.slice(0, 480)],
+          target_language_code: ttsLang,
+          speaker,
+          model: SARVAM_TTS_MODEL,
+          enable_preprocessing: true
+        };
 
   try {
     const response = await fetch(`${SARVAM_BASE_URL}/text-to-speech`, {
@@ -230,20 +285,30 @@ async function callSarvamTTS(text, languageCode) {
 
     if (!response.ok) {
       const detail = await parseErrorBody(response);
-      console.warn(`[Sarvam TTS Warning] ${response.status}: ${detail}`);
-      return { audio_base64: null, tts_fallback: true, tts_error: detail };
+      console.warn(`[Sarvam TTS Warning] ${ttsLang}/${speaker} ${response.status}: ${detail}`);
+      return { audio_base64: null, tts_fallback: true, tts_error: detail, language_code_used: ttsLang };
     }
 
     const data = await response.json();
     const audioBase64 = Array.isArray(data.audios) ? data.audios[0] : data.audio || null;
-    return {
+    const result = {
       audio_base64: audioBase64,
       audio_mime: 'audio/wav',
-      tts_fallback: !audioBase64
+      language_code_used: ttsLang,
+      language_fallback_used: ttsLang !== langMeta.code,
+      speaker,
+      model: SARVAM_TTS_MODEL,
+      tts_fallback: !audioBase64,
+      cached: false
     };
+
+    if (audioBase64) {
+      cacheTtsResult(cacheKey, result);
+    }
+    return result;
   } catch (err) {
     console.warn(`[Sarvam TTS Warning] ${err.message}`);
-    return { audio_base64: null, tts_fallback: true, tts_error: err.message };
+    return { audio_base64: null, tts_fallback: true, tts_error: err.message, language_code_used: ttsLang };
   }
 }
 
@@ -251,21 +316,50 @@ async function callSarvamTTS(text, languageCode) {
 // API Routes
 // ---------------------------------------------------------------------------
 app.get('/api/health', (req, res) => {
+  const bulbulCount = routingRules.supported_languages.filter((l) => l.bulbul_tts).length;
   res.json({
     ok: true,
     service: 'SankatSaathi API',
-    sarvam_key_configured: Boolean(SARVAM_API_KEY && SARVAM_API_KEY !== 'your_sarvam_api_subscription_key_here'),
+    sarvam_key_configured: hasApiKey(),
     models: {
       stt: SARVAM_STT_MODEL,
       llm: SARVAM_LLM_MODEL,
-      tts: SARVAM_TTS_MODEL
+      tts: SARVAM_TTS_MODEL,
+      tts_speaker: SARVAM_TTS_SPEAKER
     },
+    supported_languages_count: routingRules.supported_languages.length,
+    bulbul_tts_languages_count: bulbulCount,
     departments: routingRules.departments.length
   });
 });
 
 app.get('/api/rules', (req, res) => {
   res.json(routingRules);
+});
+
+// Dedicated Bulbul TTS endpoint (powers the Motion-Graphical Voice Tutorial & replays)
+app.post('/api/tts', async (req, res) => {
+  try {
+    ensureApiKey();
+    const { text, language_code, speaker } = req.body || {};
+    if (!text || !String(text).trim()) {
+      return res.status(400).json({ error: 'text is required for TTS synthesis.' });
+    }
+    const ttsResult = await callSarvamTTS(text, language_code || 'hi-IN', speaker);
+    if (!ttsResult.audio_base64) {
+      return res.status(502).json({
+        error: ttsResult.tts_error || 'Bulbul TTS did not return audio.',
+        tts_fallback: true
+      });
+    }
+    return res.json(ttsResult);
+  } catch (err) {
+    console.error('[POST /api/tts Error]', err);
+    return res.status(err.statusCode || 500).json({
+      error: err.message || 'TTS error.',
+      tts_fallback: true
+    });
+  }
 });
 
 app.post(
@@ -283,7 +377,8 @@ app.post(
       const rawText = (req.body.text || '').trim();
       const location = (req.body.location || '').trim() || 'Location not specified';
       const languageCode = normalizeLanguageCode(req.body.language_code);
-      const langMeta = LANGUAGE_MAP[languageCode];
+      const speaker = normalizeSpeaker(req.body.speaker);
+      const langMeta = getLanguageMeta(languageCode);
 
       if (!audioFile && !rawText) {
         return res.status(400).json({
@@ -291,11 +386,11 @@ app.post(
         });
       }
 
-      // Step 1: Voice → Text / Translation (Sarvam Saaras STT)
+      // Step 1: Voice → Text / Translation (Sarvam Saaras STT across 23 languages)
       let sttTranscript = '';
       let detectedLanguage = null;
       if (audioFile) {
-        const sttResult = await callSarvamSTT(audioFile, location);
+        const sttResult = await callSarvamSTT(audioFile, location, languageCode);
         sttTranscript = sttResult.transcript;
         detectedLanguage = sttResult.detected_language_code;
       }
@@ -307,7 +402,7 @@ app.post(
         });
       }
 
-      // Step 2: Classify, route & draft formal complaint (Sarvam LLM sarvam-m)
+      // Step 2: Classify, route & draft formal complaint (Sarvam LLM)
       const ticketId = generateTicketId();
       const createdAt = new Date().toISOString();
       const readableDate = new Date(createdAt).toLocaleString('en-IN', {
@@ -315,6 +410,8 @@ app.post(
         timeStyle: 'short',
         timeZone: 'Asia/Kolkata'
       });
+
+      const voiceLangMeta = langMeta.bulbul_tts ? langMeta : getLanguageMeta(langMeta.tts_fallback_lang || 'hi-IN');
 
       const systemPrompt = [
         'You are SankatSaathi, an expert Indian civic and utility complaint routing agent.',
@@ -332,8 +429,8 @@ app.post(
         '  "urgency_reason": "One concise sentence explaining safety/public impact",',
         '  "issue_summary": "Clean 1-2 sentence English summary of the problem",',
         '  "english_letter": "Complete, submission-ready formal complaint letter addressed to the exact department with Date, Ticket Ref, Subject, Location, factual details, photo-evidence mention if attached, requested action within SLA, and polite sign-off.",',
-        `  "regional_summary": "Clear, reassuring 3-4 sentence summary written in ${langMeta.name} (${langMeta.scriptHint}) explaining which authority received the complaint, the SLA hours, and escalation path.",`,
-        `  "voice_confirmation": "Exactly 1 warm, natural spoken sentence in ${langMeta.name} (${langMeta.scriptHint}) confirming ticket ${ticketId} has been routed to the authority and stating the SLA hours."`,
+        `  "regional_summary": "Clear, reassuring 3-4 sentence summary written in ${langMeta.name} (${langMeta.script} script) explaining which authority received the complaint, the SLA hours, and escalation path.",`,
+        `  "voice_confirmation": "Exactly 1 warm, natural spoken sentence in ${voiceLangMeta.name} (${voiceLangMeta.script} script) confirming ticket ${ticketId} has been routed to the authority and stating the SLA hours."`,
         '}'
       ].join('\n');
 
@@ -361,14 +458,10 @@ app.post(
 
       const voiceConfirmation =
         (llmResult.voice_confirmation || '').trim() ||
-        (languageCode === 'bn-IN'
-          ? `আপনার অভিযোগ ${ticketId} সফলভাবে ${matchedDept.regional_names['bn-IN']}-এ পাঠানো হয়েছে, সমাধানের সময়সীমা ${matchedDept.sla_hours} ঘণ্টা।`
-          : languageCode === 'hi-IN'
-            ? `आपकी शिकायत ${ticketId} सफलतापूर्वक ${matchedDept.regional_names['hi-IN']} को भेज दी गई है, समाधान की समय-सीमा ${matchedDept.sla_hours} घंटे है।`
-            : `Your complaint ${ticketId} has been routed to ${matchedDept.short_name} with a ${matchedDept.sla_hours}-hour SLA.`);
+        `Your complaint ${ticketId} has been routed to ${matchedDept.short_name} with a ${matchedDept.sla_hours}-hour SLA.`;
 
-      // Step 3: Spoken confirmation (Sarvam Bulbul TTS)
-      const ttsResult = await callSarvamTTS(voiceConfirmation, languageCode);
+      // Step 3: Spoken confirmation (Sarvam Bulbul v3 TTS)
+      const ttsResult = await callSarvamTTS(voiceConfirmation, voiceLangMeta.code, speaker);
 
       return res.json({
         ticket_id: ticketId,
@@ -385,10 +478,10 @@ app.post(
           id: matchedDept.id,
           name: matchedDept.name,
           short_name: matchedDept.short_name,
-          regional_name: matchedDept.regional_names[languageCode] || matchedDept.name,
+          regional_name: matchedDept.regional_names[languageCode] || matchedDept.regional_names[voiceLangMeta.code] || matchedDept.name,
           sla_hours: matchedDept.sla_hours,
           escalation_target: matchedDept.escalation_target,
-          regional_escalation_target: matchedDept.regional_escalation_targets[languageCode] || matchedDept.escalation_target,
+          regional_escalation_target: matchedDept.regional_escalation_targets[languageCode] || matchedDept.regional_escalation_targets[voiceLangMeta.code] || matchedDept.escalation_target,
           helpline: matchedDept.helpline,
           portal_hint: matchedDept.portal_hint,
           accent: matchedDept.accent
@@ -403,12 +496,14 @@ app.post(
         audio_base64: ttsResult.audio_base64,
         audio_mime: ttsResult.audio_mime || 'audio/wav',
         tts_fallback: ttsResult.tts_fallback,
+        tts_language_used: ttsResult.language_code_used,
         pipeline_meta: {
           mode: 'live',
           stt_used: Boolean(audioFile),
           stt_model: audioFile ? SARVAM_STT_MODEL : null,
           llm_model: SARVAM_LLM_MODEL,
-          tts_model: SARVAM_TTS_MODEL
+          tts_model: SARVAM_TTS_MODEL,
+          tts_speaker: speaker
         }
       });
     } catch (err) {
@@ -436,7 +531,8 @@ app.post('/api/escalate', async (req, res) => {
       issue_summary,
       english_letter,
       created_at,
-      language_code
+      language_code,
+      speaker
     } = req.body || {};
 
     if (!ticket_id) {
@@ -445,7 +541,8 @@ app.post('/api/escalate', async (req, res) => {
 
     const dept = departmentById.get(department_id) || classifyByKeywords(category || issue_summary || '').department;
     const langCode = normalizeLanguageCode(language_code);
-    const langMeta = LANGUAGE_MAP[langCode];
+    const langMeta = getLanguageMeta(langCode);
+    const voiceLangMeta = langMeta.bulbul_tts ? langMeta : getLanguageMeta(langMeta.tts_fallback_lang || 'hi-IN');
     const resolvedAuthority = authority_name || dept.name;
     const resolvedTarget = escalation_target || dept.escalation_target;
     const resolvedSla = Number(sla_hours) || dept.sla_hours;
@@ -461,8 +558,8 @@ app.post('/api/escalate', async (req, res) => {
       '{',
       '  "escalation_subject": "Formal escalation subject line citing ticket ID and SLA breach",',
       '  "escalation_letter": "Complete, firm escalation notice addressed to the higher authority with Date, Escalation Ref, Original Ticket ID, SLA Breach summary, concise factual timeline, formal request for urgent intervention and accountability within 12 hours, and sign-off.",',
-      `  "regional_escalation_summary": "2-3 clear sentences in ${langMeta.name} (${langMeta.scriptHint}) confirming the escalation notice has been drafted for the higher authority due to the ${resolvedSla}-hour SLA breach.",`,
-      `  "voice_confirmation": "1 short spoken sentence in ${langMeta.name} (${langMeta.scriptHint}) confirming ticket ${ticket_id} has been escalated to the higher authority."`,
+      `  "regional_escalation_summary": "2-3 clear sentences in ${langMeta.name} (${langMeta.script} script) confirming the escalation notice has been drafted for the higher authority due to the ${resolvedSla}-hour SLA breach.",`,
+      `  "voice_confirmation": "1 short spoken sentence in ${voiceLangMeta.name} (${voiceLangMeta.script} script) confirming ticket ${ticket_id} has been escalated to the higher authority."`,
       '}'
     ].join('\n');
 
@@ -489,7 +586,7 @@ app.post('/api/escalate', async (req, res) => {
       (llmResult.voice_confirmation || '').trim() ||
       `Ticket ${ticket_id} has been escalated to ${resolvedTarget} after the ${resolvedSla}-hour SLA expired.`;
 
-    const ttsResult = await callSarvamTTS(voiceConfirmation, langCode);
+    const ttsResult = await callSarvamTTS(voiceConfirmation, voiceLangMeta.code, speaker);
 
     return res.json({
       ticket_id,
@@ -503,7 +600,8 @@ app.post('/api/escalate', async (req, res) => {
       voice_confirmation: voiceConfirmation,
       audio_base64: ttsResult.audio_base64,
       audio_mime: ttsResult.audio_mime || 'audio/wav',
-      tts_fallback: ttsResult.tts_fallback
+      tts_fallback: ttsResult.tts_fallback,
+      tts_language_used: ttsResult.language_code_used
     });
   } catch (err) {
     console.error('[POST /api/escalate Error]', err);
@@ -520,6 +618,7 @@ app.get('*', (req, res) => {
 
 app.listen(PORT, () => {
   console.log(`\nSankatSaathi running at http://localhost:${PORT}`);
-  console.log(`Sarvam API Key: ${SARVAM_API_KEY && SARVAM_API_KEY !== 'your_sarvam_api_subscription_key_here' ? 'Configured' : 'Not set (Demo Mock Mode still works in UI)'}`);
-  console.log(`Models → STT: ${SARVAM_STT_MODEL} | LLM: ${SARVAM_LLM_MODEL} | TTS: ${SARVAM_TTS_MODEL}\n`);
+  console.log(`Sarvam API Key: ${hasApiKey() ? 'Configured' : 'Not set (Demo Mock Mode still works in UI)'}`);
+  console.log(`Models → STT: ${SARVAM_STT_MODEL} | LLM: ${SARVAM_LLM_MODEL} | TTS: ${SARVAM_TTS_MODEL} (${SARVAM_TTS_SPEAKER})`);
+  console.log(`Languages → ${routingRules.supported_languages.length} total (${routingRules.supported_languages.filter((l) => l.bulbul_tts).length} Bulbul voice + 12 STT/draft)\n`);
 });

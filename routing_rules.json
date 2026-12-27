@@ -1,26 +1,31 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "app_name": "SankatSaathi",
   "default_department_id": "municipal",
   "supported_languages": [
-    {
-      "code": "hi-IN",
-      "label": "Hindi / Hinglish",
-      "native_label": "हिन्दी / Hinglish",
-      "tts_speaker": "meera"
-    },
-    {
-      "code": "bn-IN",
-      "label": "Bengali",
-      "native_label": "বাংলা",
-      "tts_speaker": "meera"
-    },
-    {
-      "code": "en-IN",
-      "label": "English",
-      "native_label": "English (India)",
-      "tts_speaker": "meera"
-    }
+    { "code": "hi-IN", "name": "Hindi / Hinglish", "native_label": "हिन्दी / Hinglish", "script": "Devanagari", "bulbul_tts": true, "tts_fallback_lang": "hi-IN", "tts_speaker": "shubh" },
+    { "code": "bn-IN", "name": "Bengali", "native_label": "বাংলা", "script": "Bengali", "bulbul_tts": true, "tts_fallback_lang": "bn-IN", "tts_speaker": "shubh" },
+    { "code": "en-IN", "name": "English (India)", "native_label": "English", "script": "Latin", "bulbul_tts": true, "tts_fallback_lang": "en-IN", "tts_speaker": "shubh" },
+    { "code": "ta-IN", "name": "Tamil", "native_label": "தமிழ்", "script": "Tamil", "bulbul_tts": true, "tts_fallback_lang": "ta-IN", "tts_speaker": "shubh" },
+    { "code": "te-IN", "name": "Telugu", "native_label": "తెలుగు", "script": "Telugu", "bulbul_tts": true, "tts_fallback_lang": "te-IN", "tts_speaker": "shubh" },
+    { "code": "kn-IN", "name": "Kannada", "native_label": "ಕನ್ನಡ", "script": "Kannada", "bulbul_tts": true, "tts_fallback_lang": "kn-IN", "tts_speaker": "shubh" },
+    { "code": "ml-IN", "name": "Malayalam", "native_label": "മലയാളം", "script": "Malayalam", "bulbul_tts": true, "tts_fallback_lang": "ml-IN", "tts_speaker": "shubh" },
+    { "code": "mr-IN", "name": "Marathi", "native_label": "मराठी", "script": "Devanagari", "bulbul_tts": true, "tts_fallback_lang": "mr-IN", "tts_speaker": "shubh" },
+    { "code": "gu-IN", "name": "Gujarati", "native_label": "ગુજરાતી", "script": "Gujarati", "bulbul_tts": true, "tts_fallback_lang": "gu-IN", "tts_speaker": "shubh" },
+    { "code": "pa-IN", "name": "Punjabi", "native_label": "ਪੰਜਾਬੀ", "script": "Gurmukhi", "bulbul_tts": true, "tts_fallback_lang": "pa-IN", "tts_speaker": "shubh" },
+    { "code": "od-IN", "name": "Odia", "native_label": "ଓଡ଼ିଆ", "script": "Odia", "bulbul_tts": true, "tts_fallback_lang": "od-IN", "tts_speaker": "shubh" },
+    { "code": "as-IN", "name": "Assamese", "native_label": "অসমীয়া", "script": "Bengali-Assamese", "bulbul_tts": false, "tts_fallback_lang": "bn-IN", "tts_speaker": "shubh" },
+    { "code": "ur-IN", "name": "Urdu", "native_label": "اردو", "script": "Perso-Arabic", "bulbul_tts": false, "tts_fallback_lang": "hi-IN", "tts_speaker": "shubh" },
+    { "code": "ne-IN", "name": "Nepali", "native_label": "नेपाली", "script": "Devanagari", "bulbul_tts": false, "tts_fallback_lang": "hi-IN", "tts_speaker": "shubh" },
+    { "code": "kok-IN", "name": "Konkani", "native_label": "कोंकणी", "script": "Devanagari", "bulbul_tts": false, "tts_fallback_lang": "mr-IN", "tts_speaker": "shubh" },
+    { "code": "ks-IN", "name": "Kashmiri", "native_label": "کٲشُر / कॉशुर", "script": "Perso-Arabic", "bulbul_tts": false, "tts_fallback_lang": "hi-IN", "tts_speaker": "shubh" },
+    { "code": "sd-IN", "name": "Sindhi", "native_label": "سنڌي / सिंधी", "script": "Perso-Arabic", "bulbul_tts": false, "tts_fallback_lang": "hi-IN", "tts_speaker": "shubh" },
+    { "code": "sa-IN", "name": "Sanskrit", "native_label": "संस्कृतम्", "script": "Devanagari", "bulbul_tts": false, "tts_fallback_lang": "hi-IN", "tts_speaker": "shubh" },
+    { "code": "sat-IN", "name": "Santali", "native_label": "ᱥᱟᱱᱛᱟᱲᱤ", "script": "Ol Chiki", "bulbul_tts": false, "tts_fallback_lang": "hi-IN", "tts_speaker": "shubh" },
+    { "code": "mni-IN", "name": "Manipuri", "native_label": "মৈতৈলোন্", "script": "Meitei / Bengali", "bulbul_tts": false, "tts_fallback_lang": "bn-IN", "tts_speaker": "shubh" },
+    { "code": "brx-IN", "name": "Bodo", "native_label": "बड़ो", "script": "Devanagari", "bulbul_tts": false, "tts_fallback_lang": "hi-IN", "tts_speaker": "shubh" },
+    { "code": "mai-IN", "name": "Maithili", "native_label": "मैथिली", "script": "Devanagari", "bulbul_tts": false, "tts_fallback_lang": "hi-IN", "tts_speaker": "shubh" },
+    { "code": "doi-IN", "name": "Dogri", "native_label": "डोगरी", "script": "Devanagari", "bulbul_tts": false, "tts_fallback_lang": "hi-IN", "tts_speaker": "shubh" }
   ],
   "departments": [
     {
@@ -30,7 +35,15 @@
       "regional_names": {
         "hi-IN": "नगर निगम / नगर पालिका / पंचायत",
         "bn-IN": "পৌরসভা / পুরনিগম / পঞ্চায়েত",
-        "en-IN": "Municipal Corporation / Municipality / Panchayat"
+        "en-IN": "Municipal Corporation / Municipality / Panchayat",
+        "ta-IN": "மாநகராட்சி / நகராட்சி / ஊராட்சி",
+        "te-IN": "మున్సిపల్ కార్పొరేషన్ / పురపాలక / పంచాయతీ",
+        "kn-IN": "ಮಹಾನಗರ ಪಾಲಿಕೆ / ನಗರಸಭೆ / ಪಂಚಾಯತ್",
+        "ml-IN": "കോർപ്പറേഷൻ / മുനിസിപ്പാലിറ്റി / പഞ്ചായത്ത്",
+        "mr-IN": "महानगरपालिका / नगरपालिका / ग्रामपंचायत",
+        "gu-IN": "મ્યુનિસિપલ કોર્પોરેશન / નગરપાલિકા / પંચાયત",
+        "pa-IN": "ਨਗਰ ਨਿਗਮ / ਨਗਰ ਕੌਂਸਲ / ਪੰਚਾਇਤ",
+        "od-IN": "ମହାନଗର ନିଗମ / ପୌରପାଳିକା / ପଞ୍ଚାୟତ"
       },
       "scope": "Garbage, drains, water leaks, neighborhood streetlights",
       "examples": [
@@ -44,7 +57,15 @@
       "regional_escalation_targets": {
         "hi-IN": "वार्ड पार्षद / नगर आयुक्त",
         "bn-IN": "ওয়ার্ড কাউন্সিলর / পুর কমিশনার",
-        "en-IN": "Ward Councillor / Municipal Commissioner"
+        "en-IN": "Ward Councillor / Municipal Commissioner",
+        "ta-IN": "வார்டு கவுன்சிலர் / மாநகராட்சி ஆணையர்",
+        "te-IN": "వార్డ్ కౌన్సిలర్ / మున్సిపల్ కమిషనర్",
+        "kn-IN": "ವಾರ್ಡ್ ಕೌನ್ಸಿಲರ್ / ಪಾಲಿಕೆ ಆಯುಕ್ತರು",
+        "ml-IN": "വാർഡ് കൗൺസിലർ / മുനിസിപ്പൽ കമ്മീഷണർ",
+        "mr-IN": "नगरसेवक / महानगरपालिका आयुक्त",
+        "gu-IN": "વોર્ડ કાઉન્સિલર / મ્યુનિસિપલ કમિશનર",
+        "pa-IN": "ਵਾਰਡ ਕੌਂਸਲਰ / ਮਿਉਂਸਿਪਲ ਕਮਿਸ਼ਨਰ",
+        "od-IN": "ୱାର୍ଡ କାଉନସିଲର / ମହାନଗର କମିଶନର"
       },
       "helpline": "1800-11-4000 (Swachhata)",
       "portal_hint": "Swachhata App / Municipal Grievance Portal",
@@ -65,8 +86,10 @@
         "dead animal", "tree fallen", "branch", "park", "municipality", "municipal",
         "panchayat", "ward", "corporation", "swachhata", "foaming", "sludge",
         "कचरा", "कूड़ा", "गंदगी", "नाली", "सीवर", "पानी", "लीक", "स्ट्रीट लाइट",
-        "बत्ती", "मच्छर", "बदबू", "ময়লা", "আবর্জনা", "ড্রেন", "নর্দমা", "জল",
-        "পাইপ", "রাস্তার আলো", "অন্ধকার", "পৌরসভা", "দুর্গন্ধ"
+        "ময়লা", "আবর্জনা", "ড্রেন", "নর্দমা", "জল", "পাইপ", "রাস্তার আলো",
+        "குப்பை", "சாக்கடை", "தண்ணீர்", "கழிவு", "చెత్త", "కాలువ", "నీరు",
+        "ಕಸ", "ಚರಂಡಿ", "ನೀರು", "മാലിന്യം", "ഓട", "വെള്ളം", "कचरा", "गटार", "पाणी",
+        "કચરો", "ગટર", "પાણી", "ਕੂੜਾ", "ਨਾਲੀ", "ਪਾਣੀ", "ଆବର୍ଜନା", "ଡ୍ରେନ୍", "ପାଣି", "کچرا", "نالی"
       ]
     },
     {
@@ -76,7 +99,15 @@
       "regional_names": {
         "hi-IN": "बिजली बोर्ड / डिस्कॉम (DISCOM)",
         "bn-IN": "বিদ্যুৎ পর্ষদ / ডিসকম (WBSEDCL / CESC)",
-        "en-IN": "Electricity Board / DISCOM (e.g., WBSEDCL, CESC, BESCOM)"
+        "en-IN": "Electricity Board / DISCOM (e.g., WBSEDCL, CESC, BESCOM)",
+        "ta-IN": "மின்சார வாரியம் / டிஸ்காம் (TANGEDCO)",
+        "te-IN": "విద్యుత్ బోర్డు / డిస్కం (TSSPDCL / APSPDCL)",
+        "kn-IN": "ವಿದ್ಯುತ್ ಮಂಡಳಿ / ಬೆಸ್ಕಾಂ (BESCOM)",
+        "ml-IN": "വൈദ്യുതി ബോർഡ് / കെഎസ്ഇബി (KSEB)",
+        "mr-IN": "वीज मंडळ / महावितरण (MSEDCL)",
+        "gu-IN": "વીજ બોર્ડ / ડિસ્કોમ (DGVCL / UGVCL)",
+        "pa-IN": "ਬਿਜਲੀ ਬੋਰਡ / ਪੀਐਸਪੀਸੀਐਲ (PSPCL)",
+        "od-IN": "ବିଦ୍ୟୁତ୍ ବୋର୍ଡ / ଡିସ୍କମ୍ (TPCODL)"
       },
       "scope": "Power outage, sparking transformer, hanging live wire",
       "examples": [
@@ -88,9 +119,17 @@
       "sla_hours": 24,
       "escalation_target": "Executive Engineer / District Control Room",
       "regional_escalation_targets": {
-        "hi-IN": "अधिशासी अभियंता (Executive Engineer) / जिला नियंत्रण कक्ष",
+        "hi-IN": "अधिशासी अभियंता / जिला नियंत्रण कक्ष",
         "bn-IN": "এক্সিকিউটিভ ইঞ্জিনিয়ার / জেলা কন্ট্রোল রুম",
-        "en-IN": "Executive Engineer / District Control Room"
+        "en-IN": "Executive Engineer / District Control Room",
+        "ta-IN": "செயற்பொறியாளர் / மாவட்ட கட்டுப்பாட்டு அறை",
+        "te-IN": "ఎగ్జిక్యూటివ్ ఇంజనీర్ / జిల్లా కంట్రోల్ రూమ్",
+        "kn-IN": "ಕಾರ್ಯನಿರ್ವಾಹಕ ಎಂಜಿನಿಯರ್ / ಜಿಲ್ಲಾ ನಿಯಂತ್ರಣ ಕೊಠಡಿ",
+        "ml-IN": "എക്സിക്യൂട്ടീവ് എഞ്ചിനീയർ / ജില്ലാ കൺട്രോൾ റൂം",
+        "mr-IN": "कार्यकारी अभियंता / जिल्हा नियंत्रण कक्ष",
+        "gu-IN": "એક્ઝિક્યુટિવ એન્જિનિયર / જિલ્લા કંટ્રોલ રૂમ",
+        "pa-IN": "ਐਗਜ਼ੀਕਿਊਟਿਵ ਇੰਜੀਨੀਅਰ / ਜ਼ਿਲ੍ਹਾ ਕੰਟਰੋਲ ਰੂਮ",
+        "od-IN": "ଏକ୍ଜିକ୍ୟୁଟିଭ୍ ଇଞ୍ଜିନିୟର / ଜିଲ୍ଲା କଣ୍ଟ୍ରୋଲ୍ ରୁମ୍"
       },
       "helpline": "1912 (Power Helpline)",
       "portal_hint": "State DISCOM Fault Portal / 1912 Helpline",
@@ -99,7 +138,7 @@
         "spark", "sparking", "fire", "smoke", "live wire", "hanging wire", "snapped wire",
         "shock", "electrocution", "short circuit", "explode", "blast", "transformer",
         "bare wire", "fallen pole", "aag", "chingari", "nangi taar", "खतरा", "चिंगारी",
-        "আগুন", "শক", "খোলা তার", "ঝুলন্ত তার"
+        "আগুন", "শক", "খোলা তার"
       ],
       "keywords": [
         "power", "electricity", "electric", "outage", "blackout", "power cut", "powercut",
@@ -108,10 +147,13 @@
         "wire", "wires", "cable", "overhead cable", "pole", "electric pole", "taar", "tar",
         "shock", "electrocution", "short circuit", "voltage", "fluctuation", "surge",
         "substation", "feeder", "phase", "meter", "discom", "wbsedcl", "cesc", "bescom",
-        "bses", "tpddl", "msedcl", "tangedco", "uppcl", "tata power", "inverter", "dead",
-        "बिजली", "लाइट", "ट्रांसफार्मर", "चिंगारी", "तार", "करंट", "खंभा", "शॉर्ट सर्किट",
-        "वोल्टेज", "বিদ্যুৎ", "কারেন্ট", "লোডশেডিং", "ট্রান্সফরমার", "তার", "স্পার্ক",
-        "শর্ট সার্কিট", "খুঁটি", "ভোল্টেজ"
+        "bses", "tpddl", "msedcl", "tangedco", "uppcl", "tata power", "kseb", "pspcl",
+        "बिजली", "ट्रांसफार्मर", "चिंगारी", "तार", "करंट", "शॉर्ट सर्किट", "वोल्टेज",
+        "বিদ্যুৎ", "কারেন্ট", "লোডশেডিং", "ট্রান্সফরমার", "তার", "স্পার্ক",
+        "மின்சாரம்", "டிரான்ஸ்பார்மர்", "கம்பி", "வித்யுத்", "విద్యుత్", "ట్రాన్స్‌ఫార్మర్", "వైర్",
+        "ವಿದ್ಯುತ್", "ಟ್ರಾನ್ಸ್‌ಫಾರ್ಮರ್", "ವೈರ್", "വൈദ്യുതി", "ട്രാൻസ്ഫോർമർ", "കമ്പി",
+        "वीज", "ट्रान्सफॉर्मर", "વીજળી", "ટ્રાન્સફોર્મર", "ਬਿਜਲੀ", "ਟ੍ਰਾਂਸਫਾਰਮਰ",
+        "ବିଦ୍ୟୁତ୍", "ଟ୍ରାନ୍ସଫର୍ମର", "بجلی", "ٹرانسفارمر"
       ]
     },
     {
@@ -121,7 +163,15 @@
       "regional_names": {
         "hi-IN": "लोक निर्माण विभाग (PWD) / NHAI",
         "bn-IN": "পূর্ত দপ্তর (PWD) / NHAI",
-        "en-IN": "Public Works Department (PWD) / NHAI"
+        "en-IN": "Public Works Department (PWD) / NHAI",
+        "ta-IN": "பொதுப்பணித்துறை (PWD) / NHAI",
+        "te-IN": "ప్రజా పనుల శాఖ (PWD) / NHAI",
+        "kn-IN": "ಲೋಕೋಪಯೋಗಿ ಇಲಾಖೆ (PWD) / NHAI",
+        "ml-IN": "പൊതുമരാമത്ത് വകുപ്പ് (PWD) / NHAI",
+        "mr-IN": "सार्वजनिक बांधकाम विभाग (PWD) / NHAI",
+        "gu-IN": "માર્ગ અને મકાન વિભાગ (PWD) / NHAI",
+        "pa-IN": "ਲੋਕ ਨਿਰਮਾਣ ਵਿਭਾਗ (PWD) / NHAI",
+        "od-IN": "ପୂର୍ତ୍ତ ବିଭାଗ (PWD) / NHAI"
       },
       "scope": "Major potholes, broken dividers, damaged highways/bridges",
       "examples": [
@@ -133,9 +183,17 @@
       "sla_hours": 120,
       "escalation_target": "Superintending Engineer / State Grievance Portal",
       "regional_escalation_targets": {
-        "hi-IN": "अधीक्षण अभियंता (Superintending Engineer) / राज्य शिकायत पोर्टल",
+        "hi-IN": "अधीक्षण अभियंता / राज्य शिकायत पोर्टल",
         "bn-IN": "সুপারিনটেন্ডিং ইঞ্জিনিয়ার / রাজ্য অভিযোগ পোর্টাল",
-        "en-IN": "Superintending Engineer / State Grievance Portal"
+        "en-IN": "Superintending Engineer / State Grievance Portal",
+        "ta-IN": "கண்காணிப்புப் பொறியாளர் / மாநில புகார் தளம்",
+        "te-IN": "సూపరింటెండింగ్ ఇంజనీర్ / రాష్ట్ర ఫిర్యాదుల పోర్టల్",
+        "kn-IN": "ಅಧೀಕ್ಷಕ ಎಂಜಿನಿಯರ್ / ರಾಜ್ಯ ಕುಂದುಕೊರತೆ ಪೋರ್ಟಲ್",
+        "ml-IN": "സൂപ്രണ്ടിംഗ് എഞ്ചിനീയർ / സംസ്ഥാന പരാതി പോർട്ടൽ",
+        "mr-IN": "अधीक्षक अभियंता / राज्य तक्रार पोर्टल",
+        "gu-IN": "અધીક્ષક ઇજનેર / રાજ્ય ફરિયાદ પોર્ટલ",
+        "pa-IN": "ਸੁਪਰਿੰਟੈਂਡਿੰਗ ਇੰਜੀਨੀਅਰ / ਰਾਜ ਸ਼ਿਕਾਇਤ ਪੋਰਟਲ",
+        "od-IN": "ସୁପରିଣ୍ଟେଣ୍ଡିଂ ଇଞ୍ଜିନିୟର / ରାଜ୍ୟ ଅଭିଯୋଗ ପୋର୍ଟାଲ"
       },
       "helpline": "1033 (Highway Helpline)",
       "portal_hint": "NHAI Rajmargyatra / State PWD Portal",
@@ -153,8 +211,11 @@
         "concrete", "sinkhole", "cave in", "cave-in", "collapse", "crack", "pwd",
         "construction", "uneven", "bumpy", "manhole cover missing", "speed breaker",
         "road damage", "skid", "bike slip", "গর্ত", "ভাঙা রাস্তা", "রাস্তা", "মহাসড়ক",
-        "হাইওয়ে", "ব্রিজ", "ফ্লাইওভার", "ডিভাইডার", "सेतु", "गड्ढा", "सड़क", "हाईवे",
-        "पुल", "फ्लाईओवर", "डिवाइडर", "खराब सड़क", "फुटपाथ"
+        "হাইওয়ে", "ব্রিজ", "ফ্লাইওভার", "ডিভাইডার", "गड्ढा", "सड़क", "हाईवे",
+        "पुल", "फ्लाईओवर", "डिवाइडर", "खराब सड़क", "फुटपाथ",
+        "குழி", "சாலை", "பாலம்", "గుంట", "రోడ్డు", "వంతెన", "ಗುಂಡಿ", "ರಸ್ತೆ", "ಸೇತುವೆ",
+        "കുഴി", "റോഡ്", "പാലം", "खड्डा", "रस्ता", "पूल", "ખાડો", "રસ્તો", "પુલ",
+        "ਟੋਆ", "ਸੜਕ", "ਪੁਲ", "ଗାତ", "ରାସ୍ତା", "ପୋଲ", "گڑھا", "سڑک"
       ]
     },
     {
@@ -164,7 +225,15 @@
       "regional_names": {
         "hi-IN": "ट्रैफिक पुलिस / स्थानीय पुलिस",
         "bn-IN": "ট্রাফিক পুলিশ / স্থানীয় থানা",
-        "en-IN": "Traffic Police / Local Police"
+        "en-IN": "Traffic Police / Local Police",
+        "ta-IN": "போக்குவரத்து காவல்துறை / உள்ளூர் காவல்",
+        "te-IN": "ట్రాఫిక్ పోలీస్ / స్థానిక పోలీస్",
+        "kn-IN": "ಸಂಚಾರ ಪೊಲೀಸ್ / ಸ್ಥಳೀಯ ಪೊಲೀಸ್",
+        "ml-IN": "ട്രാഫിക് പോലീസ് / ലോക്കൽ പോലീസ്",
+        "mr-IN": "वाहतूक पोलीस / स्थानिक पोलीस",
+        "gu-IN": "ટ્રાફિક પોલીસ / સ્થાનિક પોલીસ",
+        "pa-IN": "ਟ੍ਰੈਫਿਕ ਪੁਲਿਸ / ਸਥਾਨਕ ਪੁਲਿਸ",
+        "od-IN": "ଟ୍ରାଫିକ୍ ପୋଲିସ୍ / ସ୍ଥାନୀୟ ଥାନା"
       },
       "scope": "Broken traffic signals, illegal parking, lane blockage",
       "examples": [
@@ -176,9 +245,17 @@
       "sla_hours": 24,
       "escalation_target": "ACP Traffic / District Magistrate",
       "regional_escalation_targets": {
-        "hi-IN": "एसीपी ट्रैफिक (ACP Traffic) / जिला मजिस्ट्रेट",
+        "hi-IN": "एसीपी ट्रैफिक / जिला मजिस्ट्रेट",
         "bn-IN": "এসিপি ট্রাফিক / জেলা শাসক (DM)",
-        "en-IN": "ACP Traffic / District Magistrate"
+        "en-IN": "ACP Traffic / District Magistrate",
+        "ta-IN": "ஏசிபி போக்குவரத்து / மாவட்ட ஆட்சியர்",
+        "te-IN": "ఏసీపీ ట్రాఫిక్ / జిల్లా కలెక్టర్",
+        "kn-IN": "ಎಸಿಪಿ ಸಂಚಾರ / ಜಿಲ್ಲಾಧಿಕಾರಿ",
+        "ml-IN": "എസിപി ട്രാഫിക് / ജില്ലാ കളക്ടർ",
+        "mr-IN": "एसीपी वाहतूक / जिल्हाधिकारी",
+        "gu-IN": "એસીપી ટ્રાફિક / જિલ્લા કલેક્ટર",
+        "pa-IN": "ਏਸੀਪੀ ਟ੍ਰੈਫਿਕ / ਜ਼ਿਲ੍ਹਾ ਮੈਜਿਸਟਰੇਟ",
+        "od-IN": "ଏସିପି ଟ୍ରାଫିକ୍ / ଜିଲ୍ଲାପାଳ"
       },
       "helpline": "1095 / 112 (Traffic & Emergency)",
       "portal_hint": "Traffic Police e-Complaint / mParivahan",
@@ -196,9 +273,11 @@
         "gridlock", "congestion", "choked", "wrong side", "wrong-side", "police",
         "traffic police", "constable", "zebra crossing", "auto stand", "truck parked",
         "overspeeding", "rash driving", "horn", "no entry", "encroachment", "bus stop",
-        "ambulance", "track", "ট্রাফিক", "সিগন্যাল", "পার্কিং", "জ্যাম", "রাস্তা বন্ধ",
+        "ambulance", "ট্রাফিক", "সিগন্যাল", "পার্কিং", "জ্যাম", "রাস্তা বন্ধ",
         "থানা", "পুলিশ", "ट्रैफिक", "सिग्नल", "लाल बत्ती", "पार्किंग", "जाम", "गलत दिशा",
-        "पुलिस", "चौक", "लेन ब्लॉक"
+        "पुलिस", "चौक", "போக்குவரத்து", "சிக்னல்", "ట్రాఫిక్", "సిగ్నల్", "ಸಂಚಾರ", "ಸಿಗ್ನಲ್",
+        "ട്രാഫിക്", "സിഗ്നൽ", "वाहतूक", "सिग्नल", "ટ્રાફિક", "સિગ્નલ",
+        "ਟ੍ਰੈਫਿਕ", "ਸਿਗਨਲ", "ଟ୍ରାଫିକ୍", "ସିଗନାଲ", "ٹریفک", "سگنل"
       ]
     }
   ]
