@@ -871,11 +871,16 @@
           <p class="text-xs text-slate-400 italic text-center pt-20">Call transcript will appear here. Say hello or report a civic issue.</p>
         </div>
 
+        <!-- Quick Reply Chips (from origin/parivx /api/chat) -->
+        <div id="callQuickReplies" class="flex flex-wrap gap-1.5"></div>
+
         <!-- Text Turn Input (for quiet testing / no mic) -->
         <form onsubmit="submitCallTextTurn(event)" class="flex gap-2">
           <input id="callTextInput" type="text" placeholder="Type what you say on the call..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white ss-input text-sm" />
           <button type="submit" id="callSendBtn" class="px-4 py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition shrink-0">Send</button>
+          <button type="button" onclick="resetCallSession()" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold transition shrink-0" title="Start a fresh /api/chat session">New</button>
         </form>
+        <p id="callSessionMeta" class="text-[11px] font-mono text-slate-400">Session: not started · Endpoint: POST /api/chat (3-mode intent gate)</p>
       </div>
     </section>
   </main>
@@ -2060,6 +2065,7 @@ Concerned Citizen
       document.getElementById('tabBtnCallMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'call' ? a : i}`;
       if (tab === 'tracker') renderTracker();
       if (tab === 'feed') renderFeed();
+      if (tab === 'call' && !callSessionId && USE_LIVE_API) initCallGreeting();
     }
 
     function updateTabBadges() {
@@ -2640,27 +2646,91 @@ Concerned Citizen
       box.scrollTop = box.scrollHeight;
     }
 
+    let callSessionId = null;
+
+    function renderCallQuickReplies(chips = []) {
+      const box = document.getElementById('callQuickReplies');
+      if (!box) return;
+      box.innerHTML = (chips || []).map((c) => `
+        <button type="button" onclick="processCallTurn({ text: ${JSON.stringify(String(c))} })"
+          class="px-2.5 py-1 rounded-full border border-slate-200 bg-white hover:bg-civic-50 hover:border-civic-300 text-[11px] font-semibold text-slate-700 transition">
+          ${escapeHtml(c)}
+        </button>
+      `).join('');
+    }
+
+    function updateCallSessionMeta(mode = '', llmCalls = '') {
+      const el = document.getElementById('callSessionMeta');
+      if (!el) return;
+      el.textContent = `Session: ${callSessionId || 'mock'} · Mode: ${mode || 'CHAT'} · POST /api/chat${llmCalls !== '' ? ` · llm_calls=${llmCalls}` : ''}`;
+    }
+
+    async function initCallGreeting() {
+      try {
+        const r = await fetch(`${API_BASE}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ language_code: selectedLanguage, skip_tts: true })
+        });
+        const d = await r.json();
+        if (!r.ok) return;
+        callSessionId = d.session_id || callSessionId;
+        appendCallLine('assistant', d.reply, `SankatSaathi · ${d.mode || 'CHAT'}`);
+        renderCallQuickReplies(d.quick_replies || []);
+        updateCallSessionMeta(d.mode, d.llm_calls);
+      } catch {}
+    }
+
+    function resetCallSession() {
+      callSessionId = null;
+      callHistory = [];
+      const box = document.getElementById('callTranscript');
+      if (box) box.innerHTML = '<p class="text-xs text-slate-400 italic text-center pt-20">Fresh session opened. Speak or type below.</p>';
+      renderCallQuickReplies([]);
+      updateCallSessionMeta('READY', 0);
+      if (USE_LIVE_API) initCallGreeting();
+    }
+
     async function processCallTurn({ text = '', audioBlob = null }) {
       const status = document.getElementById('callStatusText');
       if (status) status.textContent = 'Thinking & preparing voice...';
       try {
-        let reply, userText = text, b64 = null, triggered = false;
+        let reply, userText = text, b64 = null, triggered = false, modeLabel = 'CHAT';
         if (USE_LIVE_API) {
-          const fd = new FormData();
-          fd.append('text', text);
-          fd.append('language_code', selectedLanguage);
-          fd.append('speaker', selectedSpeaker);
-          fd.append('aparichit_level', String(aparichitLevel));
-          fd.append('history', JSON.stringify(callHistory.slice(-8)));
-          if (audioBlob) fd.append('audio', audioBlob, 'call.webm');
-          const r = await fetch(`${API_BASE}/api/call/turn`, { method: 'POST', body: fd });
+          let r;
+          if (audioBlob) {
+            const fd = new FormData();
+            if (callSessionId) fd.append('session_id', callSessionId);
+            if (text) fd.append('message', text);
+            fd.append('language_code', 'auto');
+            fd.append('speaker', selectedSpeaker);
+            fd.append('aparichit_level', String(aparichitLevel));
+            fd.append('audio', audioBlob, 'call.webm');
+            r = await fetch(`${API_BASE}/api/chat`, { method: 'POST', body: fd });
+          } else {
+            r = await fetch(`${API_BASE}/api/chat`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                session_id: callSessionId,
+                message: text,
+                language_code: 'auto',
+                speaker: selectedSpeaker,
+                aparichit_level: aparichitLevel
+              })
+            });
+          }
           const d = await r.json();
-          if (!r.ok) throw new Error(d.error || 'Call turn failed');
+          if (!r.ok) throw new Error(d.error || 'Chat turn failed');
+          callSessionId = d.session_id || callSessionId;
           userText = d.user_transcript || text;
           reply = d.reply;
           b64 = d.audio_base64;
+          modeLabel = d.mode || 'CHAT';
           triggered = Boolean(d.aparichit_triggered);
           if (typeof d.aparichit_level === 'number') setAparichitLevel(d.aparichit_level);
+          renderCallQuickReplies(d.quick_replies || []);
+          updateCallSessionMeta(modeLabel, d.llm_calls ?? '');
         } else {
           await delay(320);
           triggered = detectEasterEggLocal(text);
@@ -2672,12 +2742,13 @@ Concerned Citizen
             'The atmosphere shifts. I am Aparichit—guardian of civic accountability. Every ignored complaint leaves a mark.'
           ];
           reply = triggered ? mockReplies[aparichitLevel] : `I heard "${text}". I can help draft a formal notice for the right department. Call 112 or 1912 first if it is an emergency.`;
+          updateCallSessionMeta('MOCK', 0);
         }
         if (userText) {
           appendCallLine('user', userText, 'You');
           callHistory.push({ role: 'user', content: userText });
         }
-        appendCallLine('assistant', reply, aparichitLevel >= 3 ? 'APARICHIT' : 'SankatSaathi');
+        appendCallLine('assistant', reply, aparichitLevel >= 3 ? 'APARICHIT' : `SankatSaathi · ${modeLabel}`);
         callHistory.push({ role: 'assistant', content: reply });
         playVoiceConfirmation(reply, selectedLanguage, b64, 'live-call');
         if (status) status.textContent = triggered ? `Shift detected! Atmosphere ${aparichitLevel}/3` : 'Tap the orb to speak again, or type below.';

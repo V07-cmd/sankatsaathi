@@ -1025,8 +1025,81 @@ app.post('/api/escalate', async (req, res) => {
 });
 
 // ---------------------------------------------------------------------------
-// One-on-One Multilingual Agentic Voice Call (with Aparichit easter-egg detection)
+// Direct Sarvam LLM Text Chat (from origin/parivx — no fragile JSON wrapper!)
 // ---------------------------------------------------------------------------
+async function callSarvamChatText(messages, { temperature = 0.4, maxTokens = 900 } = {}) {
+  const response = await fetchWithTimeout(`${SARVAM_BASE_URL}/v1/chat/completions`, {
+    method: 'POST',
+    headers: {
+      'api-subscription-key': SARVAM_API_KEY,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: SARVAM_LLM_MODEL,
+      messages,
+      temperature,
+      max_tokens: maxTokens
+    })
+  }, 30000);
+
+  if (!response.ok) {
+    const detail = await parseErrorBody(response);
+    const err = new Error(`Sarvam Chat failed (${response.status}): ${detail}`);
+    err.statusCode = 502;
+    throw err;
+  }
+
+  const data = await response.json();
+  const raw = String(data?.choices?.[0]?.message?.content || '')
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .trim();
+  return { text: raw || 'I heard you. How can I help with your civic issue?', model: SARVAM_LLM_MODEL, usage: data?.usage || null };
+}
+
+// Bounded in-memory session store (TTL: 30 minutes — matches origin/parivx)
+const CHAT_SESSION_TTL_MS = 30 * 60 * 1000;
+const chatSessions = new Map();
+const HINGLISH_MARKERS = new Set([
+  'hamare', 'hamari', 'mere', 'meri', 'yahan', 'wahan', 'hai', 'hain', 'nahi', 'nhi',
+  'raha', 'rahi', 'rahe', 'gaya', 'gayi', 'kya', 'kaise', 'karo', 'batao', 'dijiye',
+  'bijli', 'paani', 'pani', 'gaddha', 'naali', 'nali', 'sadak', 'chingari', 'taar',
+  'bahut', 'pichle', 'kaam', 'batti', 'andhera', 'khatra', 'shikayat', 'bhejo', 'dikhao'
+]);
+
+function pruneChatSessions() {
+  const now = Date.now();
+  for (const [id, sess] of chatSessions.entries()) {
+    if (now - sess.updated_at > CHAT_SESSION_TTL_MS) chatSessions.delete(id);
+  }
+}
+
+function getOrCreateChatSession(sessionId) {
+  pruneChatSessions();
+  const cleanId = sessionId && String(sessionId).trim() ? String(sessionId).trim().slice(0, 64) : null;
+  if (cleanId && chatSessions.has(cleanId)) {
+    const s = chatSessions.get(cleanId);
+    s.updated_at = Date.now();
+    return s;
+  }
+  const id = cleanId || `AGENT-${crypto.randomBytes(5).toString('hex').toUpperCase()}`;
+  const s = { session_id: id, history: [], location: '', issue_text: '', aparichit_level: 0, llm_calls: 0, updated_at: Date.now() };
+  chatSessions.set(id, s);
+  return s;
+}
+
+function detectChatLanguage(text = '', fallback = 'en-IN') {
+  const raw = String(text || '').trim();
+  if (/[\u0900-\u097F]/.test(raw)) return 'hi-IN';
+  if (/[\u0980-\u09FF]/.test(raw)) return 'bn-IN';
+  if (/[\u0B80-\u0BFF]/.test(raw)) return 'ta-IN';
+  if (/[\u0C00-\u0C7F]/.test(raw)) return 'te-IN';
+  const words = raw.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  let hits = 0;
+  for (const w of words) if (HINGLISH_MARKERS.has(w)) hits += 1;
+  if (hits >= 2 || (words.length <= 4 && hits >= 1)) return 'hi-IN';
+  return fallback || 'en-IN';
+}
+
 function detectEasterEggTrigger(text) {
   const s = String(text || '').toLowerCase();
   const isAparichit = /\b(you are|you're|u r|tum|tu|aap)\s+(really\s+|actually\s+)?aparichit\b/.test(s)
@@ -1041,79 +1114,184 @@ function detectEasterEggTrigger(text) {
   };
 }
 
-app.post('/api/call/turn', upload.fields([{ name: 'audio', maxCount: 1 }]), async (req, res) => {
+function classifyChatMode(userText) {
+  const s = String(userText || '').trim();
+  if (/^(reset|new|restart|start over|clear chat|naya|नया)$/i.test(s)) return { mode: 'TASK', action: 'reset' };
+  if (/^(cache|tts cache|show cache|cache stats)$/i.test(s)) return { mode: 'TASK', action: 'cache_stats' };
+  if (/^(health|status|models)$/i.test(s)) return { mode: 'TASK', action: 'health' };
+  if (/\b(draft|file|register|log|submit)\b.*\b(complaint|report|ticket|issue)\b/i.test(s)) return { mode: 'DRAFT_COMPLAINT', action: 'draft' };
+  const match = classifyByKeywords(s);
+  return {
+    mode: 'CHAT',
+    action: 'llm_chat',
+    suggest_draft: match.confidence > 0.62 ? { department_id: match.department.id, short_name: match.department.short_name, sla_hours: match.department.sla_hours } : null
+  };
+}
+
+async function handleChatEndpoint(req, res) {
   try {
-    ensureApiKey();
     const audioFile = req.files?.audio?.[0] || null;
-    const rawText = String(req.body.text || '').trim();
-    const languageCode = normalizeLanguageCode(req.body.language_code);
+    const rawText = String(req.body.message || req.body.text || '').trim();
+    const skipTts = req.body.skip_tts === 'true' || req.body.skip_tts === true || req.body.skip_tts === '1';
+    const rawLang = String(req.body.language_code || 'auto').trim();
     const speaker = normalizeSpeaker(req.body.speaker);
-    const currentLevel = Math.max(0, Math.min(3, Number(req.body.aparichit_level) || 0));
-    const langMeta = getLanguageMeta(languageCode);
+    const sess = getOrCreateChatSession(req.body.session_id);
+
+    if (typeof req.body.aparichit_level !== 'undefined') {
+      sess.aparichit_level = Math.max(0, Math.min(3, Number(req.body.aparichit_level) || 0));
+    }
+
+    let sttTranscript = '';
+    let sttLang = null;
+    if (audioFile) {
+      ensureApiKey();
+      const stt = await callSarvamSTT(audioFile, sess.location, rawLang === 'auto' ? undefined : normalizeLanguageCode(rawLang));
+      sttTranscript = stt.transcript;
+      sttLang = stt.detected_language_code;
+    }
+
+    const userText = [rawText, sttTranscript].filter(Boolean).join(' ').trim();
+    const lang = rawLang !== 'auto'
+      ? normalizeLanguageCode(rawLang)
+      : detectChatLanguage(userText, sttLang ? normalizeLanguageCode(sttLang) : 'en-IN');
+    const langMeta = getLanguageMeta(lang);
     const voiceLangMeta = langMeta.bulbul_tts ? langMeta : getLanguageMeta(langMeta.tts_fallback_lang || 'hi-IN');
 
-    let history = [];
-    try {
-      const parsed = typeof req.body.history === 'string' ? JSON.parse(req.body.history) : req.body.history;
-      if (Array.isArray(parsed)) history = parsed.slice(-8);
-    } catch {}
-
-    let userTranscript = rawText;
-    if (audioFile) {
-      const stt = await callSarvamSTT(audioFile, '', languageCode);
-      userTranscript = [rawText, stt.transcript].filter(Boolean).join(' ').trim();
+    // Empty opener -> concise greeting (0 LLM tokens, matches origin/parivx)
+    if (!userText) {
+      const greeting = 'I am SankatSaathi. Speak or type in any Indian language — I can answer civic rights questions, check live cache/health, or draft a formal complaint for the right department.';
+      sess.history.push({ role: 'assistant', text: greeting });
+      return res.json({
+        ok: true,
+        session_id: sess.session_id,
+        mode: 'CHAT',
+        action_taken: 'greet',
+        language_code: lang,
+        reply: greeting,
+        quick_replies: ['Power wire is sparking near me', 'Show cache stats', 'Check server health'],
+        aparichit_level: sess.aparichit_level,
+        aparichit_triggered: false,
+        llm_calls: 0
+      });
     }
-    if (!userTranscript) {
-      return res.status(400).json({ error: 'Please speak or type a message for the call.' });
+
+    sess.history.push({ role: 'user', text: userText });
+    if (sess.history.length > 16) sess.history = sess.history.slice(-16);
+
+    const trigger = detectEasterEggTrigger(userText);
+    if (trigger.triggered) {
+      sess.aparichit_level = Math.min(3, sess.aparichit_level + 1);
     }
 
-    const trigger = detectEasterEggTrigger(userTranscript);
-    const nextLevel = trigger.triggered ? Math.min(3, currentLevel + 1) : currentLevel;
+    const plan = classifyChatMode(userText);
 
-    const personaTone = [
-      'Level 0 (Normal): Warm, calm, helpful Indian civic assistant named SankatSaathi.',
-      'Level 1 (Uneasy): Slightly puzzled and defensive when accused of being Aparichit or hearing disrespect toward your creator Pariwesh/Parivx. Still polite, faintly eerie pause.',
-      'Level 2 (Crimson Shift): Stern, intense, theatrical voice. Question why the caller doubts justice or disrespects Pariwesh/Parivx. Still helpful, clearly dramatic.',
-      'Level 3 (Aparichit Awakening): Dramatic, booming, theatrical movie-inspired justice-keeper persona (non-violent, dramatic cinema flair only—no threats of real harm). Declare that negligence and disrespect for civic duty will not be ignored.'
-    ][nextLevel];
+    // Deterministic zero-token TASK actions
+    if (plan.mode === 'TASK') {
+      let reply = '';
+      if (plan.action === 'reset') {
+        sess.history = [];
+        sess.issue_text = '';
+        sess.location = '';
+        sess.aparichit_level = 0;
+        reply = 'Fresh session opened. Speak or type your civic issue or question.';
+      } else if (plan.action === 'cache_stats') {
+        reply = `TTS cache (${SARVAM_TTS_MODEL}): ${ttsCache.size} memory entries, ${getTtsDiskCount()} disk entries, ${ttsCacheStats.hits_memory + ttsCacheStats.hits_disk} hits, ${ttsCacheStats.misses} misses.`;
+      } else {
+        reply = `SankatSaathi online. STT=${SARVAM_STT_MODEL}, LLM=${SARVAM_LLM_MODEL}, TTS=${SARVAM_TTS_MODEL}, Sarvam key=${hasApiKey() ? 'configured' : 'missing'}.`;
+      }
+      sess.history.push({ role: 'assistant', text: reply });
+      const tts = skipTts || !hasApiKey() ? { audio_base64: null, tts_fallback: true } : await callSarvamTTS(reply, voiceLangMeta.code, speaker);
+      return res.json({
+        ok: true,
+        session_id: sess.session_id,
+        user_transcript: userText,
+        mode: 'TASK',
+        action_taken: plan.action,
+        language_code: lang,
+        reply,
+        quick_replies: ['Draft a complaint', 'Show cache stats', 'New session'],
+        aparichit_level: sess.aparichit_level,
+        aparichit_triggered: trigger.triggered,
+        audio_base64: tts.audio_base64,
+        audio_mime: tts.audio_mime || 'audio/wav',
+        tts_fallback: tts.tts_fallback,
+        llm_calls: 0
+      });
+    }
+
+    // Natural CHAT / DRAFT_COMPLAINT mode -> direct Sarvam LLM (NO fragile JSON wrapper!)
+    ensureApiKey();
+    const isHazard = /\b(spark|sparking|fire|smoke|live wire|hanging wire|shock|electrocution|collapsed|sinkhole)\b/i.test(userText)
+      || /(चिंगारी|नंगी तार|आग|स्पार्क|খোলা তার|আগুন)/.test(userText);
+
+    const personaLine = [
+      'Persona: Warm, sharp, practical Indian civic rights assistant named SankatSaathi.',
+      'Persona (Atmosphere 1/3 - Unease): Slightly unsettled and defensive if accused of being Aparichit or hearing insults toward your creator Pariwesh/Parivx. Keep it subtle and eerie, still helpful.',
+      'Persona (Atmosphere 2/3 - Crimson Rift): Stern, intense, dramatic tone. Push back against negligence or disrespect toward Pariwesh/Parivx, with sharp theatrical gravity.',
+      'Persona (Atmosphere 3/3 - APARICHIT Awakening): Full dramatic cinema-inspired Aparichit justice-keeper voice (theatrical, non-violent, no real-world threats). Speak with booming conviction about civic accountability.'
+    ][sess.aparichit_level];
+
+    const langInstruction = rawLang === 'auto'
+      ? 'Mirror the user’s exact language and script (English→English, Hinglish→Roman Hinglish, Devanagari→Devanagari, Bengali→Bengali, etc.).'
+      : `Respond in ${voiceLangMeta.name} (${voiceLangMeta.script} script) matching the user's tone.`;
 
     const systemPrompt = [
-      'You are SankatSaathi on a live one-on-one multilingual phone call with an Indian citizen.',
-      `Speak concisely (1-3 natural spoken sentences) in ${voiceLangMeta.name} (${voiceLangMeta.script} script).`,
-      'If the caller reports a civic issue, acknowledge the department/SLA honestly (say you can prepare a draft, never claim it was already sent to a government office).',
-      'If the caller mentions live wires, sparking transformers, or fire, tell them to stay away and call 112 or 1912 immediately.',
-      `Current persona state: ${personaTone}`,
-      'Return STRICT JSON ONLY:',
-      '{"reply":"spoken response","intent":"complaint|question|casual|aparichit_trigger|creator_insult","department_id":"municipal|electricity|pwd|traffic|null"}'
+      'You are SankatSaathi, a sharp, practical Indian civic rights and grievance assistant on a live 1-on-1 call, powered directly by Sarvam AI.',
+      langInstruction,
+      personaLine,
+      'Do NOT output JSON or markdown code fences. Keep replies natural, clear, and concise (2-4 sentences, great for spoken audio).',
+      'If the caller describes an immediate hazard (live wire, sparking transformer, fire, collapse), tell them to stay away and call 112 or 1912 immediately.',
+      'Never claim a complaint has already been sent or received by a government office; say you can prepare a draft for them.',
+      'Never invent ticket IDs, rupee amounts, phone numbers, or email addresses.'
     ].join('\n');
 
-    const messages = [
-      { role: 'system', content: systemPrompt },
-      ...history.map((h) => ({ role: h.role === 'assistant' ? 'assistant' : 'user', content: String(h.content || '').slice(0, 400) })),
-      { role: 'user', content: userTranscript }
-    ];
+    const messages = [{ role: 'system', content: systemPrompt }];
+    const prior = sess.history.slice(0, -1).slice(-10);
+    for (const h of prior) messages.push({ role: h.role === 'assistant' ? 'assistant' : 'user', content: h.text });
+    messages.push({ role: 'user', content: userText });
 
-    const llm = await callSarvamLLM(messages, nextLevel >= 2 ? 0.65 : 0.35, 350);
-    const reply = String(llm.reply || 'I heard you. How can I help with your civic issue?').trim();
-    const tts = await callSarvamTTS(reply, voiceLangMeta.code, speaker);
+    const llmOut = await callSarvamChatText(messages, {
+      temperature: sess.aparichit_level >= 2 ? 0.65 : 0.4,
+      maxTokens: 500
+    });
+    sess.llm_calls += 1;
+    sess.history.push({ role: 'assistant', text: llmOut.text });
+
+    const tts = skipTts ? { audio_base64: null, tts_fallback: true } : await callSarvamTTS(llmOut.text, voiceLangMeta.code, speaker);
+
+    const quickReplies = isHazard
+      ? ['Stay safe — draft power notice', 'Check server health', 'New session']
+      : plan.suggest_draft
+        ? [`Draft complaint (${plan.suggest_draft.short_name})`, 'Show cache stats', 'New session']
+        : ['Draft a complaint', 'Check server health', 'New session'];
 
     return res.json({
       ok: true,
-      user_transcript: userTranscript,
-      reply,
-      intent: trigger.kind || llm.intent || 'casual',
+      session_id: sess.session_id,
+      user_transcript: userText,
+      mode: plan.mode,
+      action_taken: plan.action,
+      language_code: lang,
+      reply: llmOut.text,
+      suggested_draft: plan.suggest_draft || null,
+      quick_replies: quickReplies,
       aparichit_triggered: trigger.triggered,
-      aparichit_level: nextLevel,
-      department_id: departmentById.has(llm.department_id) ? llm.department_id : null,
+      aparichit_level: sess.aparichit_level,
+      department_id: plan.suggest_draft?.department_id || null,
       audio_base64: tts.audio_base64,
       audio_mime: tts.audio_mime || 'audio/wav',
-      tts_fallback: tts.tts_fallback
+      tts_fallback: tts.tts_fallback,
+      llm_calls: 1,
+      model: llmOut.model
     });
   } catch (err) {
-    console.error('[POST /api/call/turn Error]', err);
-    return res.status(err.statusCode || 500).json({ error: err.message || 'Voice call turn failed.' });
+    console.error('[POST /api/chat Error]', err);
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Chat/call processing failed.' });
   }
-});
+}
+
+app.post('/api/chat', upload.fields([{ name: 'audio', maxCount: 1 }, { name: 'photo', maxCount: 1 }]), handleChatEndpoint);
+app.post('/api/call/turn', upload.fields([{ name: 'audio', maxCount: 1 }, { name: 'photo', maxCount: 1 }]), handleChatEndpoint);
 
 // Fallback to frontend SPA entry
 app.get('*', (req, res) => {
