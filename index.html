@@ -1070,7 +1070,10 @@
         <button type="button" onclick="toggleDevConsole()" class="text-slate-400 hover:text-white font-bold px-1">&times;</button>
       </div>
     </div>
-    <div id="devConsoleOutput" class="p-3 h-52 overflow-y-auto space-y-1.5 leading-relaxed text-slate-200"></div>
+    <div class="relative h-56 overflow-hidden bg-slate-950">
+      <canvas id="matrixRainCanvas" aria-hidden="true" class="hidden absolute inset-0 w-full h-full opacity-35 pointer-events-none"></canvas>
+      <div id="devConsoleOutput" class="relative z-10 p-3 h-56 overflow-y-auto space-y-1.5 leading-relaxed text-slate-200"></div>
+    </div>
     <form onsubmit="runDevCommand(event)" class="flex items-center gap-2 px-3 py-2 border-t border-slate-800 bg-slate-900/80">
       <span class="text-emerald-400 font-bold">$</span>
       <input id="devConsoleInput" type="text" autocomplete="off" placeholder="help | search <query> | search-test | agents | models | cache" class="flex-1 bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none text-xs" />
@@ -2967,86 +2970,203 @@ Concerned Citizen
       [0, 0], [0.5, 0], [1, 0], [0, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1]
     ];
 
+    // GPU WebGL SDF Volumetric Cursor-Catching Root & Capillary Web Shader
+    // (Infinite-resolution curved surfaces with 3D normals, specular wetness & volumetric glow!)
+    let snareGlState = null;
+    function initSnareWebGL() {
+      if (snareGlState) return snareGlState;
+      const canvas = document.getElementById('aparichitSnareCanvas');
+      if (!canvas) return null;
+      const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false });
+      if (!gl) return null;
+
+      const vsSrc = `attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+      const fsSrc = `
+        precision highp float;
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform float uLevel;
+        uniform vec2 uGhost;
+        uniform vec2 uReal;
+
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+        }
+        float fbm(vec2 p) {
+          float v = 0.0, a = 0.5;
+          mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+          for (int i = 0; i < 4; i++) { v += a * noise(p); p = m * p * 2.04 + vec2(1.3, 7.1); a *= 0.5; }
+          return v;
+        }
+        // Analytical distance to a quadratic Bezier tendril segment (smooth infinite detail)
+        float sdQuadSeg(vec2 p, vec2 a, vec2 b, vec2 c, out float tOut) {
+          float minD = 999.0;
+          tOut = 0.0;
+          vec2 prev = a;
+          for (int i = 1; i <= 14; i++) {
+            float t = float(i) / 14.0;
+            float omt = 1.0 - t;
+            vec2 cur = omt * omt * a + 2.0 * omt * t * b + t * t * c;
+            vec2 pa = p - prev, ba = cur - prev;
+            float h = clamp(dot(pa, ba) / max(dot(ba, ba), 1e-6), 0.0, 1.0);
+            float d = length(pa - ba * h);
+            if (d < minD) { minD = d; tOut = (float(i - 1) + h) / 14.0; }
+            prev = cur;
+          }
+          return minD;
+        }
+        // Heightfield of all volumetric roots & net filaments reaching toward uGhost
+        float rootField(vec2 p, vec2 g, vec2 r, float asp) {
+          float reach = smoothstep(1.2, 2.9, uLevel);
+          float h = 0.0;
+          float t = uTime * 1.1;
+          for (int i = 0; i < 8; i++) {
+            float fi = float(i);
+            float ang = fi * 0.785398 + sin(t * 0.4 + fi) * 0.1;
+            vec2 edgeAnchor = vec2(0.5 * asp, 0.5) + vec2(cos(ang) * 0.72 * asp, sin(ang) * 0.72);
+            vec2 target = mix(edgeAnchor, g, reach);
+            vec2 mid = (edgeAnchor + target) * 0.5 + vec2(sin(t * 0.9 + fi * 2.1), cos(t * 0.8 + fi * 1.7)) * 0.14;
+            float u = 0.0;
+            float d = sdQuadSeg(p, edgeAnchor, mid, target, u);
+            float bark = (fbm(p * 14.0 + vec2(fi * 3.1, t * 0.35)) - 0.5) * 0.0085;
+            float thickness = mix(0.024, 0.0065, u) * (0.75 + 0.35 * sin(u * 14.0 + fi));
+            float strand = smoothstep(thickness + 0.012, 0.0, d + bark);
+            // Ridge curvature profile (cylindrical 3D cross-section, driver-safe without pow(0))
+            float cr = clamp((d + bark) / max(thickness + 0.012, 0.001), 0.0, 1.0);
+            float cyl = sqrt(max(0.0, 1.0 - cr * cr));
+            h = max(h, strand * cyl);
+
+            // Secondary capillary web branch connecting mid to cursor ring
+            if (uLevel >= 2.2) {
+              vec2 ring = g + vec2(cos(ang + 0.4), sin(ang + 0.4)) * 0.065;
+              float u2 = 0.0;
+              float d2 = sdQuadSeg(p, mid, (mid + ring) * 0.5 + vec2(-0.04, 0.04) * sin(t + fi), ring, u2);
+              float w = smoothstep(0.0075, 0.0, d2 + bark * 0.45);
+              h = max(h, w * 0.62);
+            }
+          }
+          // Tensioned organic tether trying to pull real cursor back toward ghost cursor
+          float ut = 0.0;
+          float dt = sdQuadSeg(p, g, (g + r) * 0.5 + vec2(sin(t * 4.0), cos(t * 3.2)) * 0.018, r, ut);
+          h = max(h, smoothstep(0.0065, 0.0, dt) * 0.85 * step(2.6, uLevel));
+          return h;
+        }
+        void main() {
+          float asp = uRes.x / max(uRes.y, 1.0);
+          vec2 p = vec2((gl_FragCoord.x / uRes.x) * asp, gl_FragCoord.y / uRes.y);
+          vec2 g = vec2(uGhost.x * asp, uGhost.y);
+          vec2 r = vec2(uReal.x * asp, uReal.y);
+
+          if (uLevel < 1.5) { gl_FragColor = vec4(0.0); return; }
+
+          float h = rootField(p, g, r, asp);
+          float eps = 0.0022;
+          float hx = rootField(p + vec2(eps, 0.0), g, r, asp);
+          float hy = rootField(p + vec2(0.0, eps), g, r, asp);
+          vec3 N = normalize(vec3((h - hx) * 34.0, (h - hy) * 34.0, 1.0));
+
+          vec3 V = vec3(0.0, 0.0, 1.0);
+          vec3 L1 = normalize(vec3((r.x - p.x) * 2.5, (r.y - p.y) * 2.5, 0.55));
+          vec3 L2 = normalize(vec3(-0.6, 0.7, 0.6));
+          float diff = max(dot(N, L1), 0.0) * 0.8 + max(dot(N, L2), 0.0) * 0.35;
+          float spec = pow(max(dot(N, normalize(L1 + V)), 0.0), 52.0) * 1.65 + pow(max(dot(N, normalize(L2 + V)), 0.0), 32.0) * 0.7;
+          float fres = pow(1.0 - max(dot(N, V), 0.0), 3.0);
+
+          float pulse = 0.5 + 0.5 * sin(uTime * 2.4);
+          vec3 base = vec3(0.04, 0.006, 0.01);
+          vec3 sss = vec3(0.75, 0.04, 0.07) * diff * (0.7 + 0.3 * pulse);
+          vec3 rim = vec3(1.0, 0.16, 0.18) * fres;
+          vec3 rootCol = base + sss + rim * h + vec3(1.0, 0.42, 0.36) * spec * smoothstep(0.15, 0.85, h);
+
+          // Volumetric radial crimson halo & phantom cursor core
+          float gd = length(p - g);
+          float volHalo = exp(-gd * 11.5) * (0.42 + 0.18 * pulse) * smoothstep(1.8, 3.0, uLevel);
+          float ring = smoothstep(0.0045, 0.0, abs(gd - (0.019 + 0.004 * sin(uTime * 4.5)))) * step(2.6, uLevel);
+          float core = exp(-gd * 95.0) * 0.9 * step(2.6, uLevel);
+
+          vec3 haloCol = vec3(1.0, 0.08, 0.12) * (volHalo + ring * 1.2 + core * 1.4);
+          float rootAlpha = smoothstep(0.04, 0.38, h);
+          vec3 finalCol = mix(haloCol, rootCol, rootAlpha);
+          float finalAlpha = clamp(rootAlpha * 0.94 + volHalo * 0.75 + ring * 0.9 + core * 0.95, 0.0, 0.98);
+          gl_FragColor = vec4(finalCol, finalAlpha);
+        }
+      `;
+
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      };
+      const vs = compile(gl.VERTEX_SHADER, vsSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+      if (!vs || !fs) return null;
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.useProgram(prog);
+
+      snareGlState = {
+        canvas, gl,
+        uRes: gl.getUniformLocation(prog, 'uRes'),
+        uTime: gl.getUniformLocation(prog, 'uTime'),
+        uLevel: gl.getUniformLocation(prog, 'uLevel'),
+        uGhost: gl.getUniformLocation(prog, 'uGhost'),
+        uReal: gl.getUniformLocation(prog, 'uReal'),
+        startTime: performance.now()
+      };
+      return snareGlState;
+    }
+
     function renderCursorSnareOverlay(now) {
-      const sc = document.getElementById('aparichitSnareCanvas');
-      if (!sc) return;
       const w = window.innerWidth, h = window.innerHeight;
-      if (sc.width !== w || sc.height !== h) { sc.width = w; sc.height = h; }
-      const ctx = sc.getContext('2d');
-      ctx.clearRect(0, 0, w, h);
       if (aparichitLevel < 2) {
         ghostCursor.x += (realCursor.x - ghostCursor.x) * 0.25;
         ghostCursor.y += (realCursor.y - ghostCursor.y) * 0.25;
+        if (snareGlState) {
+          snareGlState.gl.clearColor(0, 0, 0, 0);
+          snareGlState.gl.clear(snareGlState.gl.COLOR_BUFFER_BIT);
+        }
         return;
       }
 
-      // Lagging spring cursor with slight pull back toward nearest corner anchor
-      const lag = aparichitLevel >= 3 ? 0.075 : 0.16;
+      // Lagging spring cursor with subtle pull back toward nearest corner anchor
+      const lag = aparichitLevel >= 3 ? 0.068 : 0.16;
       const pullAnchor = SNARE_ANCHORS
         .map(([ax, ay]) => ({ x: ax * w, y: ay * h, d: Math.hypot(ax * w - realCursor.x, ay * h - realCursor.y) }))
         .sort((a, b) => a.d - b.d)[0];
-      const pullBias = aparichitLevel >= 3 ? 0.065 : 0.02;
+      const pullBias = aparichitLevel >= 3 ? 0.08 : 0.025;
       const targetX = realCursor.x * (1 - pullBias) + pullAnchor.x * pullBias;
       const targetY = realCursor.y * (1 - pullBias) + pullAnchor.y * pullBias;
       ghostCursor.x += (targetX - ghostCursor.x) * lag;
       ghostCursor.y += (targetY - ghostCursor.y) * lag;
 
-      // Organic filaments reaching from nearest 4 edge anchors toward the lagging cursor
-      const sorted = SNARE_ANCHORS
-        .map(([ax, ay]) => ({ x: ax * w, y: ay * h, d: Math.hypot(ax * w - ghostCursor.x, ay * h - ghostCursor.y) }))
-        .sort((a, b) => a.d - b.d)
-        .slice(0, aparichitLevel >= 3 ? 5 : 3);
-
-      const t = now * 0.0025;
-      sorted.forEach((a, idx) => {
-        const reach = aparichitLevel >= 3 ? 1.0 : 0.62;
-        const tx = a.x + (ghostCursor.x - a.x) * reach;
-        const ty = a.y + (ghostCursor.y - a.y) * reach;
-        const mx = (a.x + tx) * 0.5 + Math.sin(t + idx * 2.1) * 42;
-        const my = (a.y + ty) * 0.5 + Math.cos(t * 1.2 + idx * 1.7) * 42;
-
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.quadraticCurveTo(mx, my, tx, ty);
-        ctx.strokeStyle = aparichitLevel >= 3 ? 'rgba(255, 30, 39, 0.58)' : 'rgba(185, 28, 28, 0.34)';
-        ctx.lineWidth = aparichitLevel >= 3 ? (2.8 - idx * 0.35) : 1.6;
-        ctx.shadowColor = '#ff1e27';
-        ctx.shadowBlur = aparichitLevel >= 3 ? 14 : 6;
-        ctx.stroke();
-
-        // Fine secondary root web branch
-        const bx = (mx + tx) * 0.5 + Math.cos(t * 1.7 + idx) * 28;
-        const by = (my + ty) * 0.5 + Math.sin(t * 1.5 + idx) * 28;
-        ctx.beginPath();
-        ctx.moveTo(mx, my);
-        ctx.quadraticCurveTo(bx, by, tx, ty);
-        ctx.strokeStyle = 'rgba(127, 29, 29, 0.5)';
-        ctx.lineWidth = 1.0;
-        ctx.shadowBlur = 4;
-        ctx.stroke();
-      });
-
-      // Lagging crimson phantom cursor + tether line showing resistance
-      if (aparichitLevel >= 3) {
-        ctx.beginPath();
-        ctx.moveTo(ghostCursor.x, ghostCursor.y);
-        ctx.lineTo(realCursor.x, realCursor.y);
-        ctx.strokeStyle = 'rgba(255, 60, 60, 0.45)';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([4, 4]);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.beginPath();
-        ctx.arc(ghostCursor.x, ghostCursor.y, 10 + Math.sin(t * 3) * 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 30, 39, 0.24)';
-        ctx.fill();
-        ctx.strokeStyle = '#ff1e27';
-        ctx.lineWidth = 2;
-        ctx.shadowBlur = 18;
-        ctx.stroke();
+      const sgl = initSnareWebGL();
+      if (!sgl) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const cw = Math.floor(w * dpr * 0.85), ch = Math.floor(h * dpr * 0.85);
+      if (sgl.canvas.width !== cw || sgl.canvas.height !== ch) {
+        sgl.canvas.width = cw; sgl.canvas.height = ch;
+        sgl.gl.viewport(0, 0, cw, ch);
       }
-      ctx.shadowBlur = 0;
+      sgl.gl.clearColor(0, 0, 0, 0);
+      sgl.gl.clear(sgl.gl.COLOR_BUFFER_BIT);
+      sgl.gl.uniform2f(sgl.uRes, cw, ch);
+      sgl.gl.uniform1f(sgl.uTime, (now - sgl.startTime) * 0.001);
+      sgl.gl.uniform1f(sgl.uLevel, glState ? glState.currentLevel : aparichitLevel);
+      sgl.gl.uniform2f(sgl.uGhost, ghostCursor.x / Math.max(w, 1), 1.0 - (ghostCursor.y / Math.max(h, 1)));
+      sgl.gl.uniform2f(sgl.uReal, realCursor.x / Math.max(w, 1), 1.0 - (realCursor.y / Math.max(h, 1)));
+      sgl.gl.drawArrays(sgl.gl.TRIANGLE_STRIP, 0, 4);
     }
 
     function restoreThemeVolume() {
@@ -3055,38 +3175,78 @@ Concerned Citizen
       }
     }
 
-    // Harmless cinematic pseudo-prank terminal takeover (strictly local visual animation)
+    // Harmless Matrix-style cinematic terminal effect (strictly simulated UI visuals!)
     let prankInterval = null;
+    let matrixTimerId = null;
+
+    function startMatrixRain() {
+      const c = document.getElementById('matrixRainCanvas');
+      if (!c) return;
+      c.classList.remove('hidden');
+      const w = c.offsetWidth || 440, h = c.offsetHeight || 224;
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      const cols = Math.floor(w / 14);
+      const drops = Array(cols).fill(1);
+      const glyphs = '01अपरचितHACKKILL#$%アイウエオ';
+      if (matrixTimerId) clearInterval(matrixTimerId);
+      matrixTimerId = setInterval(() => {
+        if (aparichitLevel < 3) { stopMatrixRain(); return; }
+        ctx.fillStyle = 'rgba(2, 6, 12, 0.16)';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ff2233';
+        ctx.font = '12px monospace';
+        for (let i = 0; i < drops.length; i += 1) {
+          const ch = glyphs[Math.floor(Math.random() * glyphs.length)];
+          ctx.fillText(ch, i * 14, drops[i] * 14);
+          if (drops[i] * 14 > h && Math.random() > 0.94) drops[i] = 0;
+          drops[i] += 1;
+        }
+      }, 65);
+    }
+
+    function stopMatrixRain() {
+      if (matrixTimerId) { clearInterval(matrixTimerId); matrixTimerId = null; }
+      const c = document.getElementById('matrixRainCanvas');
+      if (c) { c.classList.add('hidden'); c.getContext('2d')?.clearRect(0, 0, c.width, c.height); }
+    }
+
     function runAparichitTerminalPrank() {
       const drawer = document.getElementById('devConsoleDrawer');
       const out = document.getElementById('devConsoleOutput');
       if (!drawer || !out) return;
       drawer.classList.remove('hidden');
+      startMatrixRain();
       if (prankInterval) clearInterval(prankInterval);
       const lines = [
-        '> [SIMULATION] APARICHIT_PROTOCOL_V3 ENGAGED',
-        '> OVERRIDING VISUAL ATMOSPHERE... [CRIMSON_WEBGL]',
-        '> BINDING VOLUMETRIC TENDRIL SNARE... [ACTIVE]',
-        '> VOICE CHANNEL: CLONED_APARICHIT (PRIORITY OVERRIDE)',
-        '> NOTE: Harmless visual demo only — press RESTORE or ESC to exit.'
+        '> [SIM] HACK_VISUAL_PIPELINE :: INJECTING_WEBGL_SHADERS... [OK]',
+        '> [SIM] KILL_PROCESS civic_complacency.pid ... [TERMINATED]',
+        '> [SIM] OVERRIDE_PROTOCOL :: APARICHIT_V3 ... [LOCKED]',
+        '> [SIM] KILL_BGM_DUCK -> VOICE_CLONE_PRIORITY_MAX',
+        '> [SIM] BINDING SDF_TENDRIL_SNARE [∞ RESOLUTION]',
+        '> [SIM] 0xDEAD_BEEF :: APARICHIT_VOICE_ENGINE ACTIVE',
+        '> [DEMO] Visual movie effect only — press RESTORE or ESC to exit.'
       ];
       let idx = 0;
-      devLog('--------------------------------------------', 'text-red-500');
+      devLog('════════════════════════════════════════════', 'text-red-600');
       prankInterval = setInterval(() => {
         if (idx >= lines.length || aparichitLevel < 3) {
           clearInterval(prankInterval);
           prankInterval = null;
           return;
         }
-        devLog(lines[idx], idx === lines.length - 1 ? 'text-amber-300' : 'text-red-400');
+        devLog(lines[idx], idx === lines.length - 1 ? 'text-amber-300' : idx % 2 === 0 ? 'text-red-400' : 'text-emerald-400');
         idx += 1;
-      }, 650);
+      }, 520);
     }
 
     let awakenInFlight = false;
+    let awakenOwnedStage = false;
     async function triggerAparichitAwakenSequence() {
       if (awakenInFlight) return;
       awakenInFlight = true;
+      awakenOwnedStage = true;
+      stopAllSpeech(); // Immediately kill any overlapping voice before Aparichit speaks!
       runAparichitTerminalPrank();
       const line = 'ऐ कुत्ते, तुझे समझ नहीं आता क्या? मैं अपरिचित हूँ! अब हर लापरवाही का हिसाब होगा।';
       appendCallLine('assistant', line, 'APARICHIT · AWAKENING');
@@ -3095,14 +3255,20 @@ Concerned Citizen
           const r = await fetch(`${API_BASE}/api/aparichit/awaken`, { method: 'POST' });
           const d = await r.json();
           if (d?.audio_base64) {
-            await playMorphedAudioBuffer(d.audio_base64, d.audio_mime || 'audio/wav', 3, restoreThemeVolume, null, d.voice_source === 'cloned_aparichit');
-            awakenInFlight = false;
+            stopAllSpeech(); // Double-check nothing started while fetching
+            await playMorphedAudioBuffer(
+              d.audio_base64, d.audio_mime || 'audio/wav', 3,
+              () => { restoreThemeVolume(); awakenInFlight = false; awakenOwnedStage = false; },
+              null,
+              d.voice_source === 'cloned_aparichit'
+            );
             return;
           }
         }
       } catch {}
       speakWithWebSpeech(line, 'hi-IN');
       awakenInFlight = false;
+      setTimeout(() => { awakenOwnedStage = false; }, 3500);
     }
 
     function setAparichitLevel(level) {
@@ -3132,9 +3298,11 @@ Concerned Citizen
           if (aparichitLevel >= 3 && !ambientMuted && Math.random() < 0.5) triggerEntityFlash(140);
         }, 7000);
       }
-      if (aparichitLevel === 0 && prankInterval) {
-        clearInterval(prankInterval);
-        prankInterval = null;
+      if (aparichitLevel === 0) {
+        if (prankInterval) { clearInterval(prankInterval); prankInterval = null; }
+        awakenInFlight = false;
+        awakenOwnedStage = false;
+        stopMatrixRain();
       }
 
       const labels = ['Atmosphere: 0/3 Calm', 'Atmosphere: 1/3 Unease', 'Atmosphere: 2/3 Crimson Rift', 'Atmosphere: 3/3 APARICHIT'];
@@ -3311,13 +3479,17 @@ Concerned Citizen
           voiceSource = d.voice_source || '';
           modeLabel = d.mode || 'CHAT';
           triggered = Boolean(d.aparichit_triggered);
+          const prevLevel = aparichitLevel;
           if (typeof d.aparichit_level === 'number') setAparichitLevel(d.aparichit_level);
+          window.__justAwakenedThisTurn = (prevLevel < 3 && aparichitLevel >= 3);
           renderCallQuickReplies(d.quick_replies || []);
           updateCallSessionMeta(modeLabel, d.llm_calls ?? '');
         } else {
           await delay(320);
           triggered = detectEasterEggLocal(text);
+          const prevLevel = aparichitLevel;
           if (triggered) setAparichitLevel(aparichitLevel + 1);
+          window.__justAwakenedThisTurn = (prevLevel < 3 && aparichitLevel >= 3);
           const mockReplies = [
             'I am listening. Tell me your civic issue or your area, and I will help prepare a draft.',
             'Wait… why would you say that? I am only SankatSaathi. Keep your focus on the civic issue.',
@@ -3338,7 +3510,11 @@ Concerned Citizen
         callHistory.push({ role: 'assistant', content: reply });
         // Cache live call TTS reply into L1/L2 cache for instant replays
         if (b64) writeVoiceIdb(makeVoiceCacheKey(reply, selectedLanguage, selectedSpeaker), { audio_base64: b64, audio_mime: 'audio/wav', speaker: selectedSpeaker, language_code_used: selectedLanguage });
-        playVoiceConfirmation(reply, selectedLanguage, b64, 'live-call', voiceSource);
+        // Prevent overlapping audio: let the Level-3 "ऐ कुत्ते..." awakening monologue own the stage!
+        if (!window.__justAwakenedThisTurn && !awakenOwnedStage) {
+          playVoiceConfirmation(reply, selectedLanguage, b64, 'live-call', voiceSource);
+        }
+        window.__justAwakenedThisTurn = false;
         if (status) status.textContent = triggered ? `Shift detected! Atmosphere ${aparichitLevel}/3` : 'Tap the orb to speak again, or type below.';
       } catch (err) {
         if (status) status.textContent = `Call error: ${err.message}`;
