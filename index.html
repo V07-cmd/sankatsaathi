@@ -363,9 +363,24 @@
       opacity: 0.42 !important;
       transition: opacity 0.12s ease !important;
     }
+    #aparichitTakeoverBar {
+      display: none;
+      letter-spacing: 0.28em;
+      background: linear-gradient(90deg, #0a0405 0%, #450a0a 50%, #0a0405 100%);
+      border-bottom: 1px solid #ff1e27;
+      box-shadow: 0 2px 24px rgba(255, 30, 39, 0.45);
+    }
+    body.aparichit-3 #aparichitTakeoverBar { display: flex; }
+    body.aparichit-3 #aparichitEyeWatermark { opacity: 0.16; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
+
+  <!-- Full Aparichit Takeover Banner (matches origin/parivx crimson protocol, visible at Level 3) -->
+  <div id="aparichitTakeoverBar" class="items-center justify-between px-4 py-1.5 text-[10px] font-extrabold uppercase text-[#ff1e27] z-50 relative">
+    <span>⟁ APARICHIT PROTOCOL AWAKENED</span>
+    <button type="button" onclick="setAparichitLevel(0)" class="px-2 py-0.5 rounded border border-[#dc2626] text-[#f2ece1] hover:bg-[#dc2626] transition tracking-widest">RESTORE</button>
+  </div>
 
   <!-- Sticky Top Navigation -->
   <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)]">
@@ -987,27 +1002,18 @@
     </div>
   </div>
 
-  <!-- Progressive Vecna / Aparichit Atmospheric Overlay (Roots, Vignette, Spores, Real Entities) -->
+  <!-- Progressive WebGL 3D Hyper-Poly Volumetric Tendril & Aparichit Atmospheric Overlay -->
   <div id="aparichitOverlay" aria-hidden="true">
+    <canvas id="aparichitWebglCanvas" class="absolute inset-0 w-full h-full"></canvas>
     <div id="aparichitVignette"></div>
     <div id="aparichitFlash"></div>
     <img id="aparichitEntityFlash" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-0 mix-blend-screen pointer-events-none transition-opacity duration-75" />
-    <!-- Creeping root tendrils from all four corners -->
-    <svg class="w-full h-full absolute inset-0" viewBox="0 0 1440 900" preserveAspectRatio="none">
-      <!-- Bottom-left tendrils -->
-      <path class="vecna-vine" stroke-width="10" d="M-20 920 C120 790, 160 720, 300 660 C410 612, 470 540, 560 470" />
-      <path class="vecna-vine" stroke-width="6" d="M120 920 C190 830, 290 790, 390 730 C450 695, 510 640, 540 590" />
-      <path class="vecna-vine" stroke-width="4" d="M60 780 C110 680, 90 610, 170 520" />
-      <!-- Bottom-right tendrils -->
-      <path class="vecna-vine" stroke-width="10" d="M1460 920 C1310 780, 1260 710, 1130 650 C1020 600, 960 530, 880 460" />
-      <path class="vecna-vine" stroke-width="6" d="M1320 920 C1250 830, 1150 780, 1040 720 C970 682, 920 620, 895 570" />
-      <path class="vecna-vine" stroke-width="4" d="M1370 790 C1320 690, 1340 600, 1260 510" />
-      <!-- Top-left tendrils -->
-      <path class="vecna-vine" stroke-width="8" d="M-20 -20 C110 90, 180 140, 310 190 C390 220, 440 270, 510 330" />
-      <path class="vecna-vine" stroke-width="5" d="M180 -20 C220 70, 260 120, 340 160" />
-      <!-- Top-right tendrils -->
-      <path class="vecna-vine" stroke-width="8" d="M1460 -20 C1320 100, 1250 150, 1110 200 C1030 230, 980 280, 910 340" />
-      <path class="vecna-vine" stroke-width="5" d="M1260 -20 C1220 75, 1170 125, 1090 165" />
+    <!-- Origin/parivx All-Seeing Crimson Eye Watermark (Level 3 takeover) -->
+    <svg id="aparichitEyeWatermark" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(62vw,420px)] h-[min(62vw,420px)] opacity-0 text-[#dc2626] transition-opacity duration-1000 pointer-events-none" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="54" stroke="currentColor" stroke-width="0.6" stroke-dasharray="4 4"/>
+      <path d="M14 60C28 32 92 32 106 60C92 88 28 88 14 60Z" stroke="currentColor" stroke-width="1.6"/>
+      <circle cx="60" cy="60" r="18" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="60" cy="60" r="6" fill="currentColor"/>
     </svg>
     <div class="vecna-spore" style="left:12%; bottom:6%; animation-delay:0s"></div>
     <div class="vecna-spore" style="left:28%; bottom:10%; animation-delay:2.1s"></div>
@@ -2645,11 +2651,276 @@ Concerned Citizen
       }, durationMs);
     }
 
+    // -----------------------------------------------------------------------
+    // Real-Time WebGL GLSL Shader: Volumetric 3D Reflective Organic Tendrils
+    // -----------------------------------------------------------------------
+    let glState = null;
+    function initAparichitWebGL() {
+      if (glState) return glState;
+      const canvas = document.getElementById('aparichitWebglCanvas');
+      if (!canvas) return null;
+      const gl = canvas.getContext('webgl', { alpha: true, antialias: false, premultipliedAlpha: false });
+      if (!gl) return null;
+
+      const vertSrc = `attribute vec2 aPos; void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`;
+      const fragSrc = `
+        precision highp float;
+        uniform vec2 uRes;
+        uniform float uTime;
+        uniform float uLevel;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+            mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+            u.y
+          );
+        }
+        float fbm(vec2 p) {
+          float v = 0.0, a = 0.5;
+          mat2 m = mat2(0.80, -0.60, 0.60, 0.80);
+          for (int i = 0; i < 5; i++) {
+            v += a * noise(p);
+            p = m * p * 2.03 + vec2(1.7, 9.2);
+            a *= 0.5;
+          }
+          return v;
+        }
+        // Ridge heightfield for wet organic creeping veins/roots
+        float veinHeight(vec2 uv) {
+          vec2 p = uv * vec2(uRes.x / max(uRes.y, 1.0), 1.0) * 3.1;
+          float t = uTime * 0.08;
+          vec2 q = vec2(fbm(p + vec2(t, -t)), fbm(p + vec2(5.2, 1.3) - t * 0.6));
+          float n1 = fbm(p + 2.4 * q + vec2(1.7, 9.2));
+          float n2 = fbm(p * 1.9 - 1.8 * q + vec2(8.3, 2.8));
+          float ridge1 = 1.0 - abs(n1 * 2.0 - 1.0);
+          float ridge2 = 1.0 - abs(n2 * 2.0 - 1.0);
+          return pow(max(ridge1, 0.0), 4.0) * 0.82 + pow(max(ridge2, 0.0), 5.5) * 0.48;
+        }
+        void main() {
+          vec2 uv = gl_FragCoord.xy / uRes;
+          vec2 c = uv - 0.5;
+          float edgeDist = length(c * vec2(1.08, 1.24)) * 1.68;
+          float lvlNorm = clamp(uLevel / 3.0, 0.0, 1.0);
+          float pulse = 0.5 + 0.5 * sin(uTime * 1.45);
+
+          // Organic creeping mask closing in from edges & corners toward center
+          float growthMask = smoothstep(1.38 - lvlNorm * 0.96, 1.08 - lvlNorm * 0.90, edgeDist + (fbm(uv * 4.5 + uTime * 0.05) - 0.5) * 0.36);
+
+          float h = veinHeight(uv);
+          float eps = 0.0032;
+          float hx = veinHeight(uv + vec2(eps, 0.0));
+          float hy = veinHeight(uv + vec2(0.0, eps));
+          vec3 N = normalize(vec3((h - hx) * 26.0, (h - hy) * 26.0, 1.0));
+
+          // Reflective crimson key light + rim backlight (wet obsidian look)
+          vec3 V = vec3(0.0, 0.0, 1.0);
+          vec3 L1 = normalize(vec3(-0.6 + sin(uTime * 0.35) * 0.3, 0.7, 0.65));
+          vec3 L2 = normalize(vec3(0.7, -0.5, 0.4));
+          vec3 H1 = normalize(L1 + V);
+          vec3 H2 = normalize(L2 + V);
+
+          float diff = max(dot(N, L1), 0.0) * 0.72 + max(dot(N, L2), 0.0) * 0.32;
+          float spec = pow(max(dot(N, H1), 0.0), 46.0) * 1.45 + pow(max(dot(N, H2), 0.0), 28.0) * 0.65;
+          float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+
+          vec3 baseDark = vec3(0.05, 0.01, 0.015);
+          vec3 bloodSub = vec3(0.55, 0.04, 0.06) * (0.65 + 0.35 * pulse);
+          vec3 rimGlow = vec3(1.0, 0.14, 0.16) * fresnel * (0.8 + 0.4 * pulse);
+          vec3 veinCol = baseDark + bloodSub * diff * h + vec3(1.0, 0.36, 0.32) * spec * smoothstep(0.18, 0.85, h) + rimGlow * h;
+
+          // Volumetric crimson fog scattering along the creeping front
+          float volFog = pow(clamp(edgeDist, 0.0, 1.3), 1.9) * (0.16 + 0.24 * fbm(uv * 2.8 - vec2(0.0, uTime * 0.06))) * (0.8 + 0.25 * pulse);
+          vec3 fogCol = vec3(0.45, 0.02, 0.04) * volFog;
+
+          float veinAlpha = smoothstep(0.16, 0.62, h) * growthMask;
+          vec3 col = mix(fogCol, veinCol, veinAlpha);
+          float alpha = clamp((veinAlpha * 0.94 + volFog * 0.68) * smoothstep(0.0, 0.45, uLevel), 0.0, 0.95);
+
+          gl_FragColor = vec4(col, alpha);
+        }
+      `;
+
+      const compile = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null;
+      };
+      const vs = compile(gl.VERTEX_SHADER, vertSrc);
+      const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
+      if (!vs || !fs) return null;
+
+      const prog = gl.createProgram();
+      gl.attachShader(prog, vs);
+      gl.attachShader(prog, fs);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.useProgram(prog);
+
+      glState = {
+        canvas, gl,
+        uRes: gl.getUniformLocation(prog, 'uRes'),
+        uTime: gl.getUniformLocation(prog, 'uTime'),
+        uLevel: gl.getUniformLocation(prog, 'uLevel'),
+        currentLevel: 0,
+        targetLevel: 0,
+        rafId: null,
+        startTime: performance.now()
+      };
+
+      const render = (now) => {
+        glState.currentLevel += (glState.targetLevel - glState.currentLevel) * 0.032;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = Math.floor(window.innerWidth * dpr * 0.72);
+        const h = Math.floor(window.innerHeight * dpr * 0.72);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w; canvas.height = h;
+          gl.viewport(0, 0, w, h);
+        }
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(glState.uRes, w, h);
+        gl.uniform1f(glState.uTime, (now - glState.startTime) * 0.001);
+        gl.uniform1f(glState.uLevel, glState.currentLevel);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        if (glState.targetLevel > 0 || glState.currentLevel > 0.02) {
+          glState.rafId = requestAnimationFrame(render);
+        } else {
+          glState.rafId = null;
+        }
+      };
+      glState.startRender = () => {
+        if (!glState.rafId) glState.rafId = requestAnimationFrame(render);
+      };
+      return glState;
+    }
+
+    // -----------------------------------------------------------------------
+    // Pro Real-Time Web Audio DSP Voice Morpher (progressive Aparichit shift)
+    // -----------------------------------------------------------------------
+    let voiceDspCtx = null;
+    let voiceReverbBuf = null;
+    function getVoiceDspContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!voiceDspCtx) voiceDspCtx = new AudioCtx();
+      if (voiceDspCtx.state === 'suspended') voiceDspCtx.resume().catch(() => {});
+      if (!voiceReverbBuf) {
+        const rate = voiceDspCtx.sampleRate;
+        const len = Math.floor(rate * 2.4);
+        const buf = voiceDspCtx.createBuffer(2, len, rate);
+        for (let ch = 0; ch < 2; ch += 1) {
+          const data = buf.getChannelData(ch);
+          for (let i = 0; i < len; i += 1) {
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.8);
+          }
+        }
+        voiceReverbBuf = buf;
+      }
+      return voiceDspCtx;
+    }
+
+    function makeSaturationCurve(amount = 0) {
+      const samples = 1024;
+      const curve = new Float32Array(samples);
+      for (let i = 0; i < samples; i += 1) {
+        const x = (i * 2) / samples - 1;
+        curve[i] = amount <= 0 ? x : ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    async function playMorphedAudioBuffer(b64, mime, level, onEnded, onError) {
+      try {
+        const ctx = getVoiceDspContext();
+        if (!ctx || level <= 0) return false;
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        const audioBuf = await ctx.decodeAudioData(bytes.buffer.slice(0));
+
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        // Progressive pitch/formant drop: 1.0 -> 0.94 -> 0.88 -> 0.81
+        src.playbackRate.value = [1.0, 0.94, 0.88, 0.81][level] || 1.0;
+
+        // Dual-band formant sculpting (deep chest boost + ominous edge)
+        const low = ctx.createBiquadFilter();
+        low.type = 'lowshelf';
+        low.frequency.value = 135;
+        low.gain.value = [0, 3.5, 7.5, 11.5][level] || 0;
+
+        const pres = ctx.createBiquadFilter();
+        pres.type = 'peaking';
+        pres.frequency.value = 2300;
+        pres.Q.value = 1.6;
+        pres.gain.value = [0, 1.5, 3.5, 5.5][level] || 0;
+
+        // Soft-knee dark saturation
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = makeSaturationCurve([0, 1.8, 5.5, 11.0][level] || 0);
+        shaper.oversample = '2x';
+
+        // Procedural dark cathedral reverb
+        const dry = ctx.createGain();
+        dry.gain.value = 1.0;
+        const wet = ctx.createGain();
+        wet.gain.value = [0, 0.08, 0.22, 0.36][level] || 0;
+        const convolver = ctx.createConvolver();
+        convolver.buffer = voiceReverbBuf;
+
+        // Subtle delayed shadow double at level 2+
+        const master = ctx.createGain();
+        master.gain.value = 1.05;
+
+        src.connect(low); low.connect(pres); pres.connect(shaper);
+        shaper.connect(dry); dry.connect(master);
+        shaper.connect(convolver); convolver.connect(wet); wet.connect(master);
+
+        if (level >= 2) {
+          const delay = ctx.createDelay();
+          delay.delayTime.value = level >= 3 ? 0.095 : 0.065;
+          const dGain = ctx.createGain();
+          dGain.gain.value = level >= 3 ? 0.26 : 0.14;
+          shaper.connect(delay); delay.connect(dGain); dGain.connect(master);
+        }
+
+        master.connect(ctx.destination);
+        activeAudioEl = { pause: () => { try { src.stop(); } catch {} } };
+        src.onended = onEnded;
+        src.start(0);
+        return true;
+      } catch (err) {
+        if (onError) onError(err);
+        return false;
+      }
+    }
+
     function setAparichitLevel(level) {
       const prev = aparichitLevel;
       aparichitLevel = Math.max(0, Math.min(3, Number(level) || 0));
       document.body.classList.remove('aparichit-1', 'aparichit-2', 'aparichit-3');
       if (aparichitLevel > 0) document.body.classList.add(`aparichit-${aparichitLevel}`);
+      // Smoothly drive WebGL 3D volumetric root shader
+      const shader = initAparichitWebGL();
+      if (shader) {
+        shader.targetLevel = aparichitLevel;
+        shader.startRender();
+      }
       // Brief crimson flash + real Drive entity flash on escalation
       if (aparichitLevel > prev) {
         const flash = document.getElementById('aparichitFlash');
@@ -3272,7 +3543,11 @@ Concerned Citizen
       if (isSpeaking && speakingTicketId === ticketId) { stopAllSpeech(); return; }
       stopAllSpeech(); isSpeaking = true; speakingTicketId = ticketId; refreshSpeakingButtons();
 
-      const playB64 = (b64) => {
+      const playB64 = async (b64) => {
+        if (aparichitLevel > 0 && ticketId === 'live-call') {
+          const ok = await playMorphedAudioBuffer(b64, 'audio/wav', aparichitLevel, stopAllSpeech);
+          if (ok) return;
+        }
         const audio = new Audio(getFastAudioUrl(b64, 'audio/wav'));
         activeAudioEl = audio;
         audio.onended = stopAllSpeech;

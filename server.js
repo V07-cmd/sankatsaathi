@@ -21,6 +21,7 @@ const SARVAM_STT_MODEL = process.env.SARVAM_STT_MODEL || 'saaras:v3';
 const SARVAM_LLM_MODEL = process.env.SARVAM_LLM_MODEL || 'sarvam-105b-conversations';
 const SARVAM_TTS_MODEL = process.env.SARVAM_TTS_MODEL || 'bulbul:v3';
 const SARVAM_TTS_SPEAKER = process.env.SARVAM_TTS_SPEAKER || 'shubh';
+const SARVAM_APARICHIT_VOICE_ID = (process.env.SARVAM_APARICHIT_VOICE_ID || process.env.SARVAM_CUSTOM_VOICE_ID || '').trim();
 
 const ALLOWED_BULBUL_SPEAKERS = new Set([
   'shubh', 'ritu', 'priya', 'neha', 'rahul', 'pooja', 'rohan', 'simran',
@@ -389,16 +390,57 @@ async function callSarvamLLM(messages, temperature = 0.2, maxTokens = 1600) {
   }
 }
 
-async function callSarvamTTS(text, requestedLangCode, requestedSpeaker) {
+async function callSarvamVoiceClone(text, targetLang, voiceId) {
+  const cleanText = cleanTextForSpeech(text, 940);
+  if (!cleanText || !voiceId || !hasApiKey()) return null;
+  try {
+    const formData = new FormData();
+    formData.append('voice_id', voiceId);
+    formData.append('text', cleanText);
+    formData.append('language_code', targetLang);
+    const response = await fetchWithTimeout(`${SARVAM_BASE_URL}/voices/clone`, {
+      method: 'POST',
+      headers: { 'api-subscription-key': SARVAM_API_KEY },
+      body: formData
+    }, 18000);
+    if (!response.ok) return null;
+    const data = await response.json();
+    const payload = data.data || data;
+    const audioBase64 = payload.audio_b64 || (Array.isArray(payload.audios) ? payload.audios[0] : null) || payload.audio || payload.audio_base64 || null;
+    if (!audioBase64) return null;
+    return {
+      audio_base64: audioBase64,
+      audio_mime: 'audio/wav',
+      language_code_used: targetLang,
+      language_fallback_used: false,
+      speaker: 'aparichit_clone',
+      model: 'instant-voice-clone',
+      tts_fallback: false,
+      cached: false,
+      cache_source: 'miss'
+    };
+  } catch (err) {
+    console.warn(`[Sarvam Voice Clone Warning] ${err.message}`);
+    return null;
+  }
+}
+
+async function callSarvamTTS(text, requestedLangCode, requestedSpeaker, options = {}) {
   if (!text) return { audio_base64: null, tts_fallback: true, cache_source: 'none' };
 
+  const level = Math.max(0, Math.min(3, Number(options.aparichitLevel) || 0));
   const langMeta = getLanguageMeta(requestedLangCode);
   // If language doesn't have GA Bulbul voice, use configured fallback language (e.g., hi-IN / bn-IN / mr-IN)
   const ttsLang = langMeta.bulbul_tts ? langMeta.code : (langMeta.tts_fallback_lang || 'hi-IN');
-  const speaker = normalizeSpeaker(requestedSpeaker || langMeta.tts_speaker);
+  // Progressively deepen speaker voice as Aparichit level rises (0 -> 1 -> 2 -> 3)
+  const progressiveSpeaker =
+    level >= 2 ? 'aditya' :
+    level === 1 ? 'ratan' :
+    normalizeSpeaker(requestedSpeaker || langMeta.tts_speaker);
   const trimmedText = cleanTextForSpeech(text, 1200);
   if (!trimmedText) return { audio_base64: null, tts_fallback: true, cache_source: 'none' };
-  const cacheKey = makeTtsCacheKey(ttsLang, speaker, trimmedText);
+  const useClone = level >= 3 && Boolean(SARVAM_APARICHIT_VOICE_ID);
+  const cacheKey = makeTtsCacheKey(ttsLang, useClone ? `clone:${SARVAM_APARICHIT_VOICE_ID}` : `${progressiveSpeaker}:L${level}`, trimmedText);
 
   // L1: Memory LRU cache hit
   const memHit = readTtsMemoryCache(cacheKey);
@@ -424,24 +466,35 @@ async function callSarvamTTS(text, requestedLangCode, requestedSpeaker) {
 
   ttsCacheStats.misses += 1;
 
-  const payload =
-    SARVAM_TTS_MODEL === 'bulbul:v3' || SARVAM_TTS_MODEL === 'bulbul:v4-flash'
-      ? {
-          text: trimmedText,
-          target_language_code: ttsLang,
-          speaker,
-          model: SARVAM_TTS_MODEL
-        }
-      : {
-          inputs: [trimmedText.slice(0, 480)],
-          target_language_code: ttsLang,
-          speaker,
-          model: SARVAM_TTS_MODEL,
-          enable_preprocessing: true
-        };
+  const isBulbulV3Plus = SARVAM_TTS_MODEL === 'bulbul:v3' || SARVAM_TTS_MODEL === 'bulbul:v4-flash';
+  const payload = isBulbulV3Plus
+    ? {
+        text: trimmedText,
+        target_language_code: ttsLang,
+        speaker: progressiveSpeaker,
+        model: SARVAM_TTS_MODEL,
+        ...(level > 0 ? { pace: [1.0, 0.96, 0.91, 0.86][level], temperature: [0.6, 0.55, 0.5, 0.45][level] } : {})
+      }
+    : {
+        inputs: [trimmedText.slice(0, 480)],
+        target_language_code: ttsLang,
+        speaker: progressiveSpeaker,
+        model: SARVAM_TTS_MODEL,
+        enable_preprocessing: true
+      };
 
   const fetchPromise = (async () => {
     try {
+      // Level 3: prefer real Sarvam Instant Voice Clone when SARVAM_APARICHIT_VOICE_ID is configured
+      if (useClone) {
+        const cloned = await callSarvamVoiceClone(trimmedText, ttsLang, SARVAM_APARICHIT_VOICE_ID);
+        if (cloned?.audio_base64) {
+          cloned.cache_key = cacheKey;
+          writeTtsCache(cacheKey, cloned);
+          return cloned;
+        }
+      }
+
       const response = await fetchWithTimeout(`${SARVAM_BASE_URL}/text-to-speech`, {
         method: 'POST',
         headers: {
@@ -453,7 +506,7 @@ async function callSarvamTTS(text, requestedLangCode, requestedSpeaker) {
 
       if (!response.ok) {
         const detail = await parseErrorBody(response);
-        console.warn(`[Sarvam TTS Warning] ${ttsLang}/${speaker} ${response.status}: ${detail}`);
+        console.warn(`[Sarvam TTS Warning] ${ttsLang}/${progressiveSpeaker} ${response.status}: ${detail}`);
         return { audio_base64: null, tts_fallback: true, tts_error: detail, language_code_used: ttsLang, cache_source: 'miss' };
       }
 
@@ -464,8 +517,9 @@ async function callSarvamTTS(text, requestedLangCode, requestedSpeaker) {
         audio_mime: 'audio/wav',
         language_code_used: ttsLang,
         language_fallback_used: ttsLang !== langMeta.code,
-        speaker,
+        speaker: progressiveSpeaker,
         model: SARVAM_TTS_MODEL,
+        aparichit_level: level,
         tts_fallback: !audioBase64,
         cached: false,
         cache_source: 'miss',
@@ -1321,7 +1375,7 @@ async function handleChatEndpoint(req, res) {
     sess.llm_calls += 1;
     sess.history.push({ role: 'assistant', text: llmOut.text });
 
-    const tts = skipTts ? { audio_base64: null, tts_fallback: true } : await callSarvamTTS(llmOut.text, voiceLangMeta.code, speaker);
+    const tts = skipTts ? { audio_base64: null, tts_fallback: true } : await callSarvamTTS(llmOut.text, voiceLangMeta.code, speaker, { aparichitLevel: sess.aparichit_level });
 
     const quickReplies = isHazard
       ? ['Stay safe — draft power notice', 'Check server health', 'New session']
