@@ -490,7 +490,17 @@ app.get('/api/rules', (req, res) => {
   res.json(routingRules);
 });
 
-// Zero-LLM grounded live search for nearby civic authorities (no hallucinations, source-linked)
+function trimSentence(text, maxLen = 220) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const slice = clean.slice(0, maxLen);
+  const lastPeriod = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('! '), slice.lastIndexOf('? '));
+  if (lastPeriod > 60) return slice.slice(0, lastPeriod + 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  return (lastSpace > 60 ? slice.slice(0, lastSpace) : slice) + '…';
+}
+
+// Zero-LLM grounded live search for nearby civic authorities & quick facts (no hallucinations, source-linked)
 app.get('/api/authorities/search', async (req, res) => {
   const q = String(req.query.q || '').trim().slice(0, 160);
   const location = String(req.query.location || '').trim().slice(0, 120);
@@ -500,65 +510,112 @@ app.get('/api/authorities/search', async (req, res) => {
 
   const startedAt = Date.now();
   const fullQuery = [q, location].filter(Boolean).join(' ');
+  const isPlaceQuery = Boolean(location) || /\b(near|nearby|station|office|board|corporation|municipality|panchayat|police|hospital|fire|court|discom|wbsedcl|cesc|bescom|pwd|nhai|kolkata|delhi|mumbai|noida|bengaluru|bangalore|chennai|hyderabad|pune|ward|sector|road|lane)\b/i.test(fullQuery);
   const results = [];
   const errors = [];
 
-  const nominatimUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&countrycodes=in&q=${encodeURIComponent(fullQuery)}`;
-  const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(fullQuery)}&format=json&no_html=1&skip_disambig=1`;
+  const uaHeaders = { 'User-Agent': 'SankatSaathi/1.0 (civic complaint router)' };
+  const tasks = [];
 
-  const [osmRes, ddgRes] = await Promise.allSettled([
-    fetchWithTimeout(nominatimUrl, {
-      headers: { 'User-Agent': 'SankatSaathi/1.0 (civic complaint router)' }
-    }, 8000).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`OSM HTTP ${r.status}`)))),
-    fetchWithTimeout(ddgUrl, {
-      headers: { 'User-Agent': 'SankatSaathi/1.0 (civic complaint router)' }
-    }, 8000).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`DDG HTTP ${r.status}`))))
-  ]);
-
-  if (osmRes.status === 'fulfilled' && Array.isArray(osmRes.value)) {
-    for (const item of osmRes.value.slice(0, 4)) {
-      if (!item?.display_name) continue;
-      results.push({
-        source: 'OpenStreetMap',
-        title: (item.name || item.display_name.split(',')[0]).trim(),
-        snippet: item.display_name,
-        lat: item.lat,
-        lon: item.lon,
-        url: `https://www.openstreetmap.org/?mlat=${encodeURIComponent(item.lat)}&mlon=${encodeURIComponent(item.lon)}#map=16/${encodeURIComponent(item.lat)}/${encodeURIComponent(item.lon)}`
-      });
-    }
-  } else if (osmRes.status === 'rejected') {
-    errors.push(osmRes.reason?.message || 'OpenStreetMap lookup failed');
+  if (isPlaceQuery) {
+    const nominatimUrl = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=4&addressdetails=1&countrycodes=in&q=${encodeURIComponent(fullQuery)}`;
+    tasks.push(
+      fetchWithTimeout(nominatimUrl, { headers: uaHeaders }, 8000)
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`OSM HTTP ${r.status}`))))
+        .then((data) => ({ kind: 'osm', data }))
+    );
   }
 
-  if (ddgRes.status === 'fulfilled' && ddgRes.value) {
-    const d = ddgRes.value;
-    if (d.AbstractText) {
-      results.push({
-        source: 'DuckDuckGo',
-        title: d.Heading || q,
-        snippet: String(d.AbstractText).slice(0, 260),
-        url: d.AbstractURL || `https://duckduckgo.com/?q=${encodeURIComponent(fullQuery)}`
-      });
+  const ddgUrl = `https://api.duckduckgo.com/?q=${encodeURIComponent(fullQuery)}&format=json&no_html=1&skip_disambig=1`;
+  tasks.push(
+    fetchWithTimeout(ddgUrl, { headers: uaHeaders }, 8000)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`DDG HTTP ${r.status}`))))
+      .then((data) => ({ kind: 'ddg', data }))
+  );
+
+  // Wikipedia search + concise summary for general / concept queries
+  const wikiSearchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&utf8=1&format=json&srsearch=${encodeURIComponent(fullQuery)}`;
+  tasks.push(
+    fetchWithTimeout(wikiSearchUrl, { headers: uaHeaders }, 8000)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`Wiki HTTP ${r.status}`))))
+      .then((data) => ({ kind: 'wiki', data }))
+  );
+
+  const settled = await Promise.allSettled(tasks);
+  for (const s of settled) {
+    if (s.status === 'rejected') {
+      errors.push(s.reason?.message || 'Lookup failed');
+      continue;
     }
-    if (Array.isArray(d.RelatedTopics)) {
-      for (const topic of d.RelatedTopics) {
-        if (results.length >= 6) break;
-        if (topic?.Text && topic?.FirstURL) {
+    const { kind, data } = s.value;
+
+    if (kind === 'osm' && Array.isArray(data)) {
+      for (const item of data.slice(0, 4)) {
+        if (!item?.display_name) continue;
+        results.push({
+          source: 'OpenStreetMap',
+          title: (item.name || item.display_name.split(',')[0]).trim(),
+          snippet: item.display_name,
+          lat: item.lat,
+          lon: item.lon,
+          url: `https://www.openstreetmap.org/?mlat=${encodeURIComponent(item.lat)}&mlon=${encodeURIComponent(item.lon)}#map=16/${encodeURIComponent(item.lat)}/${encodeURIComponent(item.lon)}`
+        });
+      }
+    }
+
+    if (kind === 'ddg' && data) {
+      if (data.AbstractText) {
+        results.push({
+          source: 'DuckDuckGo',
+          title: data.Heading || q,
+          snippet: trimSentence(data.AbstractText, 220),
+          url: data.AbstractURL || `https://duckduckgo.com/?q=${encodeURIComponent(fullQuery)}`
+        });
+      }
+      if (Array.isArray(data.RelatedTopics)) {
+        for (const topic of data.RelatedTopics) {
+          if (results.length >= 6) break;
+          // Skip useless DuckDuckGo /c/ category links
+          if (!topic?.Text || !topic?.FirstURL || topic.FirstURL.includes('/c/')) continue;
           results.push({
             source: 'DuckDuckGo',
             title: String(topic.Text).split(' - ')[0].slice(0, 80),
-            snippet: String(topic.Text).slice(0, 200),
+            snippet: trimSentence(topic.Text, 180),
             url: topic.FirstURL
           });
         }
       }
     }
-  } else if (ddgRes.status === 'rejected') {
-    errors.push(ddgRes.reason?.message || 'DuckDuckGo lookup failed');
+
+    if (kind === 'wiki' && Array.isArray(data?.query?.search)) {
+      for (const hit of data.query.search.slice(0, 3)) {
+        const plain = String(hit.snippet || '').replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim();
+        if (!hit?.title || !plain) continue;
+        results.push({
+          source: 'Wikipedia',
+          title: hit.title,
+          snippet: trimSentence(plain, 200),
+          url: `https://en.wikipedia.org/wiki/${encodeURIComponent(hit.title.replace(/ /g, '_'))}`
+        });
+      }
+    }
   }
 
-  // Verified static Indian civic helpline match (never fabricated)
+  // Deduplicate by title (case-insensitive) and prefer OpenStreetMap for place queries, Wikipedia for general facts
+  const seenTitles = new Set();
+  const deduped = [];
+  for (const r of results) {
+    const key = r.title.toLowerCase();
+    if (seenTitles.has(key)) continue;
+    seenTitles.add(key);
+    deduped.push(r);
+  }
+  const ranked = isPlaceQuery
+    ? deduped.sort((a, b) => (a.source === 'OpenStreetMap' ? -1 : b.source === 'OpenStreetMap' ? 1 : 0))
+    : deduped.sort((a, b) => (a.source === 'Wikipedia' ? -1 : b.source === 'Wikipedia' ? 1 : 0));
+  const finalResults = ranked.slice(0, 5);
+
+  // Verified static Indian civic helpline match (only for civic queries)
   const matchedDept = classifyByKeywords(fullQuery);
   const verifiedHelpline = matchedDept.confidence > 0.45
     ? {
@@ -572,14 +629,15 @@ app.get('/api/authorities/search', async (req, res) => {
   return res.json({
     ok: true,
     zero_llm: true,
-    grounded: results.length > 0,
+    grounded: finalResults.length > 0,
     query: fullQuery,
+    query_type: isPlaceQuery ? 'place' : 'general',
     latency_ms: Date.now() - startedAt,
-    count: results.length,
-    summary: results.length
-      ? `${results[0].title} (${results[0].source})`
+    count: finalResults.length,
+    summary: finalResults.length
+      ? `${finalResults[0].title} (${finalResults[0].source})`
       : 'No verified live match found (refusing to guess).',
-    results,
+    results: finalResults,
     verified_helpline: verifiedHelpline,
     errors: errors.length ? errors : undefined
   });
