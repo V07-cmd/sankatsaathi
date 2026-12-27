@@ -1417,6 +1417,28 @@ async function handleChatEndpoint(req, res) {
 app.post('/api/chat', upload.fields([{ name: 'audio', maxCount: 1 }, { name: 'photo', maxCount: 1 }]), handleChatEndpoint);
 app.post('/api/call/turn', upload.fields([{ name: 'audio', maxCount: 1 }, { name: 'photo', maxCount: 1 }]), handleChatEndpoint);
 
+// Dedicated Level-3 Aparichit awakening monologue (cached real cloned voice!)
+const APARICHIT_AWAKEN_LINE = 'ऐ कुत्ते, तुझे समझ नहीं आता क्या? मैं अपरिचित हूँ! अब हर लापरवाही का हिसाब होगा।';
+app.post('/api/aparichit/awaken', async (req, res) => {
+  try {
+    ensureApiKey();
+    const tts = await callSarvamTTS(APARICHIT_AWAKEN_LINE, 'hi-IN', 'aditya', { aparichitLevel: 3 });
+    return res.json({
+      ok: Boolean(tts.audio_base64),
+      line: APARICHIT_AWAKEN_LINE,
+      audio_base64: tts.audio_base64,
+      audio_mime: tts.audio_mime || 'audio/wav',
+      voice_source: tts.voice_source || 'none',
+      speaker: tts.speaker || 'aditya',
+      cached: Boolean(tts.cached),
+      cache_source: tts.cache_source || 'miss'
+    });
+  } catch (err) {
+    console.error('[POST /api/aparichit/awaken Error]', err);
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Awaken voice failed.' });
+  }
+});
+
 // Fallback to frontend SPA entry
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'index.html'));

@@ -324,6 +324,8 @@
         radial-gradient(circle at 50% 100%, rgba(127, 29, 29, 0.45) 0%, transparent 60%) !important;
       color: #f2ece1 !important;
     }
+    body.aparichit-3, body.aparichit-3 * { cursor: none !important; }
+    body.aparichit-3 button, body.aparichit-3 a, body.aparichit-3 input, body.aparichit-3 textarea, body.aparichit-3 select { cursor: crosshair !important; }
     body.aparichit-3 header,
     body.aparichit-3 header > div,
     body.aparichit-3 nav {
@@ -1039,6 +1041,8 @@
     <div class="vecna-spore" style="left:85%; bottom:8%; animation-delay:3.2s"></div>
     <div class="vecna-spore" style="left:92%; bottom:20%; animation-delay:5.6s"></div>
   </div>
+  <!-- Top-layer non-blocking cursor-catching root snare overlay -->
+  <canvas id="aparichitSnareCanvas" aria-hidden="true" class="fixed inset-0 w-full h-full pointer-events-none z-[42]"></canvas>
 
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lift flex items-center gap-2 animate-in">
@@ -2685,6 +2689,7 @@ Concerned Citizen
         uniform vec2 uRes;
         uniform float uTime;
         uniform float uLevel;
+        uniform vec2 uMouse;
 
         float hash(vec2 p) {
           return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -2726,19 +2731,26 @@ Concerned Citizen
           float lvlNorm = clamp(uLevel / 3.0, 0.0, 1.0);
           float pulse = 0.5 + 0.5 * sin(uTime * 1.45);
 
-          // Organic creeping mask closing in from edges & corners toward center
-          float growthMask = smoothstep(1.38 - lvlNorm * 0.96, 1.08 - lvlNorm * 0.90, edgeDist + (fbm(uv * 4.5 + uTime * 0.05) - 0.5) * 0.36);
+          // Organic creeping mask closing in from edges & corners toward center AND reaching toward uMouse
+          vec2 toMouse = uv - uMouse;
+          float mouseDist = length(toMouse * vec2(uRes.x / max(uRes.y, 1.0), 1.0));
+          float mouseReach = smoothstep(0.42, 0.04, mouseDist) * smoothstep(1.5, 3.0, uLevel);
+          float growthMask = clamp(
+            smoothstep(1.38 - lvlNorm * 0.96, 1.08 - lvlNorm * 0.90, edgeDist + (fbm(uv * 4.5 + uTime * 0.05) - 0.5) * 0.36) + mouseReach * 0.85,
+            0.0, 1.0
+          );
 
-          float h = veinHeight(uv);
+          vec2 warpedUv = uv - toMouse * mouseReach * 0.14;
+          float h = veinHeight(warpedUv);
           float eps = 0.0032;
-          float hx = veinHeight(uv + vec2(eps, 0.0));
-          float hy = veinHeight(uv + vec2(0.0, eps));
+          float hx = veinHeight(warpedUv + vec2(eps, 0.0));
+          float hy = veinHeight(warpedUv + vec2(0.0, eps));
           vec3 N = normalize(vec3((h - hx) * 26.0, (h - hy) * 26.0, 1.0));
 
           // Reflective crimson key light + rim backlight (wet obsidian look)
           vec3 V = vec3(0.0, 0.0, 1.0);
           vec3 L1 = normalize(vec3(-0.6 + sin(uTime * 0.35) * 0.3, 0.7, 0.65));
-          vec3 L2 = normalize(vec3(0.7, -0.5, 0.4));
+          vec3 L2 = normalize(vec3((uMouse.x - 0.5) * 1.4, (uMouse.y - 0.5) * 1.4, 0.55));
           vec3 H1 = normalize(L1 + V);
           vec3 H2 = normalize(L2 + V);
 
@@ -2792,6 +2804,7 @@ Concerned Citizen
         uRes: gl.getUniformLocation(prog, 'uRes'),
         uTime: gl.getUniformLocation(prog, 'uTime'),
         uLevel: gl.getUniformLocation(prog, 'uLevel'),
+        uMouse: gl.getUniformLocation(prog, 'uMouse'),
         currentLevel: 0,
         targetLevel: 0,
         rafId: null,
@@ -2812,12 +2825,18 @@ Concerned Citizen
         gl.uniform2f(glState.uRes, w, h);
         gl.uniform1f(glState.uTime, (now - glState.startTime) * 0.001);
         gl.uniform1f(glState.uLevel, glState.currentLevel);
+        const mx = ghostCursor.x / Math.max(window.innerWidth, 1);
+        const my = 1.0 - (ghostCursor.y / Math.max(window.innerHeight, 1));
+        gl.uniform2f(glState.uMouse, mx, my);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        renderCursorSnareOverlay(now);
 
         if (glState.targetLevel > 0 || glState.currentLevel > 0.02) {
           glState.rafId = requestAnimationFrame(render);
         } else {
           glState.rafId = null;
+          const sc = document.getElementById('aparichitSnareCanvas');
+          if (sc) sc.getContext('2d')?.clearRect(0, 0, sc.width, sc.height);
         }
       };
       glState.startRender = () => {
@@ -2901,30 +2920,189 @@ Concerned Citizen
         const convolver = ctx.createConvolver();
         convolver.buffer = voiceReverbBuf;
 
+        // Boost voice loudness cleanly with compressor so Aparichit booms OVER the theme music!
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -16;
+        comp.ratio.value = 6;
         const master = ctx.createGain();
-        master.gain.value = isRealClone ? 1.12 : 1.05;
+        master.gain.value = isRealClone ? 2.25 : (level >= 3 ? 2.1 : 1.35);
 
         src.connect(hp); hp.connect(low); low.connect(pres); pres.connect(shaper);
-        shaper.connect(dry); dry.connect(master);
-        shaper.connect(convolver); convolver.connect(wet); wet.connect(master);
+        shaper.connect(dry); dry.connect(comp);
+        shaper.connect(convolver); convolver.connect(wet); wet.connect(comp);
 
         if (isRealClone || level >= 2) {
           const delay = ctx.createDelay();
           delay.delayTime.value = isRealClone ? 0.07 : (level >= 3 ? 0.095 : 0.065);
           const dGain = ctx.createGain();
           dGain.gain.value = isRealClone ? 0.15 : (level >= 3 ? 0.26 : 0.14);
-          shaper.connect(delay); delay.connect(dGain); dGain.connect(master);
+          shaper.connect(delay); delay.connect(dGain); dGain.connect(comp);
         }
 
+        comp.connect(master);
         master.connect(ctx.destination);
-        activeAudioEl = { pause: () => { try { src.stop(); } catch {} } };
-        src.onended = onEnded;
+        // Duck background theme.mp3 while Aparichit speaks!
+        if (aparichitThemeAudio && !ambientMuted && level > 0) {
+          aparichitThemeAudio.volume = 0.14;
+        }
+        activeAudioEl = { pause: () => { try { src.stop(); } catch {}; restoreThemeVolume(); } };
+        src.onended = () => { restoreThemeVolume(); if (onEnded) onEnded(); };
         src.start(0);
         return true;
       } catch (err) {
         if (onError) onError(err);
         return false;
       }
+    }
+
+    // Lagging cursor & reaching tendril physics (purely visual — never blocks clicks!)
+    const realCursor = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
+    const ghostCursor = { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
+    window.addEventListener('mousemove', (e) => {
+      realCursor.x = e.clientX;
+      realCursor.y = e.clientY;
+    }, { passive: true });
+
+    const SNARE_ANCHORS = [
+      [0, 0], [0.5, 0], [1, 0], [0, 0.5], [1, 0.5], [0, 1], [0.5, 1], [1, 1]
+    ];
+
+    function renderCursorSnareOverlay(now) {
+      const sc = document.getElementById('aparichitSnareCanvas');
+      if (!sc) return;
+      const w = window.innerWidth, h = window.innerHeight;
+      if (sc.width !== w || sc.height !== h) { sc.width = w; sc.height = h; }
+      const ctx = sc.getContext('2d');
+      ctx.clearRect(0, 0, w, h);
+      if (aparichitLevel < 2) {
+        ghostCursor.x += (realCursor.x - ghostCursor.x) * 0.25;
+        ghostCursor.y += (realCursor.y - ghostCursor.y) * 0.25;
+        return;
+      }
+
+      // Lagging spring cursor with slight pull back toward nearest corner anchor
+      const lag = aparichitLevel >= 3 ? 0.075 : 0.16;
+      const pullAnchor = SNARE_ANCHORS
+        .map(([ax, ay]) => ({ x: ax * w, y: ay * h, d: Math.hypot(ax * w - realCursor.x, ay * h - realCursor.y) }))
+        .sort((a, b) => a.d - b.d)[0];
+      const pullBias = aparichitLevel >= 3 ? 0.065 : 0.02;
+      const targetX = realCursor.x * (1 - pullBias) + pullAnchor.x * pullBias;
+      const targetY = realCursor.y * (1 - pullBias) + pullAnchor.y * pullBias;
+      ghostCursor.x += (targetX - ghostCursor.x) * lag;
+      ghostCursor.y += (targetY - ghostCursor.y) * lag;
+
+      // Organic filaments reaching from nearest 4 edge anchors toward the lagging cursor
+      const sorted = SNARE_ANCHORS
+        .map(([ax, ay]) => ({ x: ax * w, y: ay * h, d: Math.hypot(ax * w - ghostCursor.x, ay * h - ghostCursor.y) }))
+        .sort((a, b) => a.d - b.d)
+        .slice(0, aparichitLevel >= 3 ? 5 : 3);
+
+      const t = now * 0.0025;
+      sorted.forEach((a, idx) => {
+        const reach = aparichitLevel >= 3 ? 1.0 : 0.62;
+        const tx = a.x + (ghostCursor.x - a.x) * reach;
+        const ty = a.y + (ghostCursor.y - a.y) * reach;
+        const mx = (a.x + tx) * 0.5 + Math.sin(t + idx * 2.1) * 42;
+        const my = (a.y + ty) * 0.5 + Math.cos(t * 1.2 + idx * 1.7) * 42;
+
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.quadraticCurveTo(mx, my, tx, ty);
+        ctx.strokeStyle = aparichitLevel >= 3 ? 'rgba(255, 30, 39, 0.58)' : 'rgba(185, 28, 28, 0.34)';
+        ctx.lineWidth = aparichitLevel >= 3 ? (2.8 - idx * 0.35) : 1.6;
+        ctx.shadowColor = '#ff1e27';
+        ctx.shadowBlur = aparichitLevel >= 3 ? 14 : 6;
+        ctx.stroke();
+
+        // Fine secondary root web branch
+        const bx = (mx + tx) * 0.5 + Math.cos(t * 1.7 + idx) * 28;
+        const by = (my + ty) * 0.5 + Math.sin(t * 1.5 + idx) * 28;
+        ctx.beginPath();
+        ctx.moveTo(mx, my);
+        ctx.quadraticCurveTo(bx, by, tx, ty);
+        ctx.strokeStyle = 'rgba(127, 29, 29, 0.5)';
+        ctx.lineWidth = 1.0;
+        ctx.shadowBlur = 4;
+        ctx.stroke();
+      });
+
+      // Lagging crimson phantom cursor + tether line showing resistance
+      if (aparichitLevel >= 3) {
+        ctx.beginPath();
+        ctx.moveTo(ghostCursor.x, ghostCursor.y);
+        ctx.lineTo(realCursor.x, realCursor.y);
+        ctx.strokeStyle = 'rgba(255, 60, 60, 0.45)';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.beginPath();
+        ctx.arc(ghostCursor.x, ghostCursor.y, 10 + Math.sin(t * 3) * 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 30, 39, 0.24)';
+        ctx.fill();
+        ctx.strokeStyle = '#ff1e27';
+        ctx.lineWidth = 2;
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+      }
+      ctx.shadowBlur = 0;
+    }
+
+    function restoreThemeVolume() {
+      if (aparichitThemeAudio && !ambientMuted && aparichitLevel > 0) {
+        aparichitThemeAudio.volume = [0, 0.16, 0.36, 0.55][aparichitLevel] || 0;
+      }
+    }
+
+    // Harmless cinematic pseudo-prank terminal takeover (strictly local visual animation)
+    let prankInterval = null;
+    function runAparichitTerminalPrank() {
+      const drawer = document.getElementById('devConsoleDrawer');
+      const out = document.getElementById('devConsoleOutput');
+      if (!drawer || !out) return;
+      drawer.classList.remove('hidden');
+      if (prankInterval) clearInterval(prankInterval);
+      const lines = [
+        '> [SIMULATION] APARICHIT_PROTOCOL_V3 ENGAGED',
+        '> OVERRIDING VISUAL ATMOSPHERE... [CRIMSON_WEBGL]',
+        '> BINDING VOLUMETRIC TENDRIL SNARE... [ACTIVE]',
+        '> VOICE CHANNEL: CLONED_APARICHIT (PRIORITY OVERRIDE)',
+        '> NOTE: Harmless visual demo only — press RESTORE or ESC to exit.'
+      ];
+      let idx = 0;
+      devLog('--------------------------------------------', 'text-red-500');
+      prankInterval = setInterval(() => {
+        if (idx >= lines.length || aparichitLevel < 3) {
+          clearInterval(prankInterval);
+          prankInterval = null;
+          return;
+        }
+        devLog(lines[idx], idx === lines.length - 1 ? 'text-amber-300' : 'text-red-400');
+        idx += 1;
+      }, 650);
+    }
+
+    let awakenInFlight = false;
+    async function triggerAparichitAwakenSequence() {
+      if (awakenInFlight) return;
+      awakenInFlight = true;
+      runAparichitTerminalPrank();
+      const line = 'ऐ कुत्ते, तुझे समझ नहीं आता क्या? मैं अपरिचित हूँ! अब हर लापरवाही का हिसाब होगा।';
+      appendCallLine('assistant', line, 'APARICHIT · AWAKENING');
+      try {
+        if (USE_LIVE_API) {
+          const r = await fetch(`${API_BASE}/api/aparichit/awaken`, { method: 'POST' });
+          const d = await r.json();
+          if (d?.audio_base64) {
+            await playMorphedAudioBuffer(d.audio_base64, d.audio_mime || 'audio/wav', 3, restoreThemeVolume, null, d.voice_source === 'cloned_aparichit');
+            awakenInFlight = false;
+            return;
+          }
+        }
+      } catch {}
+      speakWithWebSpeech(line, 'hi-IN');
+      awakenInFlight = false;
     }
 
     function setAparichitLevel(level) {
@@ -2948,10 +3126,15 @@ Concerned Citizen
         triggerEntityFlash(aparichitLevel >= 3 ? 210 : 140);
       }
       if (entityFlashTimer) { clearInterval(entityFlashTimer); entityFlashTimer = null; }
-      if (aparichitLevel >= 3) {
+      if (aparichitLevel >= 3 && prev < 3) {
+        triggerAparichitAwakenSequence();
         entityFlashTimer = setInterval(() => {
           if (aparichitLevel >= 3 && !ambientMuted && Math.random() < 0.5) triggerEntityFlash(140);
         }, 7000);
+      }
+      if (aparichitLevel === 0 && prankInterval) {
+        clearInterval(prankInterval);
+        prankInterval = null;
       }
 
       const labels = ['Atmosphere: 0/3 Calm', 'Atmosphere: 1/3 Unease', 'Atmosphere: 2/3 Crimson Rift', 'Atmosphere: 3/3 APARICHIT'];
@@ -3007,7 +3190,7 @@ Concerned Citizen
         if (ambientGain && ambientCtx) ambientGain.gain.setTargetAtTime(0, ambientCtx.currentTime, 0.5);
         return;
       }
-      const themeVol = [0, 0.18, 0.42, 0.72][level] || 0;
+      const themeVol = [0, 0.16, 0.36, 0.55][level] || 0;
       if (!aparichitThemeAudio) {
         aparichitThemeAudio = new Audio('/public/media/theme.mp3');
         aparichitThemeAudio.loop = true;
