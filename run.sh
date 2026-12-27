@@ -53,6 +53,16 @@ else
   git checkout --track "origin/$selected"
 fi
 
+# Ensure npm is on PATH (loads nvm when launched from a GUI/non-login shell)
+if ! command -v npm >/dev/null 2>&1; then
+  export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+  [[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
+fi
+if ! command -v npm >/dev/null 2>&1; then
+  echo "[ERROR] npm not found. Please install Node.js (https://nodejs.org) first."
+  exit 1
+fi
+
 [[ -d node_modules ]] || npm install
 echo
 echo "Running on http://localhost:3000"
