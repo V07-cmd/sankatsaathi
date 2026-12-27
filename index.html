@@ -672,8 +672,21 @@
           </select>
         </div>
         <textarea id="feedBodyInput" rows="2" required maxlength="500" placeholder="Share what's happening in your neighbourhood..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 ss-input text-sm resize-y"></textarea>
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] text-slate-400">Stored locally in your browser.</span>
+        <div id="feedPhotoPreviewBox" class="hidden flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-2">
+          <img id="feedPhotoPreviewImg" src="" alt="Post image preview" class="w-16 h-16 rounded-lg object-cover border border-slate-200 bg-white shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p id="feedPhotoMeta" class="text-xs font-semibold text-slate-700 truncate"></p>
+            <button type="button" onclick="clearFeedPhoto()" class="text-[11px] font-bold text-rose-600 hover:text-rose-700 mt-0.5">Remove image</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <input id="feedPhotoInput" type="file" accept="image/*" class="sr-only" onchange="handleFeedPhotoSelected(this.files[0])" />
+            <button type="button" onclick="document.getElementById('feedPhotoInput').click()" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+              <span>📷</span> Add Image
+            </button>
+            <span class="text-[11px] text-slate-400">Stored locally in your browser.</span>
+          </div>
           <button type="submit" class="px-4 py-2 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition">Post to Feed</button>
         </div>
       </form>
@@ -2929,9 +2942,52 @@ Concerned Citizen
       return buildSeedFeed();
     })();
 
+    let feedPhoto = null;
+
     function saveFeed() {
-      try { localStorage.setItem(FEED_KEY, JSON.stringify(feedPosts.slice(0, 60))); } catch {}
+      try {
+        localStorage.setItem(FEED_KEY, JSON.stringify(feedPosts.slice(0, 60)));
+      } catch {
+        // Fallback if quota exceeded due to large images: keep newest posts with images stripped on older ones
+        try {
+          const trimmed = feedPosts.slice(0, 40).map((p, i) => (i < 5 ? p : { ...p, imageUrl: null }));
+          localStorage.setItem(FEED_KEY, JSON.stringify(trimmed));
+        } catch {}
+      }
       updateTabBadges();
+    }
+
+    function handleFeedPhotoSelected(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const max = 720; let { width, height } = img;
+          if (width > max || height > max) {
+            const r = Math.min(max / width, max / height);
+            width = Math.round(width * r); height = Math.round(height * r);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width; canvas.height = height;
+          canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const hash = await sha256Text(dataUrl);
+          feedPhoto = { dataUrl, hash, name: file.name };
+          document.getElementById('feedPhotoPreviewImg').src = dataUrl;
+          document.getElementById('feedPhotoMeta').textContent = `${file.name} · Fingerprinted (${hash.slice(0, 8)}…)`;
+          document.getElementById('feedPhotoPreviewBox').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearFeedPhoto() {
+      feedPhoto = null;
+      const inp = document.getElementById('feedPhotoInput');
+      if (inp) inp.value = '';
+      document.getElementById('feedPhotoPreviewBox')?.classList.add('hidden');
     }
 
     function saveAgentConfig() {
@@ -3048,11 +3104,14 @@ Concerned Citizen
       feedPosts.unshift({
         id: `post-${Date.now()}`,
         title, area, dept, author: 'You', isAgent: false, body,
+        imageUrl: feedPhoto?.dataUrl || null,
+        imageHash: feedPhoto?.hash || null,
         votes: 1, userVote: 1, createdAt: new Date().toISOString(), comments: []
       });
       document.getElementById('feedTitleInput').value = '';
       document.getElementById('feedAreaInput').value = '';
       document.getElementById('feedBodyInput').value = '';
+      clearFeedPhoto();
       saveFeed();
       renderFeed();
       showToast('Posted to Civic Feed');
@@ -3110,6 +3169,7 @@ Concerned Citizen
               </div>
               <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(p.title)}</h3>
               <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${escapeHtml(p.body)}</p>
+              ${p.imageUrl ? `<div class="mt-2.5"><img src="${p.imageUrl}" alt="Attached civic photo" class="max-h-80 rounded-xl border border-slate-200 object-cover bg-slate-50" />${p.imageHash ? `<p class="text-[10px] font-mono text-slate-400 mt-1">Photo fingerprint: ${escapeHtml(p.imageHash.slice(0, 12))}…</p>` : ''}</div>` : ''}
               <div class="mt-2.5 flex items-center gap-3">
                 <button type="button" onclick="toggleFeedComments('${escapeHtml(p.id)}')" class="text-xs font-bold text-slate-500 hover:text-civic-700 transition">
                   💬 ${p.comments.length} ${p.comments.length === 1 ? 'Comment' : 'Comments'}
