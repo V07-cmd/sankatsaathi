@@ -306,6 +306,23 @@
       </div>
     </div>
 
+    <!-- Hazard Shield: Neighbour Alert for Saved Areas (unconfirmed until verified) -->
+    <div id="hazardShieldBanner" class="hidden mb-5 rounded-2xl border border-amber-400 bg-amber-50 text-amber-950 px-5 py-3.5 shadow-card animate-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 flex items-center gap-2">
+            <span>🛡️ Hazard Shield · Saved Area Alert</span>
+            <span id="hazardShieldStatusBadge" class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px]">Unconfirmed</span>
+          </p>
+          <p id="hazardShieldText" class="text-sm font-semibold mt-1"></p>
+          <p class="text-xs text-amber-800 mt-0.5">Verify only from a safe distance — do not approach live wires or damaged structures.</p>
+        </div>
+        <button type="button" id="hazardVerifyBtn" onclick="confirmHazardAlert()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition">
+          Confirm from safe distance
+        </button>
+      </div>
+    </div>
+
     <!-- ===================================================================== -->
     <!-- TAB 1: REPORT ISSUE                                                   -->
     <!-- ===================================================================== -->
@@ -578,10 +595,27 @@
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiStrip"></div>
 
+      <div id="deptRejectionStats" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-extrabold text-slate-900">🛡️ Hazard Shield — Saved Areas</p>
+            <p class="text-[11px] text-slate-500">Web apps can't reliably track background GPS. Save areas you care about to get unconfirmed neighbour alerts.</p>
+          </div>
+          <form onsubmit="addSavedArea(event)" class="flex items-center gap-1.5">
+            <input id="savedAreaInput" type="text" placeholder="e.g., Sector 18" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-civic-600/20" />
+            <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">+ Save</button>
+          </form>
+        </div>
+        <div id="savedAreasList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-card">
         <div class="flex flex-wrap items-center gap-1.5" id="statusFilters">
           <button type="button" data-status="all" onclick="setStatusFilter('all')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">All</button>
           <button type="button" data-status="Submitted" onclick="setStatusFilter('Submitted')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Submitted</button>
+          <button type="button" data-status="Closure Rejected" onclick="setStatusFilter('Closure Rejected')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Closure Rejected</button>
           <button type="button" data-status="Escalated" onclick="setStatusFilter('Escalated')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Escalated</button>
         </div>
         <select id="deptFilter" onchange="renderTracker()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-civic-600/20">
@@ -2078,16 +2112,17 @@ Concerned Citizen
       const reader = new FileReader();
       reader.onload = (e) => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           const max = 720; let { width, height } = img;
           if (width > max || height > max) { const r = Math.min(max / width, max / height); width = Math.round(width * r); height = Math.round(height * r); }
           const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
           canvas.getContext('2d').drawImage(img, 0, 0, width, height);
           const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
-          uploadedPhoto = { file, dataUrl, name: file.name, size: file.size };
+          const hash = await sha256Text(dataUrl);
+          uploadedPhoto = { file, dataUrl, hash, name: file.name, size: file.size };
           document.getElementById('photoPreviewImg').src = dataUrl;
           document.getElementById('photoFileName').textContent = file.name;
-          document.getElementById('photoFileMeta').textContent = `${(file.size / 1024).toFixed(0)} KB · Ready as evidence`;
+          document.getElementById('photoFileMeta').textContent = `${(file.size / 1024).toFixed(0)} KB · Fingerprinted (${hash.slice(0, 8)}…)`;
           document.getElementById('dropzoneEmpty').classList.add('hidden');
           document.getElementById('dropzonePreview').classList.remove('hidden');
           document.getElementById('removePhotoBtn').classList.remove('hidden');
@@ -2095,6 +2130,157 @@ Concerned Citizen
         img.src = e.target.result;
       };
       reader.readAsDataURL(file);
+    }
+
+    async function sha256Text(str) {
+      try {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(str || '')));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      } catch {
+        // Fallback lightweight hash if subtle crypto unavailable
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i += 1) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return `fnv-${(h >>> 0).toString(16)}`;
+      }
+    }
+
+    // Hazard Shield: Saved Areas + Neighbour Alert (client-side localStorage)
+    const SAVED_AREAS_KEY = 'sankatsaathi_saved_areas_v1';
+    let savedAreas = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(SAVED_AREAS_KEY));
+        if (Array.isArray(parsed) && parsed.length) return parsed;
+      } catch {}
+      return ['Sector 18', 'Salt Lake', 'VIP Road'];
+    })();
+    let activeHazardAlert = null;
+
+    function saveAreas() {
+      try { localStorage.setItem(SAVED_AREAS_KEY, JSON.stringify(savedAreas)); } catch {}
+      renderSavedAreas();
+    }
+
+    function addSavedArea(e) {
+      e.preventDefault();
+      const input = document.getElementById('savedAreaInput');
+      const val = (input?.value || '').trim();
+      if (!val) return;
+      if (!savedAreas.some((a) => a.toLowerCase() === val.toLowerCase())) {
+        savedAreas.push(val);
+        saveAreas();
+        showToast(`Saved area "${val}" for Hazard Shield`);
+      }
+      input.value = '';
+    }
+
+    function removeSavedArea(idx) {
+      savedAreas.splice(idx, 1);
+      saveAreas();
+    }
+
+    function renderSavedAreas() {
+      const box = document.getElementById('savedAreasList');
+      if (!box) return;
+      box.innerHTML = savedAreas.length
+        ? savedAreas.map((a, idx) => `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold">${escapeHtml(a)}<button type="button" onclick="removeSavedArea(${idx})" class="text-amber-700 hover:text-rose-600 font-bold leading-none">&times;</button></span>`).join('')
+        : '<span class="text-xs text-slate-400">No saved areas yet. Add a ward, street, or landmark above.</span>';
+    }
+
+    function maybeTriggerHazardShield(ticket) {
+      const isDanger = Boolean(ticket?.safety_alert || detectSafetyHazard(`${ticket?.raw_text || ''} ${ticket?.transcript || ''} ${ticket?.category || ''}`));
+      if (!isDanger) return;
+      const locLower = String(ticket?.location || '').toLowerCase();
+      const matchedArea = savedAreas.find((a) => locLower.includes(a.toLowerCase()));
+      if (!matchedArea) return;
+      activeHazardAlert = { ticketId: ticket.ticket_id, area: matchedArea, location: ticket.location, verified: false };
+      renderHazardShieldBanner();
+    }
+
+    function renderHazardShieldBanner() {
+      const banner = document.getElementById('hazardShieldBanner');
+      if (!banner) return;
+      if (!activeHazardAlert) { banner.classList.add('hidden'); return; }
+      banner.classList.remove('hidden');
+      const badge = document.getElementById('hazardShieldStatusBadge');
+      const btn = document.getElementById('hazardVerifyBtn');
+      const txt = document.getElementById('hazardShieldText');
+      txt.textContent = `Dangerous report (${activeHazardAlert.ticketId}) near your saved area "${activeHazardAlert.area}" (${activeHazardAlert.location}).`;
+      if (activeHazardAlert.verified) {
+        badge.textContent = 'Confirmed by neighbour';
+        badge.className = 'px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px]';
+        btn.textContent = 'Verified ✓';
+        btn.disabled = true;
+        btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0 opacity-90 cursor-default';
+      } else {
+        badge.textContent = 'Unconfirmed';
+        badge.className = 'px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px]';
+        btn.textContent = 'Confirm from safe distance';
+        btn.disabled = false;
+        btn.className = 'px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition';
+      }
+    }
+
+    function confirmHazardAlert() {
+      if (!activeHazardAlert) return;
+      activeHazardAlert.verified = true;
+      renderHazardShieldBanner();
+      showToast(`Hazard alert ${activeHazardAlert.ticketId} marked confirmed by neighbour`);
+    }
+
+    // Fake-Closure Catcher: detect reused/duplicate closure photos & draft escalation
+    function simulateFakeClosure(ticketId) {
+      const idx = tickets.findIndex((t) => t.ticket_id === ticketId);
+      if (idx === -1) return;
+      const ticket = tickets[idx];
+      const reusedHash = ticket.photo_hash || tickets.find((t) => t.photo_hash)?.photo_hash || 'demo-reused-hash-9f3a';
+      const dept = getDept(ticket.department_id);
+      const nowIso = new Date().toISOString();
+      const escRef = `FAKE-CLOSE-${ticket.ticket_id}`;
+      tickets[idx] = {
+        ...ticket,
+        status: 'Closure Rejected',
+        closure_attempts: (ticket.closure_attempts || 0) + 1,
+        closure_rejected: true,
+        rejection_reason: `Reused/duplicate image fingerprint detected (${reusedHash.slice(0, 10)}…). Fresh in-app camera shot required.`,
+        escalation: {
+          ticket_id: ticket.ticket_id,
+          status: 'Closure Rejected',
+          escalated_at: nowIso,
+          escalation_target: dept.escalation_target,
+          sla_hours: dept.sla_hours,
+          escalation_subject: `FAKE CLOSURE REJECTED — Reused Photo on Ticket ${ticket.ticket_id}`,
+          escalation_letter: `Date: ${formatDateTime(nowIso)}\nRef: ${escRef}\nTicket ID: ${ticket.ticket_id}\n\nTo,\nThe ${dept.escalation_target}\n(${dept.name})\n\nSubject: Rejection of Closure — Reused Photo Evidence Detected [Ref: ${ticket.ticket_id}]\n\nRespected Sir / Madam,\n\nAn attempted closure of Ticket ${ticket.ticket_id} (${ticket.location}) was automatically flagged because the submitted closure image matched a previously uploaded photo fingerprint (${reusedHash.slice(0, 12)}…).\n\nRequest: Please keep this case open, obtain a fresh timestamped camera photo verified by a nearby resident, and review the department's rejected-closure record.\n\n(Draft prepared via SankatSaathi Fake-Closure Catcher — not yet sent automatically.)`,
+          regional_escalation_summary: `Ticket ${ticket.ticket_id}: Closure rejected due to reused photo fingerprint (${reusedHash.slice(0, 10)}…). Draft escalation ready for ${dept.escalation_target}.`,
+          voice_confirmation: `Closure rejected for ticket ${ticket.ticket_id} because a reused photo was detected. An escalation draft is ready.`,
+          audio_base64: null
+        }
+      };
+      expandedPanels[ticketId] = { letter: false, escalation: true, escLang: 'en' };
+      saveTickets();
+      renderTracker();
+      showToast(`Closure REJECTED (reused photo) · Draft escalation created`);
+    }
+
+    function renderDeptRejectionStats() {
+      const box = document.getElementById('deptRejectionStats');
+      if (!box) return;
+      const stats = ROUTING_RULES.departments.map((d) => {
+        const dt = tickets.filter((t) => t.department_id === d.id);
+        const rejected = dt.filter((t) => t.closure_rejected).length;
+        const attempts = dt.reduce((acc, t) => acc + (t.closure_attempts || (t.closure_rejected ? 1 : 0)), 0);
+        const rate = attempts > 0 ? Math.round((rejected / attempts) * 100) : 0;
+        return { d, rejected, attempts, rate };
+      });
+      const any = stats.some((s) => s.attempts > 0);
+      box.classList.toggle('hidden', !any);
+      if (!any) return;
+      box.innerHTML = stats.map((s) => `
+        <div class="bg-white rounded-2xl border ${s.rejected ? 'border-rose-200' : 'border-slate-200'} p-3.5 shadow-card">
+          <p class="text-[10px] font-bold uppercase text-slate-400 truncate">${escapeHtml(s.d.short_name)}</p>
+          <p class="text-lg font-extrabold ${s.rejected ? 'text-rose-700' : 'text-slate-800'} mt-0.5">${s.rate}% <span class="text-[11px] font-semibold text-slate-500">rejected</span></p>
+          <p class="text-[10px] text-slate-500">${s.rejected} rejected / ${s.attempts} closure checks</p>
+        </div>
+      `).join('');
     }
 
     function clearPhoto() {
@@ -2223,7 +2409,7 @@ Concerned Citizen
           const data = await resp.json();
           if (!resp.ok) throw new Error(data.error || `Server error (${resp.status})`);
           setPipelineStep(4); await delay(220);
-          ticket = { ...data, photo_data_url: uploadedPhoto?.dataUrl || null, escalation: null };
+          ticket = { ...data, photo_data_url: uploadedPhoto?.dataUrl || null, photo_hash: uploadedPhoto?.hash || null, escalation: null };
         } else {
           setPipelineStep(1); await delay(350); setPipelineStep(2); await delay(480); setPipelineStep(3); await delay(320);
           const transcript = recordedAudioBlob && !text ? 'Hamare gali ke transformer se chingari nikal rahi hai aur wire latak raha hai.' : '';
@@ -2232,8 +2418,8 @@ Concerned Citizen
           const ticketId = `SS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
           const createdAt = new Date().toISOString();
           ticket = {
-            ticket_id: ticketId, created_at: createdAt, status: 'Submitted', language_code: selectedLanguage,
-            location, raw_text: text, transcript, has_photo: Boolean(uploadedPhoto), photo_data_url: uploadedPhoto?.dataUrl || null,
+            ticket_id: ticketId, created_at: createdAt, status: 'Draft Ready', language_code: selectedLanguage,
+            location, raw_text: text, transcript, has_photo: Boolean(uploadedPhoto), photo_data_url: uploadedPhoto?.dataUrl || null, photo_hash: uploadedPhoto?.hash || null,
             department_id: dept.id,
             routed_authority: { id: dept.id, name: dept.name, short_name: dept.short_name, regional_name: dept.regional_names[selectedLanguage] || dept.name, sla_hours: dept.sla_hours, escalation_target: dept.escalation_target, helpline: dept.helpline, portal_hint: dept.portal_hint },
             category, urgency, urgency_reason: urgencyReason, issue_summary: combined.slice(0, 180),
@@ -2245,6 +2431,7 @@ Concerned Citizen
         }
         tickets.unshift(ticket); saveTickets(); currentResultTicket = ticket; resultLetterTab = 'english';
         updateSafetyBanner(ticket.safety_alert || (ticket.raw_text + '\n' + (ticket.transcript || '')));
+        maybeTriggerHazardShield(ticket);
         document.getElementById('pipelineLoader').classList.add('hidden');
         renderResultCard(ticket);
         showToast(`Draft ready for ${ticket.routed_authority.short_name} · ${ticket.ticket_id}`);
@@ -2413,10 +2600,12 @@ Concerned Citizen
 
     function renderTracker() {
       const deptFilter = document.getElementById('deptFilter').value;
+      renderSavedAreas();
+      renderDeptRejectionStats();
       document.getElementById('kpiStrip').innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-slate-400">Total Tickets</p><p class="text-2xl font-extrabold text-slate-900 mt-1">${tickets.length}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-emerald-600">Submitted</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${tickets.filter((t) => t.status === 'Submitted').length}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-rose-600">Escalated</p><p class="text-2xl font-extrabold text-rose-700 mt-1">${tickets.filter((t) => t.status === 'Escalated').length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-emerald-600">Open / Draft</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${tickets.filter((t) => t.status === 'Submitted' || t.status === 'Draft Ready').length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-rose-600">Escalated / Rejected</p><p class="text-2xl font-extrabold text-rose-700 mt-1">${tickets.filter((t) => t.status === 'Escalated' || t.status === 'Closure Rejected').length}</p></div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-civic-600">Depts Routed</p><p class="text-2xl font-extrabold text-civic-900 mt-1">${new Set(tickets.map((t) => t.department_id)).size} <span class="text-xs text-slate-400">/ 4</span></p></div>`;
 
       document.querySelectorAll('.status-filter-btn').forEach((b) => {
@@ -2425,7 +2614,7 @@ Concerned Citizen
 
       const filtered = tickets.filter((t) => (statusFilter === 'all' || t.status === statusFilter) && (deptFilter === 'all' || t.department_id === deptFilter));
       document.getElementById('trackerList').innerHTML = filtered.length ? filtered.map((t) => {
-        const auth = t.routed_authority, st = DEPT_STYLES[auth.id] || DEPT_STYLES.municipal, isEsc = t.status === 'Escalated';
+        const auth = t.routed_authority, st = DEPT_STYLES[auth.id] || DEPT_STYLES.municipal, isEsc = t.status === 'Escalated' || t.status === 'Closure Rejected';
         const p = expandedPanels[t.ticket_id] || { letter: false, escalation: isEsc, escLang: 'en' };
         const hrs = Math.min(auth.sla_hours, Math.max(0.5, (Date.now() - new Date(t.created_at).getTime()) / 3600000));
         const pct = isEsc ? 100 : Math.min(92, Math.max(8, Math.round((hrs / auth.sla_hours) * 100)));
@@ -2460,7 +2649,7 @@ Concerned Citizen
                 ${isEsc ? `<button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}','escalation')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-bold text-rose-800">${p.escalation ? 'Hide Escalation' : 'View Escalation'}</button>` : ''}
                 <button type="button" data-voice-btn="${escapeHtml(t.ticket_id)}" data-default-label="Voice Note" onclick="playVoiceFromTicket('${escapeHtml(t.ticket_id)}',false)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"><span class="voice-label">Voice Note</span></button>
               </div>
-              ${!isEsc ? `<button type="button" id="escBtn-${escapeHtml(t.ticket_id)}" onclick="simulateEscalation('${escapeHtml(t.ticket_id)}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Simulate ${auth.sla_hours}h No Response (Auto-Escalate)</button>` : `<span class="text-xs font-bold text-rose-700">Escalated ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}</span>`}
+              ${!isEsc ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="simulateFakeClosure('${escapeHtml(t.ticket_id)}')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold">Test Fake Closure (Reused Photo)</button><button type="button" id="escBtn-${escapeHtml(t.ticket_id)}" onclick="simulateEscalation('${escapeHtml(t.ticket_id)}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Simulate ${auth.sla_hours}h No Response (Auto-Escalate)</button></div>` : `<span class="text-xs font-bold text-rose-700">${escapeHtml(t.status)} ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}</span>`}
             </div>
           </div>
           ${p.letter ? `<div class="border-t border-slate-200 bg-slate-50 p-4"><div class="letter-pre bg-white border border-slate-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(t.english_letter)}</div></div>` : ''}
