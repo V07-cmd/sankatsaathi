@@ -723,7 +723,7 @@
     <div id="devConsoleOutput" class="p-3 h-52 overflow-y-auto space-y-1.5 leading-relaxed text-slate-200"></div>
     <form onsubmit="runDevCommand(event)" class="flex items-center gap-2 px-3 py-2 border-t border-slate-800 bg-slate-900/80">
       <span class="text-emerald-400 font-bold">$</span>
-      <input id="devConsoleInput" type="text" autocomplete="off" placeholder="Type help, cache, clear-cache, health, tickets, safety" class="flex-1 bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none text-xs" />
+      <input id="devConsoleInput" type="text" autocomplete="off" placeholder="help | models | users | dev-tab | set-api <url> | cache | health" class="flex-1 bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none text-xs" />
       <button type="submit" class="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold">Run</button>
     </form>
   </div>
@@ -741,7 +741,8 @@
     const LANG_PREF_KEY = 'sankatsaathi_lang_v1';
     const SPEAKER_PREF_KEY = 'sankatsaathi_speaker_v1';
 
-    const API_BASE = window.location.protocol.startsWith('http')
+    // Custom runtime API base (defaults to same origin or localhost:3000)
+    let API_BASE = window.location.protocol.startsWith('http')
       ? window.location.origin
       : 'http://localhost:3000';
 
@@ -1397,15 +1398,72 @@
     async function runDevCommand(e) {
       e.preventDefault();
       const input = document.getElementById('devConsoleInput');
-      const cmd = (input?.value || '').trim().toLowerCase();
-      if (!cmd) return;
+      const rawCmd = (input?.value || '').trim();
+      const cmd = rawCmd.toLowerCase();
+      if (!rawCmd) return;
       input.value = '';
-      devLog(`$ ${cmd}`, 'text-sky-300');
+      devLog(`$ ${rawCmd}`, 'text-sky-300');
 
       if (cmd === 'help') {
-        devLog('Commands: help | cache | clear-cache | health | tickets | safety | clear');
+        devLog('Commands:\n  help            - show commands\n  models          - show active & cached voice models\n  cache           - show L1/L2 TTS cache stats\n  clear-cache     - clear client & server TTS cache\n  health          - check /api/health\n  users           - show local session & ticket counts\n  dev-tab         - toggle visible Dev Info panel\n  set-api <url>   - point UI at a backend URL for testing\n  tickets         - ticket counts by department\n  safety          - preview emergency safety banner\n  clear           - clear console output');
       } else if (cmd === 'clear') {
         document.getElementById('devConsoleOutput').innerHTML = '';
+      } else if (cmd === 'models' || cmd === 'cached-models') {
+        const memKeys = Array.from(voiceMemCache.keys()).slice(-5).map((k) => k.split('|').slice(0, 3).join(' · '));
+        devLog(`Active API base: ${API_BASE}`);
+        devLog(`Client cached voice entries (memory): ${voiceMemCache.size}` + (memKeys.length ? `\nRecent:\n  - ${memKeys.join('\n  - ')}` : ''));
+        if (USE_LIVE_API) {
+          try {
+            const [hr, cr] = await Promise.all([fetch(`${API_BASE}/api/health`), fetch(`${API_BASE}/api/tts/cache-stats`)]);
+            const h = await hr.json();
+            const c = await cr.json();
+            devLog(`Server models: STT=${h.models?.stt}, LLM=${h.models?.llm}, TTS=${h.models?.tts} (${h.models?.tts_speaker})`, 'text-emerald-300');
+            devLog(`Server TTS cache: mem=${c.memory_entries}/${c.memory_max}, disk=${c.disk_entries}/${c.disk_max}, hits(mem=${c.hits_memory}, disk=${c.hits_disk}), misses=${c.misses}`, 'text-emerald-300');
+          } catch (err) {
+            devLog(`Failed to fetch server model info: ${err.message}`, 'text-rose-400');
+          }
+        } else {
+          devLog('Server models: Mock Mode active (enable Live Sarvam API to query backend).', 'text-amber-300');
+        }
+      } else if (cmd === 'users' || cmd === 'joined') {
+        const langs = new Set(tickets.map((t) => t.language_code)).size;
+        devLog(`Local demo stats (no user-accounts DB connected):\n  Saved areas: ${savedAreas.length}\n  Tickets in browser: ${tickets.length}\n  Languages used: ${langs}`, 'text-emerald-300');
+        devLog('Note: Real multi-user signup counts require a backend database.', 'text-amber-300');
+      } else if (cmd === 'dev-tab') {
+        const existing = document.getElementById('devTabBtn');
+        if (existing) {
+          existing.remove();
+          devLog('Dev Info header button hidden.', 'text-amber-300');
+        } else {
+          const nav = document.querySelector('header nav');
+          if (nav) {
+            const btn = document.createElement('button');
+            btn.id = 'devTabBtn';
+            btn.type = 'button';
+            btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 transition';
+            btn.textContent = 'Dev Info';
+            btn.onclick = () => { toggleDevConsole(); };
+            nav.appendChild(btn);
+            devLog('Dev Info tab added to header (click it to open Console).', 'text-emerald-300');
+          }
+        }
+      } else if (cmd.startsWith('set-api ')) {
+        const url = rawCmd.slice(8).trim().replace(/\/$/, '');
+        if (!/^https?:\/\/.+/.test(url)) {
+          devLog('Usage: set-api https://your-backend.example.com', 'text-rose-400');
+        } else {
+          try {
+            const r = await fetch(`${url}/api/health`);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            const d = await r.json();
+            API_BASE = url;
+            USE_LIVE_API = true;
+            syncApiModeUI();
+            devLog(`API base updated to ${API_BASE} (Sarvam key configured: ${Boolean(d.sarvam_key_configured)})`, 'text-emerald-300');
+          } catch (err) {
+            devLog(`Could not reach ${url}/api/health: ${err.message}`, 'text-rose-400');
+          }
+        }
       } else if (cmd === 'cache') {
         devLog(`Client L1 memory entries: ${voiceMemCache.size}`);
         if (USE_LIVE_API) {
