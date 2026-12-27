@@ -199,9 +199,21 @@
       pointer-events: none;
       position: fixed;
       inset: 0;
-      z-index: 38;
+      z-index: 0;
       opacity: 0;
       transition: opacity 1.5s ease;
+    }
+    header, main, footer, #aparichitTakeoverBar {
+      position: relative;
+      z-index: 10;
+    }
+    #aparichitEntityFlash {
+      position: fixed !important;
+      z-index: 45;
+    }
+    #aparichitFlash {
+      position: fixed !important;
+      z-index: 44;
     }
     #aparichitVignette {
       position: absolute;
@@ -260,7 +272,7 @@
       border-color: rgba(153, 27, 27, 0.35) !important;
       box-shadow: 0 0 22px rgba(127, 29, 29, 0.14) !important;
     }
-    body.aparichit-1 #aparichitOverlay { opacity: 0.62; }
+    body.aparichit-1 #aparichitOverlay { opacity: 0.45; }
     body.aparichit-1 .vecna-vine { stroke-dashoffset: 520; stroke: #991b1b; }
 
     body.aparichit-2 {
@@ -271,7 +283,8 @@
     body.aparichit-2 header,
     body.aparichit-2 header > div,
     body.aparichit-2 nav {
-      background-color: rgba(22, 7, 10, 0.92) !important;
+      background-color: rgba(20, 6, 9, 0.78) !important;
+      backdrop-filter: blur(12px) !important;
       border-color: rgba(185, 28, 28, 0.5) !important;
     }
     body.aparichit-2 .ss-card,
@@ -282,7 +295,8 @@
     body.aparichit-2 .bg-slate-50\/70,
     body.aparichit-2 .bg-slate-100,
     body.aparichit-2 footer {
-      background-color: #1d090d !important;
+      background-color: rgba(24, 7, 11, 0.78) !important;
+      backdrop-filter: blur(10px) !important;
       border-color: rgba(220, 38, 38, 0.45) !important;
       color: #f2ece1 !important;
       box-shadow: 0 0 28px rgba(185, 28, 28, 0.18) !important;
@@ -296,11 +310,11 @@
     body.aparichit-2 input,
     body.aparichit-2 textarea,
     body.aparichit-2 select {
-      background-color: #140508 !important;
+      background-color: rgba(18, 5, 8, 0.84) !important;
       border-color: rgba(220, 38, 38, 0.4) !important;
       color: #f2ece1 !important;
     }
-    body.aparichit-2 #aparichitOverlay { opacity: 0.88; }
+    body.aparichit-2 #aparichitOverlay { opacity: 0.78; }
     body.aparichit-2 .vecna-vine { stroke-dashoffset: 220; stroke: #dc2626; }
 
     body.aparichit-3 {
@@ -313,12 +327,14 @@
     body.aparichit-3 header,
     body.aparichit-3 header > div,
     body.aparichit-3 nav {
-      background-color: rgba(10, 4, 5, 0.94) !important;
+      background-color: rgba(10, 4, 5, 0.76) !important;
+      backdrop-filter: blur(14px) !important;
       border-color: #dc2626 !important;
       box-shadow: 0 0 24px rgba(220, 38, 38, 0.35) !important;
     }
     body.aparichit-3 .ss-hero-gradient {
-      background: linear-gradient(125deg, #050203 0%, #2b060b 55%, #7f1d1d 100%) !important;
+      background: linear-gradient(125deg, rgba(5, 2, 3, 0.82) 0%, rgba(43, 6, 11, 0.82) 55%, rgba(127, 29, 29, 0.78) 100%) !important;
+      backdrop-filter: blur(10px) !important;
       border: 1px solid #dc2626 !important;
     }
     body.aparichit-3 .ss-card,
@@ -331,8 +347,9 @@
     body.aparichit-3 .bg-indigo-50,
     body.aparichit-3 .bg-emerald-50,
     body.aparichit-3 footer {
-      background-color: #140508 !important;
-      border-color: #dc2626 !important;
+      background-color: rgba(16, 4, 7, 0.74) !important;
+      backdrop-filter: blur(12px) !important;
+      border-color: rgba(220, 38, 38, 0.85) !important;
       color: #f2ece1 !important;
       box-shadow: 0 0 32px rgba(220, 38, 38, 0.24) !important;
     }
@@ -2738,9 +2755,9 @@ Concerned Citizen
           float volFog = pow(clamp(edgeDist, 0.0, 1.3), 1.9) * (0.16 + 0.24 * fbm(uv * 2.8 - vec2(0.0, uTime * 0.06))) * (0.8 + 0.25 * pulse);
           vec3 fogCol = vec3(0.45, 0.02, 0.04) * volFog;
 
-          float veinAlpha = smoothstep(0.16, 0.62, h) * growthMask;
+          float veinAlpha = smoothstep(0.18, 0.64, h) * growthMask;
           vec3 col = mix(fogCol, veinCol, veinAlpha);
-          float alpha = clamp((veinAlpha * 0.94 + volFog * 0.68) * smoothstep(0.0, 0.45, uLevel), 0.0, 0.95);
+          float alpha = clamp((veinAlpha * 0.88 + volFog * 0.56) * smoothstep(0.0, 0.5, uLevel), 0.0, 0.86);
 
           gl_FragColor = vec4(col, alpha);
         }
@@ -2844,7 +2861,7 @@ Concerned Citizen
       return curve;
     }
 
-    async function playMorphedAudioBuffer(b64, mime, level, onEnded, onError) {
+    async function playMorphedAudioBuffer(b64, mime, level, onEnded, onError, isRealClone = false) {
       try {
         const ctx = getVoiceDspContext();
         if (!ctx || level <= 0) return false;
@@ -2855,47 +2872,47 @@ Concerned Citizen
 
         const src = ctx.createBufferSource();
         src.buffer = audioBuf;
-        // Progressive pitch/formant drop: 1.0 -> 0.94 -> 0.88 -> 0.81
-        src.playbackRate.value = [1.0, 0.94, 0.88, 0.81][level] || 1.0;
+        // Exact Drive courtroom presence filter when using the REAL cloned Aparichit voice!
+        src.playbackRate.value = isRealClone ? 0.96 : ([1.0, 0.94, 0.88, 0.81][level] || 1.0);
 
-        // Dual-band formant sculpting (deep chest boost + ominous edge)
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 65;
+
         const low = ctx.createBiquadFilter();
         low.type = 'lowshelf';
-        low.frequency.value = 135;
-        low.gain.value = [0, 3.5, 7.5, 11.5][level] || 0;
+        low.frequency.value = 125;
+        low.gain.value = isRealClone ? 2.8 : ([0, 3.5, 7.5, 11.5][level] || 0);
 
         const pres = ctx.createBiquadFilter();
         pres.type = 'peaking';
-        pres.frequency.value = 2300;
-        pres.Q.value = 1.6;
-        pres.gain.value = [0, 1.5, 3.5, 5.5][level] || 0;
+        pres.frequency.value = isRealClone ? 2800 : 2300;
+        pres.Q.value = isRealClone ? 1.2 : 1.6;
+        pres.gain.value = isRealClone ? 2.2 : ([0, 1.5, 3.5, 5.5][level] || 0);
 
-        // Soft-knee dark saturation
         const shaper = ctx.createWaveShaper();
-        shaper.curve = makeSaturationCurve([0, 1.8, 5.5, 11.0][level] || 0);
+        shaper.curve = makeSaturationCurve(isRealClone ? 0.9 : ([0, 1.8, 5.5, 11.0][level] || 0));
         shaper.oversample = '2x';
 
-        // Procedural dark cathedral reverb
         const dry = ctx.createGain();
         dry.gain.value = 1.0;
         const wet = ctx.createGain();
-        wet.gain.value = [0, 0.08, 0.22, 0.36][level] || 0;
+        wet.gain.value = isRealClone ? 0.12 : ([0, 0.08, 0.22, 0.36][level] || 0);
         const convolver = ctx.createConvolver();
         convolver.buffer = voiceReverbBuf;
 
-        // Subtle delayed shadow double at level 2+
         const master = ctx.createGain();
-        master.gain.value = 1.05;
+        master.gain.value = isRealClone ? 1.12 : 1.05;
 
-        src.connect(low); low.connect(pres); pres.connect(shaper);
+        src.connect(hp); hp.connect(low); low.connect(pres); pres.connect(shaper);
         shaper.connect(dry); dry.connect(master);
         shaper.connect(convolver); convolver.connect(wet); wet.connect(master);
 
-        if (level >= 2) {
+        if (isRealClone || level >= 2) {
           const delay = ctx.createDelay();
-          delay.delayTime.value = level >= 3 ? 0.095 : 0.065;
+          delay.delayTime.value = isRealClone ? 0.07 : (level >= 3 ? 0.095 : 0.065);
           const dGain = ctx.createGain();
-          dGain.gain.value = level >= 3 ? 0.26 : 0.14;
+          dGain.gain.value = isRealClone ? 0.15 : (level >= 3 ? 0.26 : 0.14);
           shaper.connect(delay); delay.connect(dGain); dGain.connect(master);
         }
 
@@ -3077,7 +3094,7 @@ Concerned Citizen
       const status = document.getElementById('callStatusText');
       if (status) status.textContent = 'Thinking & preparing voice...';
       try {
-        let reply, userText = text, b64 = null, triggered = false, modeLabel = 'CHAT';
+        let reply, userText = text, b64 = null, triggered = false, modeLabel = 'CHAT', voiceSource = '';
         if (USE_LIVE_API) {
           let r;
           if (audioBlob) {
@@ -3108,6 +3125,7 @@ Concerned Citizen
           userText = d.user_transcript || text;
           reply = d.reply;
           b64 = d.audio_base64;
+          voiceSource = d.voice_source || '';
           modeLabel = d.mode || 'CHAT';
           triggered = Boolean(d.aparichit_triggered);
           if (typeof d.aparichit_level === 'number') setAparichitLevel(d.aparichit_level);
@@ -3130,11 +3148,14 @@ Concerned Citizen
           appendCallLine('user', userText, 'You');
           callHistory.push({ role: 'user', content: userText });
         }
-        appendCallLine('assistant', reply, aparichitLevel >= 3 ? 'APARICHIT' : `SankatSaathi · ${modeLabel}`);
+        const roleTag = aparichitLevel >= 3
+          ? (voiceSource === 'cloned_aparichit' ? 'APARICHIT · CLONED VOICE' : 'APARICHIT')
+          : `SankatSaathi · ${modeLabel}`;
+        appendCallLine('assistant', reply, roleTag);
         callHistory.push({ role: 'assistant', content: reply });
         // Cache live call TTS reply into L1/L2 cache for instant replays
         if (b64) writeVoiceIdb(makeVoiceCacheKey(reply, selectedLanguage, selectedSpeaker), { audio_base64: b64, audio_mime: 'audio/wav', speaker: selectedSpeaker, language_code_used: selectedLanguage });
-        playVoiceConfirmation(reply, selectedLanguage, b64, 'live-call');
+        playVoiceConfirmation(reply, selectedLanguage, b64, 'live-call', voiceSource);
         if (status) status.textContent = triggered ? `Shift detected! Atmosphere ${aparichitLevel}/3` : 'Tap the orb to speak again, or type below.';
       } catch (err) {
         if (status) status.textContent = `Call error: ${err.message}`;
@@ -3539,13 +3560,14 @@ Concerned Citizen
       isSpeaking = false; speakingTicketId = null; refreshSpeakingButtons();
     }
 
-    async function playVoiceConfirmation(text, langCode, base64Audio, ticketId) {
+    async function playVoiceConfirmation(text, langCode, base64Audio, ticketId, voiceSource = '') {
       if (isSpeaking && speakingTicketId === ticketId) { stopAllSpeech(); return; }
       stopAllSpeech(); isSpeaking = true; speakingTicketId = ticketId; refreshSpeakingButtons();
 
       const playB64 = async (b64) => {
         if (aparichitLevel > 0 && ticketId === 'live-call') {
-          const ok = await playMorphedAudioBuffer(b64, 'audio/wav', aparichitLevel, stopAllSpeech);
+          const isRealClone = voiceSource === 'cloned_aparichit';
+          const ok = await playMorphedAudioBuffer(b64, 'audio/wav', aparichitLevel, stopAllSpeech, null, isRealClone);
           if (ok) return;
         }
         const audio = new Audio(getFastAudioUrl(b64, 'audio/wav'));
