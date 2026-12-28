@@ -8,6 +8,11 @@ const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
 const { geocodePlace, fetchNearbyAuthorityOffices, fetchRealNicDirectory } = require('./lib/geo_lookup');
+const { bootstrapAdminIfConfigured } = require('./lib/auth');
+const { createRateLimiter } = require('./lib/rate_limit');
+const { startEscalationScheduler } = require('./lib/scheduler');
+const { isSupabaseConfigured } = require('./lib/db');
+const { createTeammateBRouter } = require('./routes/teammate_b');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -53,12 +58,21 @@ try {
 }
 
 // ---------------------------------------------------------------------------
-// Middleware
+// Middleware (Security: serve ONLY public/, never the repo root!)
 // ---------------------------------------------------------------------------
+app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('X-Frame-Options', 'DENY');
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.set('Permissions-Policy', 'geolocation=(self), microphone=(self), camera=(self)');
+  next();
+});
 app.use(cors());
 app.use(express.json({ limit: '4mb' }));
 app.use(express.urlencoded({ extended: true, limit: '4mb' }));
-app.use(express.static(__dirname));
+app.use('/api', createRateLimiter({ windowMs: 60 * 1000, max: 180, name: 'api' }));
+app.use(express.static(path.join(__dirname, 'public')));
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -992,7 +1006,8 @@ app.post(
       return res.json({
         ticket_id: ticketId,
         created_at: createdAt,
-        status: 'Draft Ready',
+        status: 'drafted',
+        is_simulated: true,
         language_code: languageCode,
         detected_language_code: detectedLanguage,
         location,
@@ -1441,14 +1456,33 @@ app.post('/api/aparichit/awaken', async (req, res) => {
   }
 });
 
-// Fallback to frontend SPA entry
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
+// Mount Teammate B APIs (Auth, Roles, Cases, Reports, Replies, Evidence, Hazards, Admin)
+app.use('/api', createTeammateBRouter({ routingRules, departmentById, classifyByKeywords }));
+
+// JSON 404 for unknown API paths (never return HTML for /api/*)
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'API endpoint not found.' });
 });
+
+// Fallback: return 404 for dotfiles / missing non-HTML assets, SPA index.html for page routes
+app.get('*', (req, res) => {
+  const p = req.path || '/';
+  if (
+    /^\/(\.|lib\/|routes\/|data\/|storage\/|supabase\/|scripts\/|tests\/)/i.test(p) ||
+    /\.(js|json|env|sql|sh|bat|md|log|tmp)$/i.test(p)
+  ) {
+    return res.status(404).send('Not found');
+  }
+  return res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+bootstrapAdminIfConfigured();
+startEscalationScheduler();
 
 app.listen(PORT, () => {
   console.log(`\nSankatSaathi running at http://localhost:${PORT}`);
   console.log(`Sarvam API Key: ${hasApiKey() ? 'Configured' : 'Not set (Demo Mock Mode still works in UI)'}`);
+  console.log(`Database Mode: ${isSupabaseConfigured() ? 'Supabase (Postgres/PostGIS + Auth)' : 'Local JSON Store (data/store.json + private disk photos)'}`);
   console.log(`Models → STT: ${SARVAM_STT_MODEL} | LLM: ${SARVAM_LLM_MODEL} | TTS: ${SARVAM_TTS_MODEL} (${SARVAM_TTS_SPEAKER})`);
   console.log(`Languages → ${routingRules.supported_languages.length} total (${routingRules.supported_languages.filter((l) => l.bulbul_tts).length} Bulbul voice + 12 STT/draft)\n`);
 });
