@@ -45,6 +45,28 @@ const { readOutbox, queueTestEmail } = require('../lib/email');
 const { runEscalationSweep } = require('../lib/scheduler');
 const { analyzeDepartmentReply } = require('../lib/reply_reader');
 const { savePendingVoiceNote } = require('../lib/outage_queue');
+const {
+  MAX_VIDEO_BYTES,
+  REFERENCE_OBJECTS_MM,
+  hasColmap,
+  analyzePointCloud,
+  compareScans,
+  saveScanVideo
+} = require('../lib/damage_scan');
+const { hasOpenCV, verifySameSpot } = require('../lib/ghost_match');
+const {
+  DEFAULT_SILENT_TIMEOUT_MS,
+  processSensorReading,
+  checkSilentSensors,
+  verifyDeviceToken
+} = require('../lib/iot_drain');
+const {
+  hasSemaphore,
+  computeGroupMerkleRoot,
+  computeExternalNullifier,
+  verifyAnonymousSupportProof
+} = require('../lib/zk_metoo');
+const { hasOrTools, optimizeCrewRoute } = require('../lib/crew_router');
 
 // Multilingual danger detector (zero-AI, works even during complete AI outage!)
 function detectHazard(text = '') {
@@ -850,6 +872,517 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       count: hazards.length,
       safety_notice: 'Stay away from live wires, fire, or open manholes. Call 112 (Emergency) or 1912 (Power Faults).',
       hazards
+    });
+  });
+
+  // =========================================================================
+  // 5 ADVANCED CIVIC-TECH MODULES
+  // =========================================================================
+
+  // 1) 3D Damage Scan (COLMAP/VGGT GPU pipeline + point-cloud volume & before/after compare)
+  const scanUpload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: MAX_VIDEO_BYTES + 1024 }
+  });
+
+  function parseOptionalScanVideo(req, res, next) {
+    scanUpload.single('video')(req, res, (err) => {
+      if (!err) return next();
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(413).json({ error: `Scan video exceeds ${Math.round(MAX_VIDEO_BYTES / (1024 * 1024))} MB limit.` });
+      }
+      return res.status(400).json({ error: err.message || 'Invalid scan upload.' });
+    });
+  }
+
+  router.get('/cases/:id/scans', requireAuth, (req, res) => {
+    const store = loadStore();
+    const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+    if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
+    if (!isUserCaseParty(store, req.user, caseRow)) {
+      return res.status(403).json({ error: 'Forbidden.' });
+    }
+    const scans = (store.damage_scans || []).filter((s) => s.case_id === caseRow.id);
+    return res.json({
+      ok: true,
+      colmap_available: hasColmap(),
+      reference_objects: REFERENCE_OBJECTS_MM,
+      requirements: 'Dense video-to-3D reconstruction requires a GPU worker running COLMAP (or VGGT) plus a known-size reference object in frame.',
+      scans
+    });
+  });
+
+  router.post('/cases/:id/scan', requireAuth, writeLimiter, parseOptionalScanVideo, (req, res) => {
+    try {
+      const store = loadStore();
+      const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+      if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
+      if (!isUserCaseParty(store, req.user, caseRow)) {
+        return res.status(403).json({ error: 'Forbidden.' });
+      }
+
+      const stage = ['before', 'after'].includes(String(req.body?.stage || '').toLowerCase())
+        ? String(req.body.stage).toLowerCase()
+        : 'before';
+      const kind = String(req.body?.kind || '').toLowerCase() === 'garbage_pile' ? 'garbage_pile' : 'pothole';
+      const refKey = String(req.body?.reference_object || 'coin_10rs').trim();
+      const refObj = REFERENCE_OBJECTS_MM[refKey];
+      if (!refObj) {
+        return res.status(400).json({
+          error: `Unknown reference_object "${refKey}". Allowed: ${Object.keys(REFERENCE_OBJECTS_MM).join(', ')}.`
+        });
+      }
+      const scaleFactor = Number(req.body?.scale_factor) > 0 ? Number(req.body.scale_factor) : 1.0;
+
+      let meshPoints = null;
+      if (req.body?.mesh_points) {
+        meshPoints = typeof req.body.mesh_points === 'string'
+          ? JSON.parse(req.body.mesh_points)
+          : req.body.mesh_points;
+      }
+
+      const savedVideo = req.file ? saveScanVideo(req.file) : null;
+      if (!savedVideo && !Array.isArray(meshPoints)) {
+        return res.status(400).json({ error: 'Upload a short footpath "video" file or supply "mesh_points" [[x,y,z], ...].' });
+      }
+
+      const metrics = Array.isArray(meshPoints) ? analyzePointCloud(meshPoints, { kind, scaleFactor }) : null;
+      const colmapReady = hasColmap();
+      const engine = metrics
+        ? (String(req.body?.engine || '').toLowerCase() === 'colmap_gpu' && colmapReady ? 'colmap_gpu' : 'pointcloud_analyzer')
+        : (colmapReady ? 'colmap_gpu_ready' : 'queued_gpu_worker');
+      const status = metrics ? 'completed' : 'queued_gpu_worker';
+
+      const scan = {
+        id: crypto.randomUUID(),
+        case_id: caseRow.id,
+        uploaded_by: req.user.id,
+        stage,
+        kind,
+        reference_object: refKey,
+        reference_label: refObj.label,
+        reference_width_mm: refObj.width_mm,
+        scale_factor: scaleFactor,
+        video: savedVideo,
+        status,
+        engine,
+        colmap_available: colmapReady,
+        metrics,
+        created_at: clock.nowIso()
+      };
+
+      if (!Array.isArray(store.damage_scans)) store.damage_scans = [];
+      store.damage_scans.push(scan);
+      appendCaseEvent(store, {
+        caseId: caseRow.id,
+        actorId: req.user.id,
+        eventType: 'damage_scan_recorded',
+        fromStatus: caseRow.status,
+        toStatus: caseRow.status,
+        details: {
+          scan_id: scan.id,
+          stage,
+          kind,
+          status,
+          engine,
+          volume_liters: metrics?.volume_liters ?? null,
+          max_depth_or_height_cm: metrics?.max_depth_or_height_cm ?? null
+        }
+      });
+      saveStore(store);
+
+      return res.status(201).json({
+        ok: true,
+        scan,
+        note: status === 'queued_gpu_worker'
+          ? 'Video saved securely. Dense video-to-3D reconstruction requires a GPU worker running scripts/colmap_scan.sh (or VGGT) with a known reference object in frame.'
+          : '3D point cloud analyzed with metric reference calibration.'
+      });
+    } catch (err) {
+      return handleRouteError(res, err, 'POST /api/cases/:id/scan');
+    }
+  });
+
+  router.post('/cases/:id/scan/compare', requireAuth, writeLimiter, (req, res) => {
+    try {
+      const store = loadStore();
+      const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+      if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
+      if (!isUserCaseParty(store, req.user, caseRow)) {
+        return res.status(403).json({ error: 'Forbidden.' });
+      }
+      const beforeId = String(req.body?.before_scan_id || '').trim();
+      const afterId = String(req.body?.after_scan_id || '').trim();
+      const scans = store.damage_scans || [];
+      const beforeScan = scans.find((s) => s.id === beforeId && s.case_id === caseRow.id);
+      const afterScan = scans.find((s) => s.id === afterId && s.case_id === caseRow.id);
+      if (!beforeScan || !afterScan) {
+        return res.status(404).json({ error: 'Both before_scan_id and after_scan_id must exist on this case.' });
+      }
+      if (!beforeScan.metrics || !afterScan.metrics) {
+        return res.status(409).json({ error: 'Both scans must have completed 3D metrics before comparing.' });
+      }
+
+      const comparison = compareScans(beforeScan, afterScan);
+      appendCaseEvent(store, {
+        caseId: caseRow.id,
+        actorId: req.user.id,
+        eventType: comparison.fake_repair_flag ? 'scan_fake_repair_flagged' : 'scan_repair_confirmed',
+        fromStatus: caseRow.status,
+        toStatus: caseRow.status,
+        details: {
+          before_scan_id: beforeId,
+          after_scan_id: afterId,
+          volume_reduction_pct: comparison.volume_reduction_pct,
+          depth_reduction_pct: comparison.depth_reduction_pct,
+          verdict: comparison.verdict
+        }
+      });
+      saveStore(store);
+      return res.json({ ok: true, comparison });
+    } catch (err) {
+      return handleRouteError(res, err, 'POST /api/cases/:id/scan/compare');
+    }
+  });
+
+  // 2) Ghost Camera (overlay reference + OpenCV ORB/RANSAC spot matcher with JS fallback)
+  router.post('/cases/:id/ghost-match', requireAuth, writeLimiter, parseOptionalMedia, (req, res) => {
+    try {
+      const store = loadStore();
+      const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+      if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
+      if (!isUserCaseParty(store, req.user, caseRow)) {
+        return res.status(403).json({ error: 'Forbidden.' });
+      }
+      if (!req.file) {
+        return res.status(400).json({ error: 'Uploaded image field "photo" is required.' });
+      }
+
+      const origPhoto = store.evidence_photos.find((e) => e.case_id === caseRow.id && e.kind === 'initial')
+        || store.evidence_photos.find((e) => e.case_id === caseRow.id);
+      if (!origPhoto) {
+        return res.status(404).json({ error: 'No original reference photo exists for this case yet.' });
+      }
+      const origBytes = readPrivatePhoto(origPhoto.storage_path);
+      if (!origBytes) {
+        return res.status(404).json({ error: 'Original reference photo bytes missing from storage.' });
+      }
+
+      // Strip EXIF first so re-uploading the same JPEG with altered metadata still catches exact reuse
+      const sanitized = validateAndSanitizePhoto(req.file);
+      const match = verifySameSpot(origBytes, sanitized.buffer);
+
+      appendCaseEvent(store, {
+        caseId: caseRow.id,
+        actorId: req.user.id,
+        eventType: match.identical_reused_image ? 'ghost_match_reused_flagged' : 'ghost_camera_checked',
+        fromStatus: caseRow.status,
+        toStatus: caseRow.status,
+        details: {
+          reference_photo_id: origPhoto.id,
+          matcher: match.matcher,
+          same_spot: Boolean(match.same_spot),
+          identical_reused_image: Boolean(match.identical_reused_image),
+          score: match.score
+        }
+      });
+      saveStore(store);
+
+      return res.json({
+        ok: true,
+        opencv_available: hasOpenCV(),
+        reference_photo_id: origPhoto.id,
+        metadata_stripped: sanitized.metadataStripped,
+        match
+      });
+    } catch (err) {
+      return handleRouteError(res, err, 'POST /api/cases/:id/ghost-match');
+    }
+  });
+
+  // 3) Autonomous Drain Sensor (ESP32 + ultrasonic noise filtering + auto hazard case + silent fault)
+  router.post('/iot/drain/reading', async (req, res) => {
+    try {
+      if (!verifyDeviceToken(req.headers['x-device-token'])) {
+        return res.status(401).json({ error: 'Invalid or missing x-device-token.' });
+      }
+      const sensorId = String(req.body?.sensor_id || '').trim().slice(0, 64);
+      if (!sensorId) return res.status(400).json({ error: 'sensor_id is required.' });
+
+      const waterLevelCm = Number(req.body?.water_level_cm);
+      const drainDepthCm = req.body?.drain_depth_cm !== undefined ? Number(req.body.drain_depth_cm) : undefined;
+      const areaKey = String(req.body?.area_key || 'salt lake').trim().toLowerCase().slice(0, 80);
+      const locationLabel = String(req.body?.location_label || `Drain Sensor ${sensorId}`).trim().slice(0, 240);
+      const lat = req.body?.lat !== undefined && req.body?.lat !== '' ? Number(req.body.lat) : 22.5867;
+      const lng = req.body?.lng !== undefined && req.body?.lng !== '' ? Number(req.body.lng) : 88.4178;
+      const isSimulated = req.body?.is_simulated !== false && req.body?.is_simulated !== 'false';
+      const nowIso = clock.nowIso();
+
+      const out = await withCategoryLock('drain overflow|municipal', async () => {
+        const store = loadStore();
+        if (!Array.isArray(store.iot_sensors)) store.iot_sensors = [];
+        let sensor = store.iot_sensors.find((s) => s.sensor_id === sensorId);
+        if (!sensor) {
+          sensor = {
+            sensor_id: sensorId,
+            area_key: areaKey,
+            location_label: locationLabel,
+            lat: Number.isFinite(lat) ? lat : null,
+            lng: Number.isFinite(lng) ? lng : null,
+            drain_depth_cm: Number.isFinite(drainDepthCm) ? drainDepthCm : 150,
+            raw_window: [],
+            high_streak: 0,
+            pending_spikes: 0,
+            status: 'online',
+            active_case_id: null,
+            is_simulated: isSimulated,
+            last_seen_at: nowIso,
+            silent_since: null
+          };
+          store.iot_sensors.push(sensor);
+        }
+
+        const readingResult = processSensorReading(sensor, waterLevelCm, drainDepthCm, nowIso);
+        let openedCase = null;
+
+        if (readingResult.triggered_alert) {
+          const dept = departmentById.get('municipal') || routingRules.departments[0];
+          const slaHours = Math.min(24, Number(dept.sla_hours) || 24);
+          const now = clock.nowDate();
+          const caseRow = {
+            id: crypto.randomUUID(),
+            ticket_code: generateTicketCode(),
+            owner_id: 'system-iot-drain',
+            source: 'iot_drain_sensor',
+            sensor_id: sensorId,
+            title: `Rising drain water detected by ${sensorId} (${readingResult.pct_full}% full)`,
+            category: 'Drain Overflow',
+            department: dept.id,
+            department_name: `${dept.short_name} (Simulated)`,
+            urgency: 'high',
+            status: 'filed',
+            is_hazard: true,
+            is_simulated: isSimulated,
+            lat: sensor.lat,
+            lng: sensor.lng,
+            location_label: sensor.location_label,
+            area_key: sensor.area_key,
+            sla_hours: slaHours,
+            due_at: new Date(now.getTime() + slaHours * 3600 * 1000).toISOString(),
+            auto_escalated_at: null,
+            escalation_target: `${dept.escalation_target} (Simulated)`,
+            english_letter: `Autonomous alert from ultrasonic drain sensor ${sensorId} at ${sensor.location_label}. Filtered water level reached ${readingResult.filtered_cm}cm (${readingResult.pct_full}% of ${sensor.drain_depth_cm}cm depth) for ${readingResult.high_streak} consecutive readings.`,
+            regional_summary: '',
+            rule_version: ruleVersion,
+            rule_source: 'iot_drain.js',
+            ai_suggestion: null,
+            code_decision: {
+              department: dept.id,
+              category: 'Drain Overflow',
+              sla_hours: slaHours,
+              urgency: 'high',
+              is_hazard: true,
+              routing_source: 'iot_ultrasonic_threshold',
+              reason: readingResult.reason
+            },
+            created_at: now.toISOString(),
+            updated_at: now.toISOString()
+          };
+          store.cases.unshift(caseRow);
+          sensor.active_case_id = caseRow.id;
+          appendCaseEvent(store, {
+            caseId: caseRow.id,
+            actorId: 'system-iot-drain',
+            eventType: 'iot_drain_auto_case',
+            fromStatus: null,
+            toStatus: 'filed',
+            details: {
+              sensor_id: sensorId,
+              filtered_cm: readingResult.filtered_cm,
+              pct_full: readingResult.pct_full,
+              high_streak: readingResult.high_streak,
+              is_simulated: isSimulated
+            }
+          });
+          openedCase = sanitizeCaseForPublicHazard(caseRow);
+        }
+
+        saveStore(store);
+        return {
+          sensor: {
+            sensor_id: sensor.sensor_id,
+            area_key: sensor.area_key,
+            location_label: sensor.location_label,
+            status: sensor.status,
+            drain_depth_cm: sensor.drain_depth_cm,
+            last_filtered_cm: sensor.last_filtered_cm,
+            last_pct_full: sensor.last_pct_full,
+            high_streak: sensor.high_streak,
+            active_case_id: sensor.active_case_id,
+            last_seen_at: sensor.last_seen_at,
+            is_simulated: Boolean(sensor.is_simulated)
+          },
+          reading: readingResult,
+          opened_case: openedCase
+        };
+      });
+
+      return res.status(out.opened_case ? 201 : 200).json({ ok: true, ...out });
+    } catch (err) {
+      return handleRouteError(res, err, 'POST /api/iot/drain/reading');
+    }
+  });
+
+  router.get('/iot/drains', (_req, res) => {
+    const store = loadStore();
+    const sensors = (store.iot_sensors || []).map((s) => ({
+      sensor_id: s.sensor_id,
+      area_key: s.area_key,
+      location_label: s.location_label,
+      status: s.status,
+      drain_depth_cm: s.drain_depth_cm,
+      last_filtered_cm: s.last_filtered_cm,
+      last_pct_full: s.last_pct_full,
+      high_streak: s.high_streak,
+      active_case_id: s.active_case_id,
+      last_seen_at: s.last_seen_at,
+      silent_since: s.silent_since || null,
+      is_simulated: Boolean(s.is_simulated)
+    }));
+    return res.json({
+      ok: true,
+      count: sensors.length,
+      silent_count: sensors.filter((s) => s.status === 'silent_fault').length,
+      silent_timeout_minutes: Math.round(DEFAULT_SILENT_TIMEOUT_MS / 60000),
+      sensors
+    });
+  });
+
+  router.post('/iot/drains/check-heartbeat', (_req, res) => {
+    const store = loadStore();
+    const silent = checkSilentSensors(store, clock.nowDate().getTime(), DEFAULT_SILENT_TIMEOUT_MS);
+    saveStore(store);
+    return res.json({
+      ok: true,
+      checked_at: clock.nowIso(),
+      silent_count: silent.length,
+      silent_sensors: silent
+    });
+  });
+
+  // 4) Anonymous "Me too" (Semaphore-compatible zero-knowledge proof; NO login, NO IP logging!)
+  router.post('/zk/register-commitment', requireAuth, writeLimiter, (req, res) => {
+    const commitment = String(req.body?.identity_commitment || '').trim();
+    if (!commitment || commitment.length < 16 || commitment.length > 256) {
+      return res.status(400).json({ error: 'Valid identity_commitment (16-256 chars) is required.' });
+    }
+    const store = loadStore();
+    if (!Array.isArray(store.zk_commitments)) store.zk_commitments = [];
+    // PRIVACY: store ONLY the cryptographic commitment — NEVER pair with req.user.id!
+    if (!store.zk_commitments.includes(commitment)) {
+      store.zk_commitments.push(commitment);
+      saveStore(store);
+    }
+    return res.status(201).json({
+      ok: true,
+      semaphore_zk_installed: hasSemaphore(),
+      merkle_root: computeGroupMerkleRoot(store.zk_commitments),
+      member_count: store.zk_commitments.length,
+      privacy_note: 'Only your anonymous identity_commitment was added to the ward group; your account ID is NOT linked to it.'
+    });
+  });
+
+  router.get('/zk/group', (_req, res) => {
+    const store = loadStore();
+    const commitments = Array.isArray(store.zk_commitments) ? store.zk_commitments : [];
+    return res.json({
+      ok: true,
+      semaphore_zk_installed: hasSemaphore(),
+      mode: hasSemaphore() ? 'semaphore_zk' : 'commitment_nullifier_fallback',
+      merkle_root: computeGroupMerkleRoot(commitments),
+      member_count: commitments.length
+    });
+  });
+
+  router.get('/cases/:id/metoo', (req, res) => {
+    const store = loadStore();
+    const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+    if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
+    const count = (store.metoo_nullifiers || []).filter((n) => n.case_id === caseRow.id).length;
+    return res.json({
+      ok: true,
+      case_id: caseRow.id,
+      anonymous_support_count: count,
+      external_nullifier: computeExternalNullifier(caseRow.id),
+      merkle_root: computeGroupMerkleRoot(store.zk_commitments || []),
+      mode: hasSemaphore() ? 'semaphore_zk' : 'commitment_nullifier_fallback',
+      privacy_guarantees: {
+        auth_required: false,
+        ip_logged: false,
+        user_agent_logged: false,
+        user_id_linked: false
+      }
+    });
+  });
+
+  // Intentionally NO requireAuth, NO IP lookup, NO User-Agent read, NO req.user read!
+  router.post('/cases/:id/metoo', async (req, res) => {
+    try {
+      const store = loadStore();
+      const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+      if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
+
+      const verified = await verifyAnonymousSupportProof({
+        store,
+        caseId: caseRow.id,
+        payload: req.body || {}
+      });
+
+      if (!Array.isArray(store.metoo_nullifiers)) store.metoo_nullifiers = [];
+      // Store ONLY minimal zero-PII record (no user_id, no IP, no User-Agent!)
+      store.metoo_nullifiers.push({
+        case_id: caseRow.id,
+        nullifier_hash: verified.nullifier_hash,
+        proof_mode: verified.proof_mode,
+        created_at: clock.nowIso()
+      });
+      const count = store.metoo_nullifiers.filter((n) => n.case_id === caseRow.id).length;
+      saveStore(store);
+
+      return res.status(201).json({
+        ok: true,
+        case_id: caseRow.id,
+        proof_mode: verified.proof_mode,
+        anonymous_support_count: count,
+        privacy_guarantees: {
+          auth_required: false,
+          ip_logged: false,
+          user_agent_logged: false,
+          user_id_linked: false
+        }
+      });
+    } catch (err) {
+      return handleRouteError(res, err, 'POST /api/cases/:id/metoo');
+    }
+  });
+
+  // 5) Repair Crew Brain (Google OR-Tools VRP when installed; pure-JS danger-weighted 2-opt fallback)
+  router.post('/crew/route', requireAuth, (req, res) => {
+    const store = loadStore();
+    const visibleOpen = store.cases.filter(
+      (c) => c.status !== 'verified_fixed' && isUserCaseParty(store, req.user, c)
+    );
+    const depotIn = req.body?.depot || {};
+    const depot = {
+      lat: Number.isFinite(Number(depotIn.lat)) ? Number(depotIn.lat) : 22.5726,
+      lng: Number.isFinite(Number(depotIn.lng)) ? Number(depotIn.lng) : 88.3639,
+      label: String(depotIn.label || 'City Depot').slice(0, 80)
+    };
+    const route = optimizeCrewRoute(visibleOpen, depot);
+    return res.json({
+      ...route,
+      ortools_available: hasOrTools(),
+      planned_at: clock.nowIso()
     });
   });
 

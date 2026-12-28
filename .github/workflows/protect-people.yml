@@ -21,3 +21,5 @@ jobs:
         run: node tests/verify_teammate_b.js
       - name: Full reliability proofs (200-race merge, crash-safe escalation, time machine, injection, tamper, AI outage, rule replay)
         run: node tests/verify_reliability.js
+      - name: 5 advanced civic-tech modules (3D scan, ghost camera, ESP32 drain sensor, anonymous Me Too, crew route brain)
+        run: node tests/verify_advanced_5.js

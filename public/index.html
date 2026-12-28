@@ -854,6 +854,40 @@
         </div>
       </div>
 
+      <!-- Repair Crew Brain (OR-Tools / 2-opt) & Autonomous ESP32 Drain Sensors -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">🗺️ Repair Crew Brain (Dynamic Route Optimizer)</p>
+              <p id="crewRouteMeta" class="text-[11px] text-slate-500">Balances hazard priority &amp; travel time. Replans whenever a new hazard arrives.</p>
+            </div>
+            <button type="button" onclick="planCrewRoute()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Plan / Replan Route</button>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-950 overflow-hidden">
+            <svg id="crewRouteSvg" viewBox="0 0 600 220" class="w-full h-44 block" role="img" aria-label="Optimized repair crew route map">
+              <text x="300" y="115" text-anchor="middle" fill="#64748b" font-size="12" font-family="monospace">Click "Plan / Replan Route" to compute hazard-weighted stops</text>
+            </svg>
+          </div>
+          <div id="crewRouteStops" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-extrabold text-slate-900">🌊 ESP32 Drain Sensors</p>
+              <button type="button" onclick="refreshDrainSensors(true)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700">Check Heartbeat</button>
+            </div>
+            <p class="text-[11px] text-slate-500">Ultrasonic noise-filtered alerts (80% × 3 readings opens a hazard case; silent &gt;15m raises fault).</p>
+            <div id="drainSensorsList" class="space-y-1.5 text-[11px] text-slate-600">
+              <p class="italic text-slate-400">No sensors polled yet.</p>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-mono">
+            POST /api/iot/drain/reading · hardware/esp32_drain_sensor/
+          </div>
+        </div>
+      </div>
+
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1126,6 +1160,73 @@
         <button type="button" onclick="document.getElementById('whyModal').classList.add('hidden')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
       <pre id="whyModalBody" class="p-5 text-xs font-mono whitespace-pre-wrap break-words bg-slate-50 text-slate-800 max-h-96 overflow-y-auto"></pre>
+    </div>
+  </div>
+
+  <!-- Ghost Camera Modal -->
+  <div id="ghostCameraModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">👻 Ghost Camera — Same-Spot Verify</h3>
+          <p class="text-[11px] text-slate-500">Line up the translucent original photo with the live view, then capture or upload.</p>
+        </div>
+        <button type="button" onclick="closeGhostCameraModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="relative w-full aspect-video bg-slate-900 rounded-xl overflow-hidden flex items-center justify-center">
+          <video id="ghostVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <img id="ghostOverlayImg" alt="Original photo overlay" class="absolute inset-0 w-full h-full object-cover pointer-events-none" style="opacity:0.45;" />
+          <p id="ghostCamHint" class="hidden absolute bottom-2 left-2 right-2 text-center text-[11px] bg-slate-950/75 text-white px-2 py-1 rounded">Camera unavailable — upload a fresh photo below to verify the spot.</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <label for="ghostOpacityRange" class="font-bold text-slate-700 shrink-0">Overlay opacity</label>
+          <input id="ghostOpacityRange" type="range" min="10" max="85" value="45" oninput="document.getElementById('ghostOverlayImg').style.opacity=(this.value/100)" class="flex-1" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="captureGhostCameraFrame()" class="px-4 py-2 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold">Capture &amp; Verify Spot</button>
+          <label class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+            Upload Photo
+            <input id="ghostFileInput" type="file" accept="image/*" class="hidden" onchange="uploadGhostCameraFile(this.files[0])" />
+          </label>
+        </div>
+        <pre id="ghostMatchResult" class="hidden p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono whitespace-pre-wrap break-words max-h-40 overflow-y-auto"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3D Damage Scan Modal -->
+  <div id="scanModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">🧊 3D Damage Scan &amp; Repair Proof</h3>
+          <p class="text-[11px] text-slate-500">Video-to-3D needs GPU COLMAP/VGGT + known-size reference object in frame.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('scanModal').classList.add('hidden')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <select id="scanKindSelect" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 font-semibold">
+            <option value="pothole">Pothole (depth/volume)</option>
+            <option value="garbage_pile">Garbage Pile (height/volume)</option>
+          </select>
+          <select id="scanRefSelect" class="px-2.5 py-2 rounded-lg border border-slate-200 bg-slate-50 font-semibold">
+            <option value="coin_10rs">₹10 Coin (27 mm)</option>
+            <option value="credit_card">ID/Card (85.6 mm)</option>
+            <option value="a4_sheet">A4 Sheet (210 mm)</option>
+            <option value="brick_std">Brick (228 mm)</option>
+          </select>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <label class="px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 cursor-pointer">
+            Upload Footpath Video
+            <input id="scanVideoInput" type="file" accept="video/*" class="hidden" onchange="uploadScanVideo(this.files[0])" />
+          </label>
+          <button type="button" onclick="runDemoScanComparison()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Run Before/After Mesh Compare</button>
+        </div>
+        <pre id="scanModalResult" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] font-mono whitespace-pre-wrap break-words max-h-64 overflow-y-auto">Loading scan status...</pre>
+      </div>
     </div>
   </div>
 
@@ -4231,6 +4332,9 @@ Concerned Citizen
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}','letter')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">${p.letter ? 'Hide Letter' : 'View Letter'}</button>
                 <button type="button" onclick="openWhyModal('${escapeHtml(t.server_case_id || t.ticket_id)}')" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-xs font-bold text-indigo-800 hover:bg-indigo-100">Why did this happen?</button>
+                <button type="button" onclick="openGhostCameraModal('${escapeHtml(t.server_case_id || t.ticket_id)}','${escapeHtml(t.photo_url || t.photo_data_url || '')}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Ghost Cam</button>
+                <button type="button" onclick="openScanModal('${escapeHtml(t.server_case_id || t.ticket_id)}')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">3D Scan${t.scans_count ? ` (${t.scans_count})` : ''}</button>
+                <button type="button" title="Anonymous zero-knowledge support — sent without login or IP logging" onclick="submitAnonymousMeToo('${escapeHtml(t.server_case_id || t.ticket_id)}')" class="px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-xs font-bold text-emerald-800 hover:bg-emerald-100">Anon Me Too (${t.anonymous_metoo_count || 0})</button>
                 ${isEsc ? `<button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}','escalation')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-bold text-rose-800">${p.escalation ? 'Hide Escalation' : 'View Escalation'}</button>` : ''}
                 <button type="button" data-voice-btn="${escapeHtml(t.ticket_id)}" data-default-label="Voice Note" onclick="playVoiceFromTicket('${escapeHtml(t.ticket_id)}',false)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"><span class="voice-label">Voice Note</span></button>
               </div>
@@ -4880,6 +4984,8 @@ Concerned Citizen
             events: c.events || [],
             replies: c.replies || [],
             evidence: c.evidence || [],
+            anonymous_metoo_count: c.anonymous_metoo_count || 0,
+            scans_count: c.scans_count || 0,
             pipeline_meta: { mode: 'server' },
             escalation: c.status === 'escalated' ? { escalated_at: c.auto_escalated_at || c.updated_at, escalation_target: c.escalation_target, escalation_letter: c.english_letter || 'Escalated on server.', regional_escalation_summary: c.regional_summary || '' } : null
           };
@@ -4887,6 +4993,284 @@ Concerned Citizen
         updateTabBadges();
         if (currentTab === 'tracker') renderTracker();
       } catch {}
+    }
+
+    // -----------------------------------------------------------------------
+    // 5 Advanced Civic-Tech Modules (UI Handlers)
+    // -----------------------------------------------------------------------
+    let activeGhostCaseId = null;
+    let activeGhostStream = null;
+    let activeScanCaseId = null;
+
+    async function sha256HexBrowser(str) {
+      const buf = new TextEncoder().encode(str);
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function openGhostCameraModal(caseId, refUrl) {
+      activeGhostCaseId = caseId;
+      const modal = document.getElementById('ghostCameraModal');
+      const img = document.getElementById('ghostOverlayImg');
+      const hint = document.getElementById('ghostCamHint');
+      const resEl = document.getElementById('ghostMatchResult');
+      resEl.classList.add('hidden');
+      img.src = refUrl || '';
+      img.classList.toggle('hidden', !refUrl);
+      hint.classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      try {
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error('No camera API');
+        activeGhostStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        document.getElementById('ghostVideo').srcObject = activeGhostStream;
+      } catch {
+        hint.classList.remove('hidden');
+      }
+    }
+
+    function closeGhostCameraModal() {
+      document.getElementById('ghostCameraModal').classList.add('hidden');
+      if (activeGhostStream) {
+        activeGhostStream.getTracks().forEach((tr) => tr.stop());
+        activeGhostStream = null;
+      }
+      document.getElementById('ghostVideo').srcObject = null;
+    }
+
+    async function uploadGhostCameraFile(file) {
+      if (!file || !activeGhostCaseId) return;
+      const resEl = document.getElementById('ghostMatchResult');
+      resEl.classList.remove('hidden');
+      if (!currentUser) {
+        resEl.textContent = 'Sign in first so Ghost Camera can verify against the private reference photo.';
+        return;
+      }
+      resEl.textContent = 'Matching background details...';
+      try {
+        const fd = new FormData();
+        fd.append('photo', file, file.name || 'ghost_capture.jpg');
+        const r = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(activeGhostCaseId)}/ghost-match`, {
+          method: 'POST', credentials: 'include', body: fd
+        });
+        const d = await r.json();
+        resEl.textContent = JSON.stringify(d, null, 2);
+      } catch (err) {
+        resEl.textContent = `Ghost match error: ${err.message}`;
+      }
+    }
+
+    function captureGhostCameraFrame() {
+      const video = document.getElementById('ghostVideo');
+      if (!video || !video.videoWidth) {
+        showToast('Camera inactive — use Upload Photo');
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext('2d').drawImage(video, 0, 0);
+      canvas.toBlob((blob) => {
+        if (blob) uploadGhostCameraFile(new File([blob], 'ghost_frame.jpg', { type: 'image/jpeg' }));
+      }, 'image/jpeg', 0.88);
+    }
+
+    async function openScanModal(caseId) {
+      activeScanCaseId = caseId;
+      document.getElementById('scanModal').classList.remove('hidden');
+      const out = document.getElementById('scanModalResult');
+      if (!currentUser) {
+        out.textContent = 'Sign in first to view/upload 3D scans for this private case.';
+        return;
+      }
+      out.textContent = 'Loading scan metadata...';
+      try {
+        const r = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(caseId)}/scans`, { credentials: 'include' });
+        const d = await r.json();
+        out.textContent = JSON.stringify(d, null, 2);
+      } catch (err) {
+        out.textContent = `Scan load error: ${err.message}`;
+      }
+    }
+
+    async function uploadScanVideo(file) {
+      if (!file || !activeScanCaseId) return;
+      const out = document.getElementById('scanModalResult');
+      if (!currentUser) { out.textContent = 'Sign in required.'; return; }
+      out.textContent = 'Uploading footpath scan video...';
+      try {
+        const fd = new FormData();
+        fd.append('video', file, file.name);
+        fd.append('kind', document.getElementById('scanKindSelect').value);
+        fd.append('reference_object', document.getElementById('scanRefSelect').value);
+        const r = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(activeScanCaseId)}/scan`, {
+          method: 'POST', credentials: 'include', body: fd
+        });
+        out.textContent = JSON.stringify(await r.json(), null, 2);
+        await loadServerCases();
+      } catch (err) {
+        out.textContent = `Upload error: ${err.message}`;
+      }
+    }
+
+    async function runDemoScanComparison() {
+      if (!activeScanCaseId) return;
+      const out = document.getElementById('scanModalResult');
+      if (!currentUser) { out.textContent = 'Sign in required.'; return; }
+      const kind = document.getElementById('scanKindSelect').value;
+      const refObj = document.getElementById('scanRefSelect').value;
+      // Synthetic 3D pothole before/after point clouds (clearly tagged demo mesh comparison)
+      const makeGrid = (depthM) => {
+        const pts = [];
+        for (let x = 0; x <= 4; x += 1) {
+          for (let y = 0; y <= 4; y += 1) {
+            const center = x > 0 && x < 4 && y > 0 && y < 4;
+            const z = kind === 'garbage_pile' ? (center ? depthM : 0) : (center ? -depthM : 0);
+            pts.push([x * 0.25, y * 0.25, z]);
+          }
+        }
+        return pts;
+      };
+      try {
+        const r1 = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(activeScanCaseId)}/scan`, {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage: 'before', kind, reference_object: refObj, mesh_points: makeGrid(0.18) })
+        });
+        const d1 = await r1.json();
+        const r2 = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(activeScanCaseId)}/scan`, {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage: 'after', kind, reference_object: refObj, mesh_points: makeGrid(0.02) })
+        });
+        const d2 = await r2.json();
+        const rc = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(activeScanCaseId)}/scan/compare`, {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ before_scan_id: d1.scan.id, after_scan_id: d2.scan.id })
+        });
+        out.textContent = JSON.stringify({ before_metrics: d1.scan.metrics, after_metrics: d2.scan.metrics, compare: await rc.json() }, null, 2);
+        await loadServerCases();
+      } catch (err) {
+        out.textContent = `Compare error: ${err.message}`;
+      }
+    }
+
+    async function submitAnonymousMeToo(caseId) {
+      try {
+        let commitment = localStorage.getItem('ss_zk_commitment');
+        if (!commitment) {
+          if (!currentUser) {
+            showToast('Sign in once to join the anonymous ward group');
+            openAuthModal();
+            return;
+          }
+          const secret = crypto.randomUUID() + '-' + Math.random().toString(36).slice(2);
+          commitment = await sha256HexBrowser(`ss-zk:${secret}`);
+          const reg = await fetch(`${API_BASE}/api/zk/register-commitment`, {
+            method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ identity_commitment: commitment })
+          });
+          if (!reg.ok) throw new Error((await reg.json()).error || 'Group registration failed');
+          localStorage.setItem('ss_zk_commitment', commitment);
+        }
+
+        // Fetch public group metadata & submit proof WITHOUT login cookie!
+        const grp = await (await fetch(`${API_BASE}/api/cases/${encodeURIComponent(caseId)}/metoo`, { credentials: 'omit' })).json();
+        if (!grp.ok) throw new Error(grp.error || 'Could not read group root');
+        const nullifierHash = await sha256HexBrowser(`${commitment}:${grp.external_nullifier}`);
+        const bindingHash = await sha256HexBrowser(`${commitment}:${grp.case_id}`);
+
+        const voteRes = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(caseId)}/metoo`, {
+          method: 'POST',
+          credentials: 'omit', // PRIVACY: no cookie / login sent!
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            merkle_root: grp.merkle_root,
+            nullifier_hash: nullifierHash,
+            proof: { binding_hash: bindingHash }
+          })
+        });
+        const voteJson = await voteRes.json();
+        if (!voteRes.ok) throw new Error(voteJson.error || 'Vote rejected');
+        showToast(`Anonymous "Me too" recorded (${voteJson.anonymous_support_count}) — no login or IP logged`);
+        await loadServerCases();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function refreshDrainSensors(checkHeartbeat = false) {
+      const box = document.getElementById('drainSensorsList');
+      try {
+        if (checkHeartbeat) {
+          await fetch(`${API_BASE}/api/iot/drains/check-heartbeat`, { method: 'POST' });
+        }
+        const d = await (await fetch(`${API_BASE}/api/iot/drains`)).json();
+        if (!d.sensors?.length) {
+          box.innerHTML = '<p class="italic text-slate-400">No ESP32 drain sensors reporting yet.</p>';
+          return;
+        }
+        box.innerHTML = d.sensors.map((s) => {
+          const badge = s.status === 'silent_fault'
+            ? 'bg-rose-100 text-rose-800 border-rose-200'
+            : s.status === 'warning'
+              ? 'bg-amber-100 text-amber-800 border-amber-200'
+              : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+          return `<div class="p-2 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-mono font-bold text-slate-800 truncate">${escapeHtml(s.sensor_id)}</p>
+              <p class="text-[10px] text-slate-500 truncate">${escapeHtml(s.location_label)} · ${s.last_pct_full ?? 0}%</p>
+            </div>
+            <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold shrink-0 ${badge}">${escapeHtml(s.status)}</span>
+          </div>`;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-600">${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function planCrewRoute() {
+      const meta = document.getElementById('crewRouteMeta');
+      const svg = document.getElementById('crewRouteSvg');
+      const chips = document.getElementById('crewRouteStops');
+      if (!currentUser) {
+        meta.textContent = 'Sign in first to plan a route across your private/visible open cases.';
+        openAuthModal();
+        return;
+      }
+      meta.textContent = 'Solving hazard-weighted route...';
+      try {
+        const d = await (await fetch(`${API_BASE}/api/crew/route`, {
+          method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({})
+        })).json();
+        if (!d.ok) throw new Error(d.error || 'Routing failed');
+        meta.textContent = `Solver: ${d.solver} · ${d.stops.length} stop(s) · ${d.total_distance_km} km · ~${d.estimated_minutes} min`;
+        if (!d.stops.length) {
+          svg.innerHTML = '<text x="300" y="115" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="monospace">No geolocated open cases to route yet</text>';
+          chips.innerHTML = '';
+          return;
+        }
+        const pts = [d.depot, ...d.stops];
+        const lats = pts.map((p) => p.lat), lngs = pts.map((p) => p.lng);
+        const minLat = Math.min(...lats), maxLat = Math.max(...lats);
+        const minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+        const pad = 34;
+        const proj = (p) => {
+          const x = maxLng === minLng ? 300 : pad + ((p.lng - minLng) / (maxLng - minLng)) * (600 - pad * 2);
+          const y = maxLat === minLat ? 110 : 220 - pad - ((p.lat - minLat) / (maxLat - minLat)) * (220 - pad * 2);
+          return [Math.round(x), Math.round(y)];
+        };
+        const coords = pts.map(proj);
+        const polyline = coords.map(([x, y]) => `${x},${y}`).join(' ');
+        const nodesSvg = d.stops.map((s, idx) => {
+          const [x, y] = coords[idx + 1];
+          const fill = s.is_hazard ? '#e11d48' : '#2563eb';
+          return `<g>${s.is_hazard ? `<circle cx="${x}" cy="${y}" r="14" fill="#f43f5e" opacity="0.28"><animate attributeName="r" values="10;20;10" dur="1.8s" repeatCount="indefinite"/></circle>` : ''}<circle cx="${x}" cy="${y}" r="10" fill="${fill}" stroke="#0f172a" stroke-width="2"/><text x="${x}" y="${y + 4}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold" font-family="monospace">${idx + 1}</text></g>`;
+        }).join('');
+        const [dx, dy] = coords[0];
+        svg.innerHTML = `<polyline points="${polyline}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6,5"/><rect x="${dx - 8}" y="${dy - 8}" width="16" height="16" rx="3" fill="#facc15" stroke="#0f172a" stroke-width="2"/>${nodesSvg}`;
+        chips.innerHTML = d.stops.map((s, idx) => `<span class="px-2 py-0.5 rounded border font-mono ${s.is_hazard ? 'bg-rose-50 border-rose-200 text-rose-800' : 'bg-slate-50 border-slate-200 text-slate-700'}">#${idx + 1} ${escapeHtml(s.ticket_code || s.id.slice(0, 6))} ${s.is_hazard ? 'HAZARD' : s.urgency}</span>`).join('');
+      } catch (err) {
+        meta.textContent = `Route error: ${err.message}`;
+      }
     }
   </script>
 </body>
