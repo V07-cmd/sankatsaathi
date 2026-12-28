@@ -449,8 +449,17 @@
         </button>
       </nav>
 
-      <!-- Right Controls: Voice Guide + Mode Toggle -->
+      <!-- Right Controls: Auth + Voice Guide + Mode Toggle -->
       <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          id="authHeaderBtn"
+          onclick="openAuthModal()"
+          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition"
+          title="Sign in to save private cases on the server"
+        >
+          <span id="authHeaderLabel">Sign In</span>
+        </button>
         <button
           type="button"
           onclick="openTutorial(true)"
@@ -1043,6 +1052,46 @@
   </div>
   <!-- Top-layer non-blocking cursor-catching root snare overlay -->
   <canvas id="aparichitSnareCanvas" aria-hidden="true" class="fixed inset-0 w-full h-full pointer-events-none z-[42]"></canvas>
+
+  <!-- Auth Modal (Email/Password + Google OAuth when Supabase is configured) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h3 id="authModalTitle" class="text-base font-extrabold text-slate-900">Sign In</h3>
+          <p class="text-[11px] text-slate-500">Save private cases on the server (role: citizen by default)</p>
+        </div>
+        <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <form id="authForm" onsubmit="submitAuthForm(event)" class="p-5 space-y-3">
+        <div id="authSignedInBox" class="hidden space-y-3">
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+            <p class="font-extrabold" id="authUserName"></p>
+            <p id="authUserMeta" class="text-[11px] text-emerald-800 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Sign Out</button>
+        </div>
+        <div id="authFieldsBox" class="space-y-3">
+          <div id="authNameWrap" class="hidden">
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Name</label>
+            <input id="authNameInput" type="text" placeholder="Your name" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm ss-input" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Email</label>
+            <input id="authEmailInput" type="email" required placeholder="you@example.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm ss-input" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Password (min 8 chars)</label>
+            <input id="authPasswordInput" type="password" required minlength="8" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm ss-input" />
+          </div>
+          <p id="authErrorMsg" class="hidden text-xs font-semibold text-rose-600"></p>
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition">Sign In</button>
+          <a href="/api/auth/google" class="block w-full text-center py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">Continue with Google (requires Supabase)</a>
+          <button type="button" onclick="toggleAuthMode()" id="authSwitchBtn" class="w-full text-center text-xs font-semibold text-civic-700 hover:underline pt-1">Need an account? Register</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lift flex items-center gap-2 animate-in">
@@ -2656,9 +2705,9 @@ Concerned Citizen
     }
 
     const APARICHIT_ENTITIES = [
-      '/public/media/entities/entity_eyes.jpg',
-      '/public/media/entities/entity_glare.jpg',
-      '/public/media/entities/entity_static.jpg'
+      '/media/entities/entity_eyes.jpg',
+      '/media/entities/entity_glare.jpg',
+      '/media/entities/entity_static.jpg'
     ];
     let aparichitThemeAudio = null;
     let entityFlashTimer = null;
@@ -3352,7 +3401,7 @@ Concerned Citizen
     }
 
     function updateAmbientDrone(level) {
-      // Primary: real scary theme.mp3 pulled from Drive sankatsaathi/public/media/theme.mp3
+      // Primary: real scary theme.mp3 served from /media/theme.mp3 (public/)
       if (level <= 0 || ambientMuted) {
         if (aparichitThemeAudio) { try { aparichitThemeAudio.pause(); } catch {} }
         if (ambientGain && ambientCtx) ambientGain.gain.setTargetAtTime(0, ambientCtx.currentTime, 0.5);
@@ -3360,7 +3409,7 @@ Concerned Citizen
       }
       const themeVol = [0, 0.16, 0.36, 0.55][level] || 0;
       if (!aparichitThemeAudio) {
-        aparichitThemeAudio = new Audio('/public/media/theme.mp3');
+        aparichitThemeAudio = new Audio('/media/theme.mp3');
         aparichitThemeAudio.loop = true;
         aparichitThemeAudio.preload = 'auto';
       }
@@ -3886,7 +3935,7 @@ Concerned Citizen
           const ticketId = `SS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
           const createdAt = new Date().toISOString();
           ticket = {
-            ticket_id: ticketId, created_at: createdAt, status: 'Draft Ready', language_code: selectedLanguage,
+            ticket_id: ticketId, created_at: createdAt, status: 'drafted', is_simulated: true, language_code: selectedLanguage,
             location, raw_text: text, transcript, has_photo: Boolean(uploadedPhoto), photo_data_url: uploadedPhoto?.dataUrl || null, photo_hash: uploadedPhoto?.hash || null,
             department_id: dept.id,
             routed_authority: { id: dept.id, name: dept.name, short_name: dept.short_name, regional_name: dept.regional_names[selectedLanguage] || dept.name, sla_hours: dept.sla_hours, escalation_target: dept.escalation_target, helpline: dept.helpline, portal_hint: dept.portal_hint },
@@ -3896,6 +3945,32 @@ Concerned Citizen
             voice_confirmation: draftVoiceConfirmation(selectedLanguage, ticketId, dept),
             audio_base64: null, pipeline_meta: { mode: 'mock' }, escalation: null
           };
+        }
+        // Save report to real backend API when signed in (survives clearing browser!)
+        if (currentUser && window.location.protocol.startsWith('http')) {
+          try {
+            const rfd = new FormData();
+            rfd.append('description', [text, ticket.transcript].filter(Boolean).join('\n') || ticket.issue_summary);
+            rfd.append('location_label', location);
+            rfd.append('department', ticket.department_id);
+            rfd.append('category', ticket.category);
+            rfd.append('urgency', String(ticket.urgency || 'medium').toLowerCase());
+            rfd.append('language_code', selectedLanguage);
+            rfd.append('english_letter', ticket.english_letter || '');
+            rfd.append('regional_summary', ticket.regional_summary || '');
+            if (uploadedPhoto?.file) rfd.append('photo', uploadedPhoto.file, uploadedPhoto.name);
+            const sr = await fetch(`${API_BASE}/api/reports`, { method: 'POST', credentials: 'include', body: rfd });
+            if (sr.ok) {
+              const sd = await sr.json();
+              ticket.server_case_id = sd.case?.id;
+              ticket.ticket_id = sd.case?.ticket_code || ticket.ticket_id;
+              ticket.status = sd.case?.status || 'drafted';
+              ticket.due_at = sd.case?.due_at;
+              ticket.is_simulated = true;
+              ticket.events = sd.case?.events || [];
+              if (sd.photo?.url) ticket.photo_url = sd.photo.url;
+            }
+          } catch {}
         }
         tickets.unshift(ticket); saveTickets(); currentResultTicket = ticket; resultLetterTab = 'english';
         updateSafetyBanner(ticket.safety_alert || (ticket.raw_text + '\n' + (ticket.transcript || '')));
@@ -4077,8 +4152,8 @@ Concerned Citizen
       renderDeptRejectionStats();
       document.getElementById('kpiStrip').innerHTML = `
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-slate-400">Total Tickets</p><p class="text-2xl font-extrabold text-slate-900 mt-1">${tickets.length}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-emerald-600">Open / Draft</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${tickets.filter((t) => t.status === 'Submitted' || t.status === 'Draft Ready').length}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-rose-600">Escalated / Rejected</p><p class="text-2xl font-extrabold text-rose-700 mt-1">${tickets.filter((t) => t.status === 'Escalated' || t.status === 'Closure Rejected').length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-emerald-600">Drafted / Open</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${tickets.filter((t) => ['drafted', 'filed', 'acknowledged', 'claimed_fixed', 'reopened', 'Draft Ready'].includes(t.status)).length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-rose-600">Escalated / Rejected</p><p class="text-2xl font-extrabold text-rose-700 mt-1">${tickets.filter((t) => ['escalated', 'Escalated', 'Closure Rejected'].includes(t.status)).length}</p></div>
         <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-civic-600">Depts Routed</p><p class="text-2xl font-extrabold text-civic-900 mt-1">${new Set(tickets.map((t) => t.department_id)).size} <span class="text-xs text-slate-400">/ 4</span></p></div>`;
 
       document.querySelectorAll('.status-filter-btn').forEach((b) => {
@@ -4094,7 +4169,7 @@ Concerned Citizen
         return `<article class="bg-white rounded-2xl border ${isEsc ? 'border-rose-200' : 'border-slate-200'} shadow-card overflow-hidden">
           <div class="p-5 sm:p-6">
             <div class="flex flex-col lg:flex-row lg:items-start gap-4">
-              <div class="shrink-0">${t.photo_data_url ? `<img src="${t.photo_data_url}" class="w-16 h-16 rounded-xl object-cover border border-slate-200"/>` : `<div class="w-14 h-14 rounded-xl ${st.iconBg} border ${st.border} flex items-center justify-center">${st.svg}</div>`}</div>
+              <div class="shrink-0">${t.photo_data_url || t.photo_url ? `<img src="${escapeHtml(t.photo_data_url || t.photo_url)}" class="w-16 h-16 rounded-xl object-cover border border-slate-200"/>` : `<div class="w-14 h-14 rounded-xl ${st.iconBg} border ${st.border} flex items-center justify-center">${st.svg}</div>`}</div>
               <div class="flex-1 min-w-0 space-y-2">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-2">
@@ -4125,7 +4200,7 @@ Concerned Citizen
               ${!isEsc ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="simulateFakeClosure('${escapeHtml(t.ticket_id)}')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold">Test Fake Closure (Reused Photo)</button><button type="button" id="escBtn-${escapeHtml(t.ticket_id)}" onclick="simulateEscalation('${escapeHtml(t.ticket_id)}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Simulate ${auth.sla_hours}h No Response (Auto-Escalate)</button></div>` : `<span class="text-xs font-bold text-rose-700">${escapeHtml(t.status)} ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}</span>`}
             </div>
           </div>
-          ${p.letter ? `<div class="border-t border-slate-200 bg-slate-50 p-4"><div class="letter-pre bg-white border border-slate-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(t.english_letter)}</div></div>` : ''}
+          ${p.letter ? `<div class="border-t border-slate-200 bg-slate-50 p-4 space-y-3"><div class="letter-pre bg-white border border-slate-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(t.english_letter)}</div>${Array.isArray(t.events) && t.events.length ? `<div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Case Event History (${t.events.length})</p><ul class="space-y-1 text-[11px] font-mono text-slate-700">${t.events.map((ev) => `<li>• ${escapeHtml(ev.event_type)} ${ev.from_status || '∅'} → ${escapeHtml(ev.to_status || '∅')} (${escapeHtml(formatDateTime(ev.created_at))})</li>`).join('')}</ul></div>` : ''}</div>` : ''}
           ${isEsc && t.escalation && p.escalation ? `<div class="border-t border-rose-200 bg-rose-50 p-4 space-y-2.5"><div class="flex flex-wrap justify-between gap-2"><span class="text-xs font-extrabold text-rose-900">Auto-Escalation Notice → ${escapeHtml(t.escalation.escalation_target)}</span><div class="flex gap-1.5"><button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}','en')" class="px-2 py-1 rounded text-[11px] font-bold ${p.escLang!=='reg'?'bg-white text-rose-900':'text-rose-700'}">English</button><button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}','reg')" class="px-2 py-1 rounded text-[11px] font-bold ${p.escLang==='reg'?'bg-white text-rose-900':'text-rose-700'}">Regional</button><button type="button" onclick="copyText(tickets.find(x=>x.ticket_id==='${escapeHtml(t.ticket_id)}').escalation.escalation_letter,'Escalation notice copied')" class="px-2.5 py-1 rounded bg-rose-700 text-white text-[11px] font-bold">Copy</button></div></div><div class="letter-pre bg-white border border-rose-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(p.escLang === 'reg' ? t.escalation.regional_escalation_summary : t.escalation.escalation_letter)}</div></div>` : ''}
         </article>`;
       }).join('') : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm font-semibold text-slate-500">No tickets match the selected filters.</div>`;
@@ -4492,6 +4567,11 @@ Concerned Citizen
         } catch {}
       }
 
+      // ---------------------------------------------------------------------
+      // Teammate B: Auth & Server-Backed Cases (survives clearing browser!)
+      // ---------------------------------------------------------------------
+      syncAuthSession();
+
       // Close modals on Escape key or backdrop click; Ctrl+Shift+D toggles Dev Console
       document.addEventListener('keydown', (e) => {
         if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
@@ -4514,11 +4594,168 @@ Concerned Citizen
         if (e.target === e.currentTarget) closeTutorial(true);
       });
 
+      document.getElementById('authModal')?.addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeAuthModal();
+      });
+
       // First visit: launch Language Picker + Motion-Graphical Voice Guide
       if (!localStorage.getItem(TOUR_DONE_KEY)) {
         setTimeout(() => openTutorial(true), 250);
       }
     })();
+
+    let currentUser = null;
+    let authMode = 'login';
+
+    function updateAuthHeaderUI() {
+      const lbl = document.getElementById('authHeaderLabel');
+      const btn = document.getElementById('authHeaderBtn');
+      if (!lbl || !btn) return;
+      if (currentUser) {
+        lbl.textContent = `${currentUser.name} (${currentUser.role})`;
+        btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition';
+      } else {
+        lbl.textContent = 'Sign In';
+        btn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition';
+      }
+    }
+
+    function openAuthModal() {
+      document.getElementById('authModal').classList.remove('hidden');
+      document.getElementById('authErrorMsg').classList.add('hidden');
+      const signedIn = Boolean(currentUser);
+      document.getElementById('authSignedInBox').classList.toggle('hidden', !signedIn);
+      document.getElementById('authFieldsBox').classList.toggle('hidden', signedIn);
+      if (signedIn) {
+        document.getElementById('authModalTitle').textContent = 'Account';
+        document.getElementById('authUserName').textContent = currentUser.name;
+        document.getElementById('authUserMeta').textContent = `${currentUser.email} · role: ${currentUser.role}`;
+      } else {
+        document.getElementById('authModalTitle').textContent = authMode === 'register' ? 'Create Account' : 'Sign In';
+      }
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal')?.classList.add('hidden');
+    }
+
+    function toggleAuthMode() {
+      authMode = authMode === 'login' ? 'register' : 'login';
+      document.getElementById('authNameWrap').classList.toggle('hidden', authMode !== 'register');
+      document.getElementById('authModalTitle').textContent = authMode === 'register' ? 'Create Account' : 'Sign In';
+      document.getElementById('authSubmitBtn').textContent = authMode === 'register' ? 'Register (Citizen)' : 'Sign In';
+      document.getElementById('authSwitchBtn').textContent = authMode === 'register' ? 'Already have an account? Sign In' : 'Need an account? Register';
+      document.getElementById('authErrorMsg').classList.add('hidden');
+    }
+
+    async function submitAuthForm(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('authErrorMsg');
+      errEl.classList.add('hidden');
+      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const payload = {
+        email: document.getElementById('authEmailInput').value.trim(),
+        password: document.getElementById('authPasswordInput').value,
+        ...(authMode === 'register' ? { name: document.getElementById('authNameInput').value.trim() } : {})
+      };
+      try {
+        const r = await fetch(`${API_BASE}${endpoint}`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Authentication failed');
+        currentUser = d.user;
+        updateAuthHeaderUI();
+        closeAuthModal();
+        showToast(`Signed in as ${currentUser.name} (${currentUser.role})`);
+        await loadServerCases();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    async function handleLogout() {
+      try { await fetch(`${API_BASE}/api/auth/logout`, { method: 'POST', credentials: 'include' }); } catch {}
+      currentUser = null;
+      updateAuthHeaderUI();
+      closeAuthModal();
+      tickets = loadTickets();
+      updateTabBadges();
+      if (currentTab === 'tracker') renderTracker();
+      showToast('Signed out');
+    }
+
+    async function syncAuthSession() {
+      if (!window.location.protocol.startsWith('http')) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d?.user) {
+          currentUser = d.user;
+          updateAuthHeaderUI();
+          await loadServerCases();
+        }
+      } catch {}
+    }
+
+    async function loadServerCases() {
+      if (!currentUser) return;
+      try {
+        const r = await fetch(`${API_BASE}/api/cases`, { credentials: 'include' });
+        if (!r.ok) return;
+        const d = await r.json();
+        if (!Array.isArray(d.cases)) return;
+        tickets = d.cases.map((c) => {
+          const dept = getDept(c.department);
+          const firstPhoto = (c.evidence || [])[0] || null;
+          return {
+            server_case_id: c.id,
+            ticket_id: c.ticket_code || c.id,
+            created_at: c.created_at,
+            due_at: c.due_at,
+            status: c.status,
+            is_simulated: Boolean(c.is_simulated),
+            language_code: (c.reports || [])[0]?.language_code || 'en-IN',
+            location: c.location_label || 'Location not specified',
+            raw_text: (c.reports || [])[0]?.description || c.title,
+            transcript: '',
+            has_photo: Boolean(firstPhoto),
+            photo_data_url: null,
+            photo_url: firstPhoto ? firstPhoto.url : null,
+            photo_hash: firstPhoto?.sha256_hash || null,
+            department_id: c.department,
+            routed_authority: {
+              id: dept.id,
+              name: `${dept.name} (Simulated)`,
+              short_name: `${dept.short_name} (Simulated)`,
+              regional_name: dept.name,
+              sla_hours: c.sla_hours || dept.sla_hours,
+              escalation_target: c.escalation_target || `${dept.escalation_target} (Simulated)`,
+              helpline: dept.helpline,
+              portal_hint: dept.portal_hint
+            },
+            category: c.category,
+            urgency: String(c.urgency || 'medium').replace(/^./, (m) => m.toUpperCase()),
+            issue_summary: c.title,
+            english_letter: c.english_letter || '',
+            regional_summary: c.regional_summary || '',
+            voice_confirmation: `Case ${c.ticket_code} status is ${c.status}.`,
+            events: c.events || [],
+            replies: c.replies || [],
+            evidence: c.evidence || [],
+            pipeline_meta: { mode: 'server' },
+            escalation: c.status === 'escalated' ? { escalated_at: c.auto_escalated_at || c.updated_at, escalation_target: c.escalation_target, escalation_letter: c.english_letter || 'Escalated on server.', regional_escalation_summary: c.regional_summary || '' } : null
+          };
+        });
+        updateTabBadges();
+        if (currentTab === 'tracker') renderTracker();
+      } catch {}
+    }
   </script>
 </body>
 </html>
