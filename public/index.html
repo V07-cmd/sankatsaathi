@@ -449,8 +449,16 @@
         </button>
       </nav>
 
-      <!-- Right Controls: Auth + Voice Guide + Mode Toggle -->
+      <!-- Right Controls: Danger + Auth + Voice Guide + Mode Toggle -->
       <div class="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onclick="updateSafetyBanner({ is_electrical: true, message: 'Stay away. Call 112 (Emergency) or 1912 (Power Faults) immediately.' }); window.scrollTo({ top: 0, behavior: 'smooth' });"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-red-300 bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition"
+          title="Instant emergency safety warning (requires NO AI or API key)"
+        >
+          <span>⚠</span><span class="hidden sm:inline">112 Danger</span>
+        </button>
         <button
           type="button"
           id="authHeaderBtn"
@@ -829,6 +837,23 @@
 
       <div id="deptRejectionStats" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
 
+      <!-- Time Machine & Rule Replay Controls -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-extrabold text-slate-900">⏱️ Time Machine (7 days in 30s) &amp; Rule Replay</p>
+          <p id="timeMachineStatus" class="text-[11px] text-slate-500">Fake dept (simulated) runs on a virtual clock to test delays, transfers, or false "fixed" claims.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="tmBehaviorSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+            <option value="lies_fixed">Fake dept: Claims fixed (lies)</option>
+            <option value="transfers">Fake dept: Transfers case</option>
+            <option value="delays">Fake dept: Delays past SLA</option>
+          </select>
+          <button type="button" onclick="resetTimeMachine()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">Reset Clock</button>
+          <button type="button" onclick="runRuleReplayPreview()" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-800">Replay Rules</button>
+        </div>
+      </div>
+
       <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1090,6 +1115,17 @@
           <button type="button" onclick="toggleAuthMode()" id="authSwitchBtn" class="w-full text-center text-xs font-semibold text-civic-700 hover:underline pt-1">Need an account? Register</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- "Why did this happen?" & Rule Replay Modal -->
+  <div id="whyModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="whyModalTitle" class="text-base font-extrabold text-slate-900">Why did this happen?</h3>
+        <button type="button" onclick="document.getElementById('whyModal').classList.add('hidden')" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <pre id="whyModalBody" class="p-5 text-xs font-mono whitespace-pre-wrap break-words bg-slate-50 text-slate-800 max-h-96 overflow-y-auto"></pre>
     </div>
   </div>
 
@@ -4194,10 +4230,11 @@ Concerned Citizen
             <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
               <div class="flex flex-wrap gap-2">
                 <button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}','letter')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">${p.letter ? 'Hide Letter' : 'View Letter'}</button>
+                <button type="button" onclick="openWhyModal('${escapeHtml(t.server_case_id || t.ticket_id)}')" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 text-xs font-bold text-indigo-800 hover:bg-indigo-100">Why did this happen?</button>
                 ${isEsc ? `<button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}','escalation')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-bold text-rose-800">${p.escalation ? 'Hide Escalation' : 'View Escalation'}</button>` : ''}
                 <button type="button" data-voice-btn="${escapeHtml(t.ticket_id)}" data-default-label="Voice Note" onclick="playVoiceFromTicket('${escapeHtml(t.ticket_id)}',false)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"><span class="voice-label">Voice Note</span></button>
               </div>
-              ${!isEsc ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="simulateFakeClosure('${escapeHtml(t.ticket_id)}')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold">Test Fake Closure (Reused Photo)</button><button type="button" id="escBtn-${escapeHtml(t.ticket_id)}" onclick="simulateEscalation('${escapeHtml(t.ticket_id)}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Simulate ${auth.sla_hours}h No Response (Auto-Escalate)</button></div>` : `<span class="text-xs font-bold text-rose-700">${escapeHtml(t.status)} ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}</span>`}
+              ${!isEsc ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="simulateFakeClosure('${escapeHtml(t.ticket_id)}')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold">Test Fake Closure</button><button type="button" id="escBtn-${escapeHtml(t.ticket_id)}" onclick="runTimeMachineWeek('${escapeHtml(t.server_case_id || t.ticket_id)}')" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm">⏱️ Play 7d (30s)</button></div>` : `<span class="text-xs font-bold text-rose-700">${escapeHtml(t.status)} ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}</span>`}
             </div>
           </div>
           ${p.letter ? `<div class="border-t border-slate-200 bg-slate-50 p-4 space-y-3"><div class="letter-pre bg-white border border-slate-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(t.english_letter)}</div>${Array.isArray(t.events) && t.events.length ? `<div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Case Event History (${t.events.length})</p><ul class="space-y-1 text-[11px] font-mono text-slate-700">${t.events.map((ev) => `<li>• ${escapeHtml(ev.event_type)} ${ev.from_status || '∅'} → ${escapeHtml(ev.to_status || '∅')} (${escapeHtml(formatDateTime(ev.created_at))})</li>`).join('')}</ul></div>` : ''}</div>` : ''}
@@ -4701,6 +4738,101 @@ Concerned Citizen
           await loadServerCases();
         }
       } catch {}
+    }
+
+    async function resetTimeMachine() {
+      try {
+        await fetch(`${API_BASE}/api/timemachine/reset`, { method: 'POST', credentials: 'include' });
+      } catch {}
+      document.getElementById('timeMachineStatus').textContent = 'Clock reset to real time.';
+      showToast('Virtual clock reset');
+    }
+
+    let tmTimer = null;
+    async function runTimeMachineWeek(caseId) {
+      if (tmTimer) clearInterval(tmTimer);
+      const behavior = document.getElementById('tmBehaviorSelect')?.value || 'lies_fixed';
+      const statusEl = document.getElementById('timeMachineStatus');
+      if (!currentUser) {
+        statusEl.textContent = 'Sign in first to run the server-backed 7-day Time Machine.';
+        openAuthModal();
+        return;
+      }
+      let day = 0;
+      const stepOnce = async () => {
+        try {
+          const r = await fetch(`${API_BASE}/api/timemachine/step`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ case_id: caseId, behavior, day })
+          });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || 'Time machine step failed');
+          statusEl.textContent = `Day ${day}/7 · ${behavior} · action=${d.action} · status=${d.case.status} · clock=${d.clock.now.slice(0, 10)}`;
+          await loadServerCases();
+          day += 1;
+          if (day > 7) { clearInterval(tmTimer); tmTimer = null; showToast('7-day Time Machine replay finished'); }
+        } catch (err) {
+          clearInterval(tmTimer); tmTimer = null;
+          statusEl.textContent = `Time Machine error: ${err.message}`;
+        }
+      };
+      await stepOnce();
+      tmTimer = setInterval(stepOnce, 4200); // 7 steps × ~4.2s ≈ 30 seconds!
+    }
+
+    async function openWhyModal(caseId) {
+      const modal = document.getElementById('whyModal');
+      const body = document.getElementById('whyModalBody');
+      document.getElementById('whyModalTitle').textContent = 'Why did this happen?';
+      modal.classList.remove('hidden');
+      if (currentUser && window.location.protocol.startsWith('http')) {
+        try {
+          const r = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(caseId)}/why`, { credentials: 'include' });
+          if (r.ok) {
+            const d = await r.json();
+            body.textContent = JSON.stringify(d, null, 2);
+            return;
+          }
+        } catch {}
+      }
+      const local = tickets.find((t) => t.ticket_id === caseId || t.server_case_id === caseId);
+      body.textContent = JSON.stringify({
+        ticket_id: local?.ticket_id || caseId,
+        rule_version: local?.rule_version || '2.0.0',
+        rule_source: local?.rule_source || 'routing_rules.json',
+        ai_suggestion: local?.ai_suggestion || null,
+        code_decision: local?.code_decision || { department: local?.department_id, status: local?.status, sla_hours: local?.routed_authority?.sla_hours },
+        note: 'Sign in for verified hash-chain audit status.'
+      }, null, 2);
+    }
+
+    async function runRuleReplayPreview() {
+      const modal = document.getElementById('whyModal');
+      const body = document.getElementById('whyModalBody');
+      document.getElementById('whyModalTitle').textContent = 'Rule Replay Preview (Before Switching)';
+      modal.classList.remove('hidden');
+      if (!currentUser) {
+        body.textContent = 'Sign in first to replay your saved server cases against a proposed rule change.';
+        return;
+      }
+      try {
+        const r = await fetch(`${API_BASE}/api/rules/replay`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            rule_version: '2.1.0-preview',
+            sla_overrides: { municipal: 48, pwd: 72 },
+            extra_hazard_keywords: ['manhole', 'exposed cable', 'crater']
+          })
+        });
+        const d = await r.json();
+        body.textContent = JSON.stringify(d, null, 2);
+      } catch (err) {
+        body.textContent = `Replay error: ${err.message}`;
+      }
     }
 
     async function loadServerCases() {

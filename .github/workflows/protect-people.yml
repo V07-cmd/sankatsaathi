@@ -1,0 +1,23 @@
+name: Protect People Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, parivx-as-you-wish]
+
+jobs:
+  safety-privacy-reliability:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - name: Multilingual danger detection & cross-user privacy tests
+        run: node tests/verify_protect_people.js
+      - name: Teammate B security, auth, roles, EXIF stripping & state machine tests
+        run: node tests/verify_teammate_b.js
+      - name: Full reliability proofs (200-race merge, crash-safe escalation, time machine, injection, tamper, AI outage, rule replay)
+        run: node tests/verify_reliability.js

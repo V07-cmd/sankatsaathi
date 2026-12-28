@@ -292,3 +292,172 @@ where is_hazard = true
 -- insert into storage.buckets (id, name, public)
 -- values ('case-evidence', 'case-evidence', false)
 -- on conflict (id) do nothing;
+
+-- ===========================================================================
+-- Reliability Extensions (Race-Proof Merge, Crash-Safe Jobs, Hash Chain)
+-- ===========================================================================
+
+-- 8. Tamper-evident hash chain columns on case_events + daily fingerprints
+alter table case_events
+  add column if not exists prev_hash text not null default 'GENESIS',
+  add column if not exists event_hash text;
+
+create table if not exists daily_fingerprints (
+  day date primary key,
+  latest_event_id bigint not null,
+  chain_head_hash text not null,
+  event_count integer not null,
+  published_at timestamptz not null default now()
+);
+
+alter table daily_fingerprints enable row level security;
+create policy "fingerprints_public_read" on daily_fingerprints
+  for select using (true);
+
+create or replace function compute_case_event_hash()
+returns trigger
+language plpgsql
+as $$
+declare
+  v_prev_hash text;
+begin
+  perform pg_advisory_xact_lock(hashtext('case_events_chain_lock'));
+  select coalesce(event_hash, 'GENESIS') into v_prev_hash
+  from public.case_events
+  order by id desc
+  limit 1;
+
+  new.prev_hash := coalesce(v_prev_hash, 'GENESIS');
+  new.event_hash := encode(
+    digest(
+      new.prev_hash || '|' ||
+      coalesce(new.case_id::text, '') || '|' ||
+      coalesce(new.event_type, '') || '|' ||
+      coalesce(new.from_status, '') || '|' ||
+      coalesce(new.to_status, '') || '|' ||
+      coalesce(new.details::text, '{}') || '|' ||
+      coalesce(new.created_at::text, ''),
+      'sha256'
+    ),
+    'hex'
+  );
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_case_event_hash on case_events;
+create trigger trg_case_event_hash
+  before insert on case_events
+  for each row execute function compute_case_event_hash();
+
+-- 9. Race-proof merging: advisory lock by category + PostGIS ST_DWithin search
+create or replace function merge_or_create_case(
+  p_owner_id uuid,
+  p_category text,
+  p_department text,
+  p_title text,
+  p_description text,
+  p_lat double precision,
+  p_lng double precision,
+  p_radius_m double precision default 250,
+  p_is_hazard boolean default false,
+  p_sla_hours integer default 72,
+  p_location_label text default '',
+  p_area_key text default '',
+  p_photo_path text default null,
+  p_photo_hash text default null
+)
+returns table (
+  out_case_id uuid,
+  out_report_id uuid,
+  out_attached boolean
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_case_id uuid;
+  v_report_id uuid;
+  v_attached boolean := false;
+  v_point geography(point, 4326);
+begin
+  -- Serialize concurrent reports for the same category + department inside one transaction
+  perform pg_advisory_xact_lock(hashtext(lower(coalesce(p_category, '') || '|' || coalesce(p_department, ''))));
+
+  if p_lat is not null and p_lng is not null then
+    v_point := ST_SetSRID(ST_MakePoint(p_lng, p_lat), 4326)::geography;
+    select c.id into v_case_id
+    from public.cases c
+    where c.department = p_department
+      and lower(c.category) = lower(p_category)
+      and c.status <> 'verified_fixed'
+      and c.location is not null
+      and ST_DWithin(c.location, v_point, p_radius_m)
+    order by c.created_at asc
+    limit 1;
+  end if;
+
+  if v_case_id is null then
+    insert into public.cases (
+      owner_id, title, category, department, status, is_hazard,
+      location, location_label, area_key, sla_hours, due_at
+    )
+    values (
+      p_owner_id, p_title, p_category, p_department, 'drafted', p_is_hazard,
+      v_point, p_location_label, p_area_key, p_sla_hours,
+      now() + make_interval(hours => greatest(1, p_sla_hours))
+    )
+    returning id into v_case_id;
+
+    insert into public.case_events (case_id, actor_id, event_type, from_status, to_status, details)
+    values (v_case_id, p_owner_id, 'case_created', null, 'drafted', jsonb_build_object('atomic_merge', true));
+  else
+    v_attached := true;
+  end if;
+
+  insert into public.reports (case_id, user_id, description, photo_path, photo_hash)
+  values (v_case_id, p_owner_id, p_description, p_photo_path, p_photo_hash)
+  returning id into v_report_id;
+
+  insert into public.case_events (case_id, actor_id, event_type, details)
+  values (
+    v_case_id,
+    p_owner_id,
+    case when v_attached then 'report_attached' else 'report_created' end,
+    jsonb_build_object('report_id', v_report_id)
+  );
+
+  return query select v_case_id, v_report_id, v_attached;
+end;
+$$;
+
+-- 10. Crash-safe durable escalation job table (works alongside pg-boss)
+create table if not exists escalation_jobs (
+  id uuid primary key default gen_random_uuid(),
+  case_id uuid not null references cases(id) on delete cascade,
+  idempotency_key text not null unique,
+  status text not null default 'queued'
+    check (status in ('queued', 'in_flight', 'completed', 'failed')),
+  attempts integer not null default 0,
+  lease_until timestamptz,
+  last_error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table escalation_jobs enable row level security;
+create policy "escalation_jobs_admin_only" on escalation_jobs
+  for select using (current_user_role() = 'admin');
+
+-- Idempotency key on email_outbox so crash recovery never sends twice
+alter table email_outbox
+  add column if not exists idempotency_key text unique;
+
+-- 11. Decision trace for "Why did this happen?" and rule replay
+alter table cases
+  add column if not exists rule_version text default '2.0.0',
+  add column if not exists rule_source text default 'routing_rules.json',
+  add column if not exists ai_suggestion jsonb,
+  add column if not exists code_decision jsonb;
+

@@ -68,6 +68,9 @@ async function reqJson(urlPath, { method = 'GET', token = null, body = null } = 
     ...process.env,
     PORT: String(PORT),
     STORE_PATH: TMP_STORE,
+    OUTBOX_PATH: path.join(os.tmpdir(), `ss_verify_outbox_${Date.now()}.json`),
+    FINGERPRINTS_PATH: path.join(os.tmpdir(), `ss_verify_fp_${Date.now()}.json`),
+    SARVAM_API_KEY: '', // Deterministic offline test mode
     BOOTSTRAP_ADMIN_EMAIL: 'admin@example.com',
     BOOTSTRAP_ADMIN_PASSWORD: 'AdminTestPassword!9',
     TEST_EMAIL_ALLOWLIST: 'escalations@example.com',

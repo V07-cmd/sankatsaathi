@@ -11,8 +11,9 @@ const { geocodePlace, fetchNearbyAuthorityOffices, fetchRealNicDirectory } = req
 const { bootstrapAdminIfConfigured } = require('./lib/auth');
 const { createRateLimiter } = require('./lib/rate_limit');
 const { startEscalationScheduler } = require('./lib/scheduler');
-const { isSupabaseConfigured } = require('./lib/db');
-const { createTeammateBRouter } = require('./routes/teammate_b');
+const { isSupabaseConfigured, loadStore, saveStore } = require('./lib/db');
+const { savePendingVoiceNote } = require('./lib/outage_queue');
+const { createTeammateBRouter, detectHazard } = require('./routes/teammate_b');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -71,7 +72,7 @@ app.use((_req, res, next) => {
 app.use(cors());
 app.use(express.json({ limit: '4mb' }));
 app.use(express.urlencoded({ extended: true, limit: '4mb' }));
-app.use('/api', createRateLimiter({ windowMs: 60 * 1000, max: 180, name: 'api' }));
+app.use('/api', createRateLimiter({ windowMs: 60 * 1000, max: Number(process.env.API_RATE_LIMIT_MAX) || 180, name: 'api' }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 const upload = multer({
@@ -905,8 +906,6 @@ app.post(
   ]),
   async (req, res) => {
     try {
-      ensureApiKey();
-
       const audioFile = req.files?.audio?.[0] || null;
       const photoFile = req.files?.photo?.[0] || null;
       const rawText = (req.body.text || '').trim();
@@ -921,106 +920,145 @@ app.post(
         });
       }
 
-      // Step 1: Voice → Text / Translation (Sarvam Saaras STT across 23 languages)
+      // Immediate zero-AI danger check (ALWAYS runs first, even during complete AI outage!)
+      const preHazard = detectHazard(rawText);
+
+      // Step 1: Voice → Text / Translation (or save voice note safely during AI outage!)
       let sttTranscript = '';
       let detectedLanguage = null;
+      let pendingVoice = null;
+      let aiOutage = !hasApiKey();
       if (audioFile) {
-        const sttResult = await callSarvamSTT(audioFile, location, languageCode);
-        sttTranscript = sttResult.transcript;
-        detectedLanguage = sttResult.detected_language_code;
+        if (hasApiKey()) {
+          try {
+            const sttResult = await callSarvamSTT(audioFile, location, languageCode);
+            sttTranscript = sttResult.transcript;
+            detectedLanguage = sttResult.detected_language_code;
+          } catch {
+            aiOutage = true;
+          }
+        }
+        if (aiOutage && !sttTranscript) {
+          pendingVoice = savePendingVoiceNote(audioFile, {
+            language_code: languageCode,
+            location_label: location,
+            outage_reason: hasApiKey() ? 'stt_error' : 'missing_api_key'
+          });
+          const store = loadStore();
+          if (!Array.isArray(store.pending_voice_notes)) store.pending_voice_notes = [];
+          store.pending_voice_notes.push(pendingVoice);
+          saveStore(store);
+        }
       }
 
       const combinedComplaint = [rawText, sttTranscript].filter(Boolean).join('\n').trim();
-      if (!combinedComplaint) {
+      if (!combinedComplaint && !pendingVoice) {
         return res.status(422).json({
           error: 'Could not extract any complaint text from the recording. Please try speaking clearly or typing the issue.'
         });
       }
 
-      // Step 2: Classify, route & draft formal complaint (Sarvam LLM)
+      const effectiveText = combinedComplaint || 'Voice note queued for transcription (AI outage).';
+      const hazard = detectHazard(effectiveText) || preHazard;
       const ticketId = generateTicketId();
       const createdAt = new Date().toISOString();
-      const readableDate = new Date(createdAt).toLocaleString('en-IN', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-        timeZone: 'Asia/Kolkata'
-      });
-
       const voiceLangMeta = langMeta.bulbul_tts ? langMeta : getLanguageMeta(langMeta.tts_fallback_lang || 'hi-IN');
 
-      const systemPrompt = [
-        'You are SankatSaathi, an expert Indian civic and utility complaint routing agent.',
-        'You MUST route every complaint to the single most accurate government department from the provided routing matrix (do NOT default blindly to Municipality).',
-        'Return STRICT JSON ONLY — no markdown fences, no commentary, no extra keys.',
-        '',
-        'Routing matrix:',
-        JSON.stringify(buildCompactRoutingContext(), null, 2),
-        '',
-        'Required JSON schema:',
-        '{',
-        '  "department_id": "municipal" | "electricity" | "pwd" | "traffic",',
-        '  "category": "Short 3-5 word issue category (e.g., Hanging Live Wire Hazard)",',
-        '  "urgency": "High" | "Medium" | "Low",',
-        '  "urgency_reason": "One concise sentence explaining safety/public impact",',
-        '  "issue_summary": "Clean 1-2 sentence English summary of the problem",',
-        '  "english_letter": "Complete, submission-ready formal complaint letter addressed to the exact department with Date, Ticket Ref, Subject, Location, factual details, photo-evidence mention if attached, requested action within SLA, and polite sign-off.",',
-        `  "regional_summary": "Clear, reassuring 3-4 sentence summary written in ${langMeta.name} (${langMeta.script} script) stating the complaint draft is READY to submit (do NOT claim it was already sent or received by the authority), the target authority, typical SLA hours, and escalation path.",`,
-        `  "voice_confirmation": "Exactly 1 warm, natural spoken sentence in ${voiceLangMeta.name} (${voiceLangMeta.script} script) confirming a draft for ticket ${ticketId} is ready for submission to the authority (do NOT say it was already sent or received)."`,
-        '}'
-      ].join('\n');
+      // Survives AI outage: deterministic keyword fallback when API key missing or LLM fails!
+      const fallbackClassification = classifyByKeywords(effectiveText);
+      let llmResult = null;
+      let aiOutageReason = aiOutage ? (hasApiKey() ? 'ai_error' : 'missing_api_key') : null;
 
-      const userPrompt = [
-        `Ticket ID: ${ticketId}`,
-        `Date (IST): ${readableDate}`,
-        `Location: ${location}`,
-        `User Preferred Language: ${langMeta.name} (${languageCode})`,
-        `Photo Evidence Attached: ${photoFile ? 'Yes (citizen uploaded site photo)' : 'No'}`,
-        `Voice Transcript Present: ${sttTranscript ? 'Yes' : 'No'}`,
-        '',
-        'Citizen Complaint:',
-        combinedComplaint
-      ].join('\n');
+      if (!aiOutage && combinedComplaint) {
+        try {
+          const readableDate = new Date(createdAt).toLocaleString('en-IN', {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+            timeZone: 'Asia/Kolkata'
+          });
+          const systemPrompt = [
+            'You are SankatSaathi, an expert Indian civic and utility complaint routing agent.',
+            'You MUST route every complaint to the single most accurate government department from the provided routing matrix (do NOT default blindly to Municipality).',
+            'Return STRICT JSON ONLY — no markdown fences, no commentary, no extra keys.',
+            '',
+            'Routing matrix:',
+            JSON.stringify(buildCompactRoutingContext(), null, 2),
+            '',
+            'Required JSON schema:',
+            '{',
+            '  "department_id": "municipal" | "electricity" | "pwd" | "traffic",',
+            '  "category": "Short 3-5 word issue category (e.g., Hanging Live Wire Hazard)",',
+            '  "urgency": "High" | "Medium" | "Low",',
+            '  "urgency_reason": "One concise sentence explaining safety/public impact",',
+            '  "issue_summary": "Clean 1-2 sentence English summary of the problem",',
+            '  "english_letter": "Complete, submission-ready formal complaint letter addressed to the exact department with Date, Ticket Ref, Subject, Location, factual details, photo-evidence mention if attached, requested action within SLA, and polite sign-off.",',
+            `  "regional_summary": "Clear, reassuring 3-4 sentence summary written in ${langMeta.name} (${langMeta.script} script) stating the complaint draft is READY to submit (do NOT claim it was already sent or received by the authority), the target authority, typical SLA hours, and escalation path.",`,
+            `  "voice_confirmation": "Exactly 1 warm, natural spoken sentence in ${voiceLangMeta.name} (${voiceLangMeta.script} script) confirming a draft for ticket ${ticketId} is ready for submission to the authority (do NOT say it was already sent or received)."`,
+            '}'
+          ].join('\n');
+          const userPrompt = [
+            `Ticket ID: ${ticketId}`,
+            `Date (IST): ${readableDate}`,
+            `Location: ${location}`,
+            `User Preferred Language: ${langMeta.name} (${languageCode})`,
+            `Photo Evidence Attached: ${photoFile ? 'Yes (citizen uploaded site photo)' : 'No'}`,
+            `Voice Transcript Present: ${sttTranscript ? 'Yes' : 'No'}`,
+            '',
+            'Citizen Complaint:',
+            combinedComplaint
+          ].join('\n');
+          llmResult = await callSarvamLLM([
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ]);
+        } catch (llmErr) {
+          aiOutage = true;
+          aiOutageReason = llmErr.message || 'llm_error';
+        }
+      }
 
-      const llmResult = await callSarvamLLM([
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
-      ]);
-
-      // Authoritative enrichment from routing_rules.json (never trust LLM for SLAs)
-      const fallbackClassification = classifyByKeywords(combinedComplaint);
-      const matchedDept = departmentById.get(llmResult.department_id) || fallbackClassification.department;
-      const urgency = normalizeUrgency(llmResult.urgency, matchedDept, combinedComplaint);
-
+      // Authoritative enrichment from routing_rules.json (never trust LLM for SLAs or safety)
+      const matchedDept = (llmResult && departmentById.get(llmResult.department_id)) || fallbackClassification.department;
+      const urgency = normalizeUrgency(llmResult?.urgency, matchedDept, effectiveText);
       const voiceConfirmation =
-        (llmResult.voice_confirmation || '').trim() ||
-        `Your complaint draft ${ticketId} is ready to submit to ${matchedDept.short_name}. Typical SLA is ${matchedDept.sla_hours} hours.`;
+        (llmResult?.voice_confirmation || '').trim() ||
+        `Your complaint draft ${ticketId} is ready for ${matchedDept.short_name}. Typical SLA is ${matchedDept.sla_hours} hours.`;
 
-      // Step 3: Spoken confirmation (Sarvam Bulbul v3 TTS)
-      const ttsResult = await callSarvamTTS(voiceConfirmation, voiceLangMeta.code, speaker);
-
-      const isElectricalHazard = /\b(spark|sparking|fire|smoke|live wire|hanging wire|snapped wire|bare wire|shock|electrocution|short circuit|transformer|fallen pole)\b/i.test(combinedComplaint)
-        || /(चिंगारी|नंगी तार|आग|स्पार्क|খোলা তার|আগুন)/.test(combinedComplaint);
-      const isEmergencyHazard = isElectricalHazard
-        || /\b(sinkhole|cave-in|bridge crack|collapsed|ambulance|emergency lane|accident)\b/i.test(combinedComplaint);
+      const ttsResult = (!aiOutage && hasApiKey())
+        ? await callSarvamTTS(voiceConfirmation, voiceLangMeta.code, speaker)
+        : { audio_base64: null, tts_fallback: true, language_code_used: voiceLangMeta.code };
 
       return res.json({
         ticket_id: ticketId,
         created_at: createdAt,
-        status: 'drafted',
+        status: pendingVoice && !combinedComplaint ? 'pending_transcription' : 'drafted',
         is_simulated: true,
+        routing_source: llmResult ? 'ai_validated_by_rules' : 'keyword_fallback',
+        ai_outage: aiOutage,
+        ai_outage_reason: aiOutageReason,
+        ai_outage_saved: Boolean(pendingVoice),
+        pending_voice: pendingVoice,
+        rule_version: routingRules.version || '2.0.0',
+        rule_source: 'routing_rules.json',
+        ai_suggestion: llmResult ? { department_id: llmResult.department_id, category: llmResult.category, urgency: llmResult.urgency } : null,
+        code_decision: {
+          department_id: matchedDept.id,
+          sla_hours: matchedDept.sla_hours,
+          urgency,
+          is_hazard: Boolean(hazard),
+          routing_source: llmResult ? 'ai_validated_by_rules' : 'keyword_fallback'
+        },
         language_code: languageCode,
         detected_language_code: detectedLanguage,
         location,
         raw_text: rawText,
         transcript: sttTranscript,
         has_photo: Boolean(photoFile),
-        safety_alert: isEmergencyHazard ? {
+        safety_alert: hazard ? {
           level: 'critical',
-          is_electrical: isElectricalHazard,
-          message: isElectricalHazard
-            ? 'Stay away. Call 112 (Emergency) or 1912 (Power Faults) immediately.'
-            : 'Stay clear of the hazard. Call 112 (Emergency) immediately.',
-          helplines: isElectricalHazard ? ['112', '1912'] : ['112']
+          is_electrical: hazard.is_electrical,
+          message: hazard.message,
+          helplines: hazard.helplines
         } : null,
         department_id: matchedDept.id,
         routed_authority: {
@@ -1035,23 +1073,23 @@ app.post(
           portal_hint: matchedDept.portal_hint,
           accent: matchedDept.accent
         },
-        category: (llmResult.category || 'Civic Infrastructure Issue').trim(),
+        category: (llmResult?.category || matchedDept.short_name || 'Civic Infrastructure Issue').trim(),
         urgency,
-        urgency_reason: (llmResult.urgency_reason || 'Reported by citizen for timely resolution.').trim(),
-        issue_summary: (llmResult.issue_summary || combinedComplaint.slice(0, 180)).trim(),
-        english_letter: (llmResult.english_letter || '').trim(),
-        regional_summary: (llmResult.regional_summary || voiceConfirmation).trim(),
+        urgency_reason: (llmResult?.urgency_reason || (hazard ? hazard.message : 'Reported by citizen for timely resolution.')).trim(),
+        issue_summary: (llmResult?.issue_summary || effectiveText.slice(0, 180)).trim(),
+        english_letter: (llmResult?.english_letter || `Ticket: ${ticketId}\nTo: ${matchedDept.name}\nLocation: ${location}\n\nComplaint (keyword fallback during AI outage):\n${effectiveText}\n\nTypical SLA: ${matchedDept.sla_hours} hours.`).trim(),
+        regional_summary: (llmResult?.regional_summary || voiceConfirmation).trim(),
         voice_confirmation: voiceConfirmation,
         audio_base64: ttsResult.audio_base64,
         audio_mime: ttsResult.audio_mime || 'audio/wav',
         tts_fallback: ttsResult.tts_fallback,
         tts_language_used: ttsResult.language_code_used,
         pipeline_meta: {
-          mode: 'live',
-          stt_used: Boolean(audioFile),
-          stt_model: audioFile ? SARVAM_STT_MODEL : null,
-          llm_model: SARVAM_LLM_MODEL,
-          tts_model: SARVAM_TTS_MODEL,
+          mode: aiOutage ? 'keyword_fallback' : 'live',
+          stt_used: Boolean(audioFile && sttTranscript),
+          stt_model: audioFile && sttTranscript ? SARVAM_STT_MODEL : null,
+          llm_model: llmResult ? SARVAM_LLM_MODEL : null,
+          tts_model: !aiOutage ? SARVAM_TTS_MODEL : null,
           tts_speaker: speaker
         }
       });
@@ -1456,8 +1494,15 @@ app.post('/api/aparichit/awaken', async (req, res) => {
   }
 });
 
-// Mount Teammate B APIs (Auth, Roles, Cases, Reports, Replies, Evidence, Hazards, Admin)
-app.use('/api', createTeammateBRouter({ routingRules, departmentById, classifyByKeywords }));
+// Mount Teammate B APIs (Auth, Roles, Cases, Reports, Replies, Evidence, Hazards, Time Machine, Audit, Replay)
+app.use('/api', createTeammateBRouter({
+  routingRules,
+  departmentById,
+  classifyByKeywords,
+  callReplyModel: hasApiKey()
+    ? (messages) => callSarvamChatText(messages, { temperature: 0, maxTokens: 16 }).then((r) => r.text)
+    : null
+}));
 
 // JSON 404 for unknown API paths (never return HTML for /api/*)
 app.use('/api', (_req, res) => {
