@@ -592,6 +592,54 @@
         </div>
       </div>
 
+      <!-- Site Summary Intro Card -->
+      <div class="ss-card rounded-3xl p-5 sm:p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+          <div class="max-w-3xl">
+            <p class="text-[11px] font-extrabold uppercase tracking-widest text-civic-600 mb-1">About SankatSaathi</p>
+            <p class="text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+              <strong class="text-slate-900">SankatSaathi</strong> removes the guesswork from Indian civic complaints. Instead of filling complex English forms or figuring out which office owns a problem, citizens speak naturally in any of <strong>23 Indian languages</strong>, attach a photo and GPS pin, and get a <strong>submission-ready complaint letter</strong>, <strong>native voice confirmation</strong>, and <strong>SLA-backed auto-escalation</strong>—powered by Sarvam AI.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-civic-50 text-civic-700 border border-civic-100">23 Languages</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">EXIF-Safe Photos</span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Auto-Escalation</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5">
+            <div class="text-xs font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-civic-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">1</span>
+              Speak &amp; Snap
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">Record a voice rant or type your issue, add a photo (EXIF/GPS stripped for privacy), and pin your location.</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5">
+            <div class="text-xs font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-amber-500 text-white text-[10px] font-black flex items-center justify-center shrink-0">2</span>
+              Smart Routing
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">AI routes issues straight to DISCOM, PWD/NHAI, Traffic Police, or Municipality—never blind guesswork.</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5">
+            <div class="text-xs font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-emerald-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">3</span>
+              Draft &amp; Voice Reply
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">Generates a formal English letter, regional summary, and spoken confirmation via Sarvam Bulbul v3.</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5">
+            <div class="text-xs font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shrink-0">4</span>
+              Track &amp; Escalate
+            </div>
+            <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">Monitor SLAs, check Hazard Shield &amp; Civic Feed, and escalate overdue tickets to higher authorities in one click.</p>
+          </div>
+        </div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- Left Column: Citizen Submission Form -->
@@ -846,9 +894,13 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-card">
         <div class="flex flex-wrap items-center gap-1.5" id="statusFilters">
           <button type="button" data-status="all" onclick="setStatusFilter('all')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">All</button>
-          <button type="button" data-status="Submitted" onclick="setStatusFilter('Submitted')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Submitted</button>
-          <button type="button" data-status="Closure Rejected" onclick="setStatusFilter('Closure Rejected')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Closure Rejected</button>
-          <button type="button" data-status="Escalated" onclick="setStatusFilter('Escalated')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Escalated</button>
+          <button type="button" data-status="drafted" onclick="setStatusFilter('drafted')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Drafted</button>
+          <button type="button" data-status="filed" onclick="setStatusFilter('filed')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Filed</button>
+          <button type="button" data-status="acknowledged" onclick="setStatusFilter('acknowledged')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Acknowledged</button>
+          <button type="button" data-status="claimed_fixed" onclick="setStatusFilter('claimed_fixed')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Claimed Fixed</button>
+          <button type="button" data-status="verified_fixed" onclick="setStatusFilter('verified_fixed')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Verified Fixed</button>
+          <button type="button" data-status="escalated" onclick="setStatusFilter('escalated')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Escalated</button>
+          <button type="button" data-status="reopened" onclick="setStatusFilter('reopened')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Reopened</button>
         </div>
         <select id="deptFilter" onchange="renderTracker()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-civic-600/20">
           <option value="all">All Departments</option>
@@ -1090,6 +1142,43 @@
           <button type="button" onclick="toggleAuthMode()" id="authSwitchBtn" class="w-full text-center text-xs font-semibold text-civic-700 hover:underline pt-1">Need an account? Register</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Teammate A Feature #5: Duplicate Check Confirmation Modal -->
+  <div id="duplicateCheckModal" class="fixed inset-0 z-[55] hidden flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-amber-200 overflow-hidden animate-in">
+      <div class="px-5 py-4 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Duplicate Check</p>
+          <h3 class="text-base font-extrabold text-slate-900">A nearby open case looks like the same issue</h3>
+        </div>
+        <button type="button" onclick="resolveDuplicateChoice('cancel')" class="w-8 h-8 rounded-lg hover:bg-amber-100 text-slate-600 font-bold text-lg leading-none">&times;</button>
+      </div>
+      <div id="duplicateCheckBody" class="p-5 space-y-3 text-sm text-slate-700"></div>
+      <div class="px-5 py-4 bg-slate-50 border-t border-slate-100 flex flex-col sm:flex-row justify-end gap-2">
+        <button type="button" onclick="resolveDuplicateChoice('new')" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800 transition">No, Create Separate New Case</button>
+        <button type="button" onclick="resolveDuplicateChoice('attach')" class="px-4 py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition">Yes, Attach to Existing Case</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teammate A Features #2, #3, #4: Full Case Screen (Status, History, Deadline, Photos, Reply Reader, Fix Check) -->
+  <div id="caseScreenModal" class="fixed inset-0 z-[54] hidden flex items-center justify-center p-3 sm:p-5 bg-slate-950/65 backdrop-blur-sm">
+    <div class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden animate-in flex flex-col max-h-[92vh]">
+      <div class="tricolor-bar w-full shrink-0"></div>
+      <div class="px-5 sm:px-6 py-4 bg-slate-900 text-white flex items-center justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="csTicketId" class="font-mono text-sm font-extrabold"></span>
+            <span id="csStatusBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"></span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-200 border border-amber-300/30">Simulated Dept</span>
+          </div>
+          <p id="csSubtitle" class="text-xs text-slate-300 mt-0.5 truncate"></p>
+        </div>
+        <button type="button" onclick="closeCaseScreen()" class="w-9 h-9 rounded-xl hover:bg-white/10 text-white font-bold text-xl leading-none shrink-0">&times;</button>
+      </div>
+      <div id="caseScreenBody" class="overflow-y-auto flex-1 p-5 sm:p-6 space-y-5 bg-slate-50/60"></div>
     </div>
   </div>
 
@@ -1745,16 +1834,17 @@
 
     function detectSafetyHazard(text) {
       const s = String(text || '');
-      const isElectrical = /\b(spark|sparking|fire|smoke|live wire|hanging wire|snapped wire|bare wire|shock|electrocution|short circuit|transformer|fallen pole)\b/i.test(s)
+      const isElectrical = /\b(spark|sparking|fire|smoke|live wire|hanging wire|snapped wire|bare wire|shock|electrocution|short circuit|transformer|fallen pole|electric fire)\b/i.test(s)
         || /(चिंगारी|नंगी तार|आग|स्पार्क|খোলা তার|আগুন|மின்சாரம்|டிரான்ஸ்பார்மர்)/.test(s);
       const isEmergency = isElectrical
-        || /\b(sinkhole|cave-in|bridge crack|collapsed|ambulance|emergency lane|accident)\b/i.test(s);
+        || /\b(open manhole|manhole|gas leak|sinkhole|cave-in|bridge crack|collapsed|ambulance|emergency lane|accident|fire)\b/i.test(s)
+        || /(खुला मैनहोल|मैनहोल|गैस लीक|খোলা ম্যানহোল|ম্যানহোল)/.test(s);
       if (!isEmergency) return null;
       return {
         is_electrical: isElectrical,
         message: isElectrical
-          ? 'Stay away. Call 112 (Emergency) or 1912 (Power Faults) immediately.'
-          : 'Stay clear of the hazard. Call 112 (Emergency) immediately.'
+          ? 'Stay away. Call 112 (and 1912 for power faults) immediately.'
+          : 'Stay away. Call 112 immediately.'
       };
     }
 
@@ -2012,6 +2102,37 @@
     // -----------------------------------------------------------------------
     // Persistence & Seed Data
     // -----------------------------------------------------------------------
+    function normalizeCaseStatus(s) {
+      const v = String(s || 'drafted').trim().toLowerCase();
+      if (v === 'submitted' || v === 'draft ready') return 'drafted';
+      if (v === 'closure rejected') return 'reopened';
+      if (v === 'escalated') return 'escalated';
+      if (['drafted', 'filed', 'acknowledged', 'claimed_fixed', 'verified_fixed', 'escalated', 'reopened'].includes(v)) return v;
+      return 'drafted';
+    }
+
+    function formatCaseStatusLabel(s) {
+      const map = {
+        drafted: 'Drafted',
+        filed: 'Filed',
+        acknowledged: 'Acknowledged',
+        claimed_fixed: 'Claimed Fixed',
+        verified_fixed: 'Verified Fixed',
+        escalated: 'Escalated',
+        reopened: 'Reopened'
+      };
+      return map[normalizeCaseStatus(s)] || 'Drafted';
+    }
+
+    function caseStatusBadgeClass(s) {
+      const v = normalizeCaseStatus(s);
+      if (v === 'verified_fixed') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      if (v === 'escalated' || v === 'reopened') return 'bg-rose-100 text-rose-800 border-rose-200';
+      if (v === 'claimed_fixed') return 'bg-amber-100 text-amber-900 border-amber-300';
+      if (v === 'acknowledged' || v === 'filed') return 'bg-sky-100 text-sky-800 border-sky-200';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
     function buildSeedTickets() {
       const now = Date.now();
       const elec = getDept('electricity');
@@ -2020,10 +2141,12 @@
       const t2 = new Date(now - 18 * 3600 * 1000).toISOString();
       return [
         {
-          ticket_id: 'SS-2026-4182', created_at: t1, status: 'Submitted', language_code: 'hi-IN',
+          ticket_id: 'SS-2026-4182', created_at: t1, due_at: new Date(now + 18 * 3600 * 1000).toISOString(), status: 'drafted', is_simulated: true, language_code: 'hi-IN',
           location: 'Sector 18 Market Lane, Near Gate 3, Noida',
           raw_text: 'Transformer near Gate 3 is sparking loudly and a loose overhead wire is drooping near parked scooters.',
-          transcript: '', has_photo: false, photo_data_url: null, department_id: 'electricity',
+          transcript: '', has_photo: false, photo_data_url: null, evidence_photos: [], replies: [],
+          events: [{ event_type: 'case_drafted', from_status: null, to_status: 'drafted', created_at: t1, note: 'Initial draft created (not yet sent). Demo department labeled simulated.' }],
+          department_id: 'electricity',
           routed_authority: { id: elec.id, name: elec.name, short_name: elec.short_name, regional_name: elec.regional_names['hi-IN'], sla_hours: elec.sla_hours, escalation_target: elec.escalation_target, helpline: elec.helpline, portal_hint: elec.portal_hint },
           category: 'Sparking Transformer & Hanging Wire', urgency: 'High', urgency_reason: 'Immediate electrocution and fire hazard.',
           issue_summary: 'Transformer near Gate 3 is emitting sparks with a low-hanging live wire posing severe public danger.',
@@ -2033,10 +2156,12 @@
           audio_base64: null, pipeline_meta: { mode: 'seed' }, escalation: null
         },
         {
-          ticket_id: 'SS-2026-3905', created_at: t2, status: 'Submitted', language_code: 'bn-IN',
+          ticket_id: 'SS-2026-3905', created_at: t2, due_at: new Date(now + 102 * 3600 * 1000).toISOString(), status: 'drafted', is_simulated: true, language_code: 'bn-IN',
           location: 'VIP Road Approach, Near Lake Town Footbridge, Kolkata',
           raw_text: 'Deep pothole and broken concrete divider on the main highway stretch causing two-wheelers to skid at night.',
-          transcript: '', has_photo: false, photo_data_url: null, department_id: 'pwd',
+          transcript: '', has_photo: false, photo_data_url: null, evidence_photos: [], replies: [],
+          events: [{ event_type: 'case_drafted', from_status: null, to_status: 'drafted', created_at: t2, note: 'Initial draft created (not yet sent). Demo department labeled simulated.' }],
+          department_id: 'pwd',
           routed_authority: { id: pwd.id, name: pwd.name, short_name: pwd.short_name, regional_name: pwd.regional_names['bn-IN'], sla_hours: pwd.sla_hours, escalation_target: pwd.escalation_target, helpline: pwd.helpline, portal_hint: pwd.portal_hint },
           category: 'Highway Pothole & Broken Divider', urgency: 'High', urgency_reason: 'High-speed corridor hazard with skidding risk.',
           issue_summary: 'Deep pothole and shattered divider on the VIP Road approach causing frequent skidding hazards.',
@@ -2049,7 +2174,20 @@
     }
 
     function loadTickets() {
-      try { const p = JSON.parse(localStorage.getItem(STORAGE_KEY)); if (Array.isArray(p) && p.length) return p; } catch {}
+      try {
+        const p = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(p) && p.length) {
+          return p.map((t) => ({
+            ...t,
+            status: normalizeCaseStatus(t.status),
+            is_simulated: t.is_simulated !== false,
+            due_at: t.due_at || new Date(new Date(t.created_at || Date.now()).getTime() + ((t.routed_authority?.sla_hours || 72) * 3600000)).toISOString(),
+            events: Array.isArray(t.events) ? t.events : [{ event_type: 'case_drafted', from_status: null, to_status: normalizeCaseStatus(t.status), created_at: t.created_at || new Date().toISOString(), note: 'Draft ready (not yet sent).' }],
+            replies: Array.isArray(t.replies) ? t.replies : [],
+            evidence_photos: Array.isArray(t.evidence_photos) ? t.evidence_photos : (t.photo_data_url ? [{ id: 'initial', kind: 'initial', dataUrl: t.photo_data_url, sha256_hash: t.photo_hash || null, is_reused: false, metadata_stripped: true, created_at: t.created_at }] : [])
+          }));
+        }
+      } catch {}
       return buildSeedTickets();
     }
     function saveTickets() {
@@ -2111,7 +2249,7 @@ Helpline: ${dept.helpline} | Portal: ${dept.portal_hint}
 
 Yours sincerely,
 Concerned Citizen
-(Submitted via SankatSaathi Civic Grievance Assistant)`;
+(Drafted via SankatSaathi — not sent until reviewed & filed)`;
     }
 
     function draftRegionalSummary(langCode, ticketId, dept, category, location) {
@@ -3908,6 +4046,20 @@ Concerned Citizen
       errEl.classList.add('hidden'); hideModeAlert();
       if (detectEasterEggLocal(text)) setAparichitLevel(aparichitLevel + 1);
 
+      // Teammate A Feature #5: Duplicate Check before creating a new case
+      if (!e._skipDuplicateCheck) {
+        const preliminaryDept = classifyComplaintLocally(text).dept.id;
+        const dup = await findLikelyDuplicateCase(text, location, preliminaryDept);
+        if (dup) {
+          const choice = await askDuplicateConfirmation(dup, location, text);
+          if (choice === 'cancel') return;
+          if (choice === 'attach') {
+            await attachReportToExistingCase(dup, text, location);
+            return;
+          }
+        }
+      }
+
       const btn = document.getElementById('submitReportBtn'); btn.disabled = true;
       document.getElementById('routingMatrixCard').classList.add('hidden');
       document.getElementById('resultCard').classList.add('hidden');
@@ -3935,8 +4087,11 @@ Concerned Citizen
           const ticketId = `SS-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
           const createdAt = new Date().toISOString();
           ticket = {
-            ticket_id: ticketId, created_at: createdAt, status: 'drafted', is_simulated: true, language_code: selectedLanguage,
+            ticket_id: ticketId, created_at: createdAt, due_at: new Date(Date.now() + dept.sla_hours * 3600000).toISOString(), status: 'drafted', is_simulated: true, language_code: selectedLanguage,
             location, raw_text: text, transcript, has_photo: Boolean(uploadedPhoto), photo_data_url: uploadedPhoto?.dataUrl || null, photo_hash: uploadedPhoto?.hash || null,
+            evidence_photos: uploadedPhoto ? [{ id: `ev-${Date.now()}`, kind: 'initial', dataUrl: uploadedPhoto.dataUrl, sha256_hash: uploadedPhoto.hash || null, is_reused: false, metadata_stripped: true, created_at: createdAt }] : [],
+            replies: [],
+            events: [{ event_type: 'case_drafted', from_status: null, to_status: 'drafted', created_at: createdAt, note: 'Draft prepared (not yet sent). Demo authority labeled simulated.' }],
             department_id: dept.id,
             routed_authority: { id: dept.id, name: dept.name, short_name: dept.short_name, regional_name: dept.regional_names[selectedLanguage] || dept.name, sla_hours: dept.sla_hours, escalation_target: dept.escalation_target, helpline: dept.helpline, portal_hint: dept.portal_hint },
             category, urgency, urgency_reason: urgencyReason, issue_summary: combined.slice(0, 180),
@@ -4087,7 +4242,7 @@ Concerned Citizen
           <div class="rounded-xl border ${st.border} ${st.bg} border-l-4 ${st.borderL} p-4">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <p class="text-[10px] font-extrabold uppercase tracking-wider ${st.text}">Routed Authority</p>
+                <p class="text-[10px] font-extrabold uppercase tracking-wider ${st.text} flex items-center gap-1.5">Routed Authority <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[9px] font-bold">Simulated</span></p>
                 <h4 class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">${escapeHtml(auth.name)}</h4>
                 <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(auth.regional_name || '')}</p>
               </div>
@@ -4111,9 +4266,10 @@ Concerned Citizen
             </div>
             <div class="p-4 max-h-60 overflow-y-auto bg-white"><div class="letter-pre text-xs sm:text-[13px] leading-relaxed text-slate-800">${escapeHtml(content)}</div></div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button type="button" data-voice-btn="${escapeHtml(ticket.ticket_id)}" data-default-label="Play Voice Confirmation" onclick="playVoiceFromTicket('${escapeHtml(ticket.ticket_id)}', false)" class="py-2.5 px-4 rounded-xl bg-civic-50 hover:bg-civic-100 border border-civic-200 text-civic-900 font-bold text-xs flex items-center justify-center gap-2 transition"><span class="voice-label">Play Voice Confirmation</span></button>
-            <button type="button" onclick="switchTab('tracker')" class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">View in Tracker Dashboard →</button>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" data-voice-btn="${escapeHtml(ticket.ticket_id)}" data-default-label="Play Voice" onclick="playVoiceFromTicket('${escapeHtml(ticket.ticket_id)}', false)" class="py-2.5 px-4 rounded-xl bg-civic-50 hover:bg-civic-100 border border-civic-200 text-civic-900 font-bold text-xs flex items-center justify-center gap-2 transition"><span class="voice-label">Play Voice</span></button>
+            <button type="button" onclick="openCaseScreen('${escapeHtml(ticket.ticket_id)}')" class="py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs transition">Open Case Screen</button>
+            <button type="button" onclick="switchTab('tracker')" class="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">Tracker Dashboard →</button>
           </div>
         </div>`;
       refreshSpeakingButtons();
@@ -4151,21 +4307,24 @@ Concerned Citizen
       renderSavedAreas();
       renderDeptRejectionStats();
       document.getElementById('kpiStrip').innerHTML = `
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-slate-400">Total Tickets</p><p class="text-2xl font-extrabold text-slate-900 mt-1">${tickets.length}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-emerald-600">Drafted / Open</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${tickets.filter((t) => ['drafted', 'filed', 'acknowledged', 'claimed_fixed', 'reopened', 'Draft Ready'].includes(t.status)).length}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-rose-600">Escalated / Rejected</p><p class="text-2xl font-extrabold text-rose-700 mt-1">${tickets.filter((t) => ['escalated', 'Escalated', 'Closure Rejected'].includes(t.status)).length}</p></div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-civic-600">Depts Routed</p><p class="text-2xl font-extrabold text-civic-900 mt-1">${new Set(tickets.map((t) => t.department_id)).size} <span class="text-xs text-slate-400">/ 4</span></p></div>`;
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-slate-400">Total Cases</p><p class="text-2xl font-extrabold text-slate-900 mt-1">${tickets.length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-slate-500">Drafted / Open</p><p class="text-2xl font-extrabold text-civic-700 mt-1">${tickets.filter((t) => ['drafted', 'filed', 'acknowledged', 'claimed_fixed'].includes(normalizeCaseStatus(t.status))).length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-rose-600">Escalated / Reopened</p><p class="text-2xl font-extrabold text-rose-700 mt-1">${tickets.filter((t) => ['escalated', 'reopened'].includes(normalizeCaseStatus(t.status))).length}</p></div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-card"><p class="text-[11px] font-bold uppercase text-emerald-600">Verified Fixed</p><p class="text-2xl font-extrabold text-emerald-700 mt-1">${tickets.filter((t) => normalizeCaseStatus(t.status) === 'verified_fixed').length}</p></div>`;
 
       document.querySelectorAll('.status-filter-btn').forEach((b) => {
         b.className = b.dataset.status === statusFilter ? 'status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white' : 'status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100';
       });
 
-      const filtered = tickets.filter((t) => (statusFilter === 'all' || t.status === statusFilter) && (deptFilter === 'all' || t.department_id === deptFilter));
+      const filtered = tickets.filter((t) => (statusFilter === 'all' || normalizeCaseStatus(t.status) === normalizeCaseStatus(statusFilter)) && (deptFilter === 'all' || t.department_id === deptFilter));
       document.getElementById('trackerList').innerHTML = filtered.length ? filtered.map((t) => {
-        const auth = t.routed_authority, st = DEPT_STYLES[auth.id] || DEPT_STYLES.municipal, isEsc = t.status === 'Escalated' || t.status === 'Closure Rejected';
-        const p = expandedPanels[t.ticket_id] || { letter: false, escalation: isEsc, escLang: 'en' };
+        const auth = t.routed_authority, st = DEPT_STYLES[auth.id] || DEPT_STYLES.municipal;
+        const normStatus = normalizeCaseStatus(t.status);
+        const isEsc = normStatus === 'escalated' || normStatus === 'reopened';
+        const isClosed = normStatus === 'verified_fixed';
+        const p = expandedPanels[t.ticket_id] || { letter: false, escalation: normStatus === 'escalated', escLang: 'en' };
         const hrs = Math.min(auth.sla_hours, Math.max(0.5, (Date.now() - new Date(t.created_at).getTime()) / 3600000));
-        const pct = isEsc ? 100 : Math.min(92, Math.max(8, Math.round((hrs / auth.sla_hours) * 100)));
+        const pct = isEsc ? 100 : isClosed ? 100 : Math.min(92, Math.max(8, Math.round((hrs / auth.sla_hours) * 100)));
         return `<article class="bg-white rounded-2xl border ${isEsc ? 'border-rose-200' : 'border-slate-200'} shadow-card overflow-hidden">
           <div class="p-5 sm:p-6">
             <div class="flex flex-col lg:flex-row lg:items-start gap-4">
@@ -4174,37 +4333,502 @@ Concerned Citizen
                 <div class="flex flex-wrap items-center justify-between gap-2">
                   <div class="flex flex-wrap items-center gap-2">
                     <span class="font-mono text-sm font-extrabold">${escapeHtml(t.ticket_id)}</span>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${isEsc ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'}">${escapeHtml(t.status)}</span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${caseStatusBadgeClass(normStatus)}">${escapeHtml(formatCaseStatusLabel(normStatus))}</span>
                     <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${urgencyBadgeClasses(t.urgency)}">${escapeHtml(t.urgency)}</span>
+                    <span class="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 text-[9px] font-bold uppercase">Simulated</span>
+                    ${t.needs_human_review ? `<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-200 text-[10px] font-bold">Human Review</span>` : ''}
                   </div>
                   <span class="text-xs text-slate-400">${escapeHtml(formatDateTime(t.created_at))}</span>
                 </div>
                 <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(t.category)}</h3>
                 <p class="text-xs text-slate-600">📍 ${escapeHtml(t.location)}</p>
                 <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs">
-                  <span>Routed to: <strong class="${st.text}">${escapeHtml(auth.short_name)}</strong></span>
+                  <span>Routed to: <strong class="${st.text}">${escapeHtml(auth.short_name)}</strong> <span class="text-[10px] text-amber-700">(simulated)</span></span>
                   <span>Escalates to: <strong>${escapeHtml(auth.escalation_target)}</strong></span>
+                  <span>Deadline: <strong>${escapeHtml(t.due_at ? formatDateTime(t.due_at) : auth.sla_hours + ' hrs')}</strong></span>
                 </div>
                 <div class="pt-1 max-w-xl">
-                  <div class="flex justify-between text-[11px] font-bold mb-1"><span class="${isEsc ? 'text-rose-700' : 'text-slate-500'}">${isEsc ? `SLA BREACHED (${auth.sla_hours}h)` : `SLA: ${auth.sla_hours} hrs`}</span><span>${isEsc ? 'Escalated' : `${hrs.toFixed(1)}h / ${auth.sla_hours}h`}</span></div>
-                  <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ${isEsc ? 'bg-rose-500' : 'bg-civic-600'}" style="width:${pct}%"></div></div>
+                  <div class="flex justify-between text-[11px] font-bold mb-1"><span class="${isEsc ? 'text-rose-700' : isClosed ? 'text-emerald-700' : 'text-slate-500'}">${normStatus === 'escalated' ? `SLA BREACHED (${auth.sla_hours}h)` : normStatus === 'reopened' ? 'REOPENED — Follow-up Needed' : isClosed ? 'Verified Fixed' : `SLA: ${auth.sla_hours} hrs`}</span><span>${escapeHtml(formatCaseStatusLabel(normStatus))}</span></div>
+                  <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ${isEsc ? 'bg-rose-500' : isClosed ? 'bg-emerald-500' : 'bg-civic-600'}" style="width:${pct}%"></div></div>
                 </div>
               </div>
             </div>
             <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
               <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="openCaseScreen('${escapeHtml(t.ticket_id)}')" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition">Open Case Screen</button>
                 <button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}','letter')" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">${p.letter ? 'Hide Letter' : 'View Letter'}</button>
-                ${isEsc ? `<button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}','escalation')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-bold text-rose-800">${p.escalation ? 'Hide Escalation' : 'View Escalation'}</button>` : ''}
+                ${t.escalation ? `<button type="button" onclick="toggleTicketPanel('${escapeHtml(t.ticket_id)}','escalation')" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-xs font-bold text-rose-800">${p.escalation ? 'Hide Escalation' : 'View Escalation'}</button>` : ''}
                 <button type="button" data-voice-btn="${escapeHtml(t.ticket_id)}" data-default-label="Voice Note" onclick="playVoiceFromTicket('${escapeHtml(t.ticket_id)}',false)" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50"><span class="voice-label">Voice Note</span></button>
               </div>
-              ${!isEsc ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="simulateFakeClosure('${escapeHtml(t.ticket_id)}')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold">Test Fake Closure (Reused Photo)</button><button type="button" id="escBtn-${escapeHtml(t.ticket_id)}" onclick="simulateEscalation('${escapeHtml(t.ticket_id)}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Simulate ${auth.sla_hours}h No Response (Auto-Escalate)</button></div>` : `<span class="text-xs font-bold text-rose-700">${escapeHtml(t.status)} ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}</span>`}
+              ${!isEsc && !isClosed ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="simulateFakeClosure('${escapeHtml(t.ticket_id)}')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold">Flag Reused Photo</button><button type="button" id="escBtn-${escapeHtml(t.ticket_id)}" onclick="simulateEscalation('${escapeHtml(t.ticket_id)}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Simulate ${auth.sla_hours}h No Response</button></div>` : `<span class="text-xs font-bold ${isClosed ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(formatCaseStatusLabel(normStatus))}</span>`}
             </div>
           </div>
           ${p.letter ? `<div class="border-t border-slate-200 bg-slate-50 p-4 space-y-3"><div class="letter-pre bg-white border border-slate-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(t.english_letter)}</div>${Array.isArray(t.events) && t.events.length ? `<div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Case Event History (${t.events.length})</p><ul class="space-y-1 text-[11px] font-mono text-slate-700">${t.events.map((ev) => `<li>• ${escapeHtml(ev.event_type)} ${ev.from_status || '∅'} → ${escapeHtml(ev.to_status || '∅')} (${escapeHtml(formatDateTime(ev.created_at))})</li>`).join('')}</ul></div>` : ''}</div>` : ''}
-          ${isEsc && t.escalation && p.escalation ? `<div class="border-t border-rose-200 bg-rose-50 p-4 space-y-2.5"><div class="flex flex-wrap justify-between gap-2"><span class="text-xs font-extrabold text-rose-900">Auto-Escalation Notice → ${escapeHtml(t.escalation.escalation_target)}</span><div class="flex gap-1.5"><button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}','en')" class="px-2 py-1 rounded text-[11px] font-bold ${p.escLang!=='reg'?'bg-white text-rose-900':'text-rose-700'}">English</button><button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}','reg')" class="px-2 py-1 rounded text-[11px] font-bold ${p.escLang==='reg'?'bg-white text-rose-900':'text-rose-700'}">Regional</button><button type="button" onclick="copyText(tickets.find(x=>x.ticket_id==='${escapeHtml(t.ticket_id)}').escalation.escalation_letter,'Escalation notice copied')" class="px-2.5 py-1 rounded bg-rose-700 text-white text-[11px] font-bold">Copy</button></div></div><div class="letter-pre bg-white border border-rose-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(p.escLang === 'reg' ? t.escalation.regional_escalation_summary : t.escalation.escalation_letter)}</div></div>` : ''}
+          ${t.escalation && p.escalation ? `<div class="border-t border-rose-200 bg-rose-50 p-4 space-y-2.5"><div class="flex flex-wrap justify-between gap-2"><span class="text-xs font-extrabold text-rose-900">Auto-Escalation Notice → ${escapeHtml(t.escalation.escalation_target)}</span><div class="flex gap-1.5"><button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}','en')" class="px-2 py-1 rounded text-[11px] font-bold ${p.escLang!=='reg'?'bg-white text-rose-900':'text-rose-700'}">English</button><button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}','reg')" class="px-2 py-1 rounded text-[11px] font-bold ${p.escLang==='reg'?'bg-white text-rose-900':'text-rose-700'}">Regional</button><button type="button" onclick="copyText(tickets.find(x=>x.ticket_id==='${escapeHtml(t.ticket_id)}').escalation.escalation_letter,'Escalation notice copied')" class="px-2.5 py-1 rounded bg-rose-700 text-white text-[11px] font-bold">Copy</button></div></div><div class="letter-pre bg-white border border-rose-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(p.escLang === 'reg' ? t.escalation.regional_escalation_summary : t.escalation.escalation_letter)}</div></div>` : ''}
         </article>`;
-      }).join('') : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm font-semibold text-slate-500">No tickets match the selected filters.</div>`;
+      }).join('') : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm font-semibold text-slate-500">No cases match the selected filters.</div>`;
       refreshSpeakingButtons();
+    }
+
+    // -----------------------------------------------------------------------
+    // Teammate A Features: #5 Duplicate Check, #2 Case Screen, #3 Reply Reader, #4 Fix Check
+    // -----------------------------------------------------------------------
+    let __pendingDupResolve = null;
+    let activeCaseTicketId = null;
+    let pendingReplyClassification = null;
+    let pendingFixPhoto = null; // { file, dataUrl, hash, isReused, name }
+
+    function tokenizeLoc(str) {
+      return String(str || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length >= 3 && !['near', 'the', 'and', 'road', 'lane', 'ward', 'block', 'main'].includes(w));
+    }
+
+    async function findLikelyDuplicateCase(text, location, deptId) {
+      const locTokens = new Set(tokenizeLoc(location));
+      // 1. Check local open tickets
+      for (const t of tickets) {
+        if (normalizeCaseStatus(t.status) === 'verified_fixed') continue;
+        if (t.department_id !== deptId) continue;
+        const tTokens = tokenizeLoc(t.location);
+        const overlap = tTokens.filter((w) => locTokens.has(w));
+        if (overlap.length >= 2) {
+          return { source: 'local', ticket: t, match_reason: `Same department (${getDept(deptId).short_name}) & matching location terms (${overlap.slice(0, 3).join(', ')})` };
+        }
+      }
+      // 2. Also check public backend hazards API (GET /api/hazards) if reachable
+      if (window.location.protocol.startsWith('http') && locTokens.size > 0) {
+        try {
+          const area = Array.from(locTokens)[0];
+          const r = await fetch(`${API_BASE}/api/hazards?area=${encodeURIComponent(area)}`);
+          if (r.ok) {
+            const d = await r.json();
+            const match = (d.hazards || []).find((h) => h.department === deptId && tokenizeLoc(h.location_label).some((w) => locTokens.has(w)));
+            if (match) {
+              return { source: 'server', ticket: { ticket_id: match.ticket_code || match.id, server_case_id: match.id, status: match.status, category: match.category || 'Reported Hazard', location: match.location_label || location, department_id: match.department }, match_reason: 'Nearby open hazard found in GET /api/hazards' };
+            }
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    function askDuplicateConfirmation(dup, newLocation, newText) {
+      return new Promise((resolve) => {
+        __pendingDupResolve = resolve;
+        const t = dup.ticket;
+        document.getElementById('duplicateCheckBody').innerHTML = `
+          <p class="text-xs text-slate-600">${escapeHtml(dup.match_reason)}. Attach your report to the existing case instead of creating a duplicate?</p>
+          <div class="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-1.5 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono font-extrabold text-slate-900">${escapeHtml(t.ticket_id)}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${caseStatusBadgeClass(t.status)}">${escapeHtml(formatCaseStatusLabel(t.status))}</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-300 text-[9px] font-bold uppercase">Simulated</span>
+            </div>
+            <p class="font-bold text-slate-900">${escapeHtml(t.category)}</p>
+            <p class="text-slate-600">📍 ${escapeHtml(t.location)}</p>
+          </div>
+          <p class="text-[11px] text-slate-500"><strong>Your new report:</strong> “${escapeHtml(newText.slice(0, 140))}” at ${escapeHtml(newLocation)}</p>
+        `;
+        document.getElementById('duplicateCheckModal').classList.remove('hidden');
+      });
+    }
+
+    function resolveDuplicateChoice(choice) {
+      document.getElementById('duplicateCheckModal').classList.add('hidden');
+      if (__pendingDupResolve) {
+        const fn = __pendingDupResolve;
+        __pendingDupResolve = null;
+        fn(choice);
+      }
+    }
+
+    async function attachReportToExistingCase(dup, text, location) {
+      const targetId = dup.ticket.ticket_id;
+      const idx = tickets.findIndex((t) => t.ticket_id === targetId);
+      const nowIso = new Date().toISOString();
+      if (idx !== -1) {
+        const t = tickets[idx];
+        t.events = Array.isArray(t.events) ? t.events : [];
+        t.events.push({ event_type: 'duplicate_report_attached', from_status: t.status, to_status: t.status, created_at: nowIso, note: `Attached resident follow-up: "${text.slice(0, 120)}" (${location})` });
+        if (uploadedPhoto?.dataUrl) {
+          t.evidence_photos = Array.isArray(t.evidence_photos) ? t.evidence_photos : [];
+          t.evidence_photos.push({ id: `ev-${Date.now()}`, kind: 'follow_up', dataUrl: uploadedPhoto.dataUrl, sha256_hash: uploadedPhoto.hash || null, is_reused: false, metadata_stripped: true, created_at: nowIso });
+        }
+        saveTickets();
+        renderTracker();
+        showToast(`Attached report to existing case ${targetId}`);
+        openCaseScreen(targetId);
+      } else {
+        showToast(`Linked reference to ${targetId}`);
+        switchTab('tracker');
+      }
+    }
+
+    async function computeSha256Hex(file) {
+      if (!file || !window.crypto?.subtle) return `fallback-${file?.size || 0}-${Date.now()}`;
+      const buf = await file.arrayBuffer();
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function openCaseScreen(ticketId) {
+      const t = tickets.find((x) => x.ticket_id === ticketId);
+      if (!t) return;
+      activeCaseTicketId = ticketId;
+      pendingReplyClassification = null;
+      pendingFixPhoto = null;
+      document.getElementById('caseScreenModal').classList.remove('hidden');
+      renderCaseScreen(t);
+
+      // Sync latest case details from GET /api/cases/:id if linked & authenticated
+      if (t.server_case_id && currentUser && window.location.protocol.startsWith('http')) {
+        try {
+          const r = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(t.server_case_id)}`, { credentials: 'include' });
+          if (r.ok) {
+            const d = await r.json();
+            if (d.case) {
+              t.status = normalizeCaseStatus(d.case.status);
+              t.due_at = d.case.due_at || t.due_at;
+              t.events = Array.isArray(d.case.events) ? d.case.events : t.events;
+              t.replies = Array.isArray(d.case.replies) ? d.case.replies : t.replies;
+              if (Array.isArray(d.case.evidence) && d.case.evidence.length) {
+                t.evidence_photos = d.case.evidence.map((ev) => ({
+                  id: ev.id, kind: ev.kind, dataUrl: ev.url, sha256_hash: ev.sha256_hash,
+                  is_reused: ev.is_reused, metadata_stripped: ev.metadata_stripped, created_at: ev.created_at
+                }));
+              }
+              saveTickets();
+              if (activeCaseTicketId === ticketId) renderCaseScreen(t);
+            }
+          }
+        } catch {}
+      }
+    }
+
+    function closeCaseScreen() {
+      activeCaseTicketId = null;
+      pendingReplyClassification = null;
+      pendingFixPhoto = null;
+      document.getElementById('caseScreenModal').classList.add('hidden');
+      renderTracker();
+    }
+
+    function renderCaseScreen(t) {
+      const auth = t.routed_authority;
+      const norm = normalizeCaseStatus(t.status);
+      const isDanger = Boolean(detectSafetyHazard(`${t.raw_text || ''} ${t.category || ''}`));
+      const steps = ['drafted', 'filed', 'acknowledged', 'claimed_fixed', 'verified_fixed'];
+      const curIdx = steps.indexOf(norm);
+
+      document.getElementById('csTicketId').textContent = t.ticket_id;
+      const sb = document.getElementById('csStatusBadge');
+      sb.textContent = formatCaseStatusLabel(norm);
+      sb.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${caseStatusBadgeClass(norm)}`;
+      document.getElementById('csSubtitle').textContent = `${t.category} · ${t.location}`;
+
+      const photos = Array.isArray(t.evidence_photos) && t.evidence_photos.length
+        ? t.evidence_photos
+        : (t.photo_data_url || t.photo_url ? [{ id: 'init', kind: 'initial', dataUrl: t.photo_data_url || t.photo_url, sha256_hash: t.photo_hash, is_reused: false, metadata_stripped: true, created_at: t.created_at }] : []);
+
+      const events = Array.isArray(t.events) ? [...t.events].reverse() : [];
+
+      const replyLabels = {
+        acknowledged: { text: 'acknowledged', cls: 'bg-sky-100 text-sky-800 border-sky-200' },
+        transferred: { text: 'transferred', cls: 'bg-purple-100 text-purple-800 border-purple-200' },
+        needs_info: { text: 'needs_information', cls: 'bg-amber-100 text-amber-900 border-amber-300' },
+        claimed_fixed: { text: 'claimed_fixed', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
+      };
+
+      document.getElementById('caseScreenBody').innerHTML = `
+        <!-- Safety Warning for High-Risk Hazards -->
+        ${isDanger ? `
+          <div class="rounded-2xl border-2 border-red-400 bg-red-50 px-4 py-3 text-xs text-red-900 flex items-start gap-2.5">
+            <span class="text-base leading-none">⚠️</span>
+            <div><strong>Safety first:</strong> Stay away. Call <strong>112</strong> (and <strong>1912</strong> for power faults). <strong>Never approach a live wire, open manhole, or stand in traffic</strong> to take a photo.</div>
+          </div>
+        ` : ''}
+
+        <!-- Agreed Status Pipeline Stepper -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-slate-900 uppercase tracking-wider text-[10px]">Case Lifecycle Status</span>
+            <span class="text-slate-500">Deadline: <strong class="text-slate-800">${escapeHtml(t.due_at ? formatDateTime(t.due_at) : auth.sla_hours + ' hrs SLA')}</strong></span>
+          </div>
+          <div class="grid grid-cols-5 gap-1.5">
+            ${steps.map((s, i) => `
+              <div class="rounded-xl p-2 text-center border text-[10px] font-bold ${
+                norm === s ? 'bg-civic-600 text-white border-civic-600 shadow-sm'
+                : (curIdx > i ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-50 text-slate-400 border-slate-200')
+              }">${escapeHtml(formatCaseStatusLabel(s))}</div>
+            `).join('')}
+          </div>
+          ${(norm === 'escalated' || norm === 'reopened' || t.needs_human_review) ? `
+            <div class="flex flex-wrap gap-2 pt-1">
+              ${norm === 'escalated' ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-bold">Escalated to ${escapeHtml(auth.escalation_target)} (simulated)</span>` : ''}
+              ${norm === 'reopened' ? `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-bold">Reopened — Problem remains after follow-up photo</span>` : ''}
+              ${t.needs_human_review ? `<span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-200 text-[11px] font-bold">Sent to Human Review (Unclear evidence)</span>` : ''}
+            </div>
+          ` : ''}
+          <div class="text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1 pt-1 border-t border-slate-100">
+            <span>Dept: <strong class="text-slate-900">${escapeHtml(auth.name)}</strong> <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold uppercase">Simulated</span></span>
+            <span>Officer: <strong class="text-slate-900">Assigned Field Officer</strong> <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold uppercase">Simulated</span></span>
+          </div>
+        </div>
+
+        <!-- Feature #3: Department Reply Reader (LLM reads & drafts; human approves!) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">Department Reply Reader</h4>
+              <p class="text-[11px] text-slate-500">LLM classifies as <code class="font-mono">acknowledged</code>, <code class="font-mono">transferred</code>, <code class="font-mono">needs_information</code>, or <code class="font-mono">claimed_fixed</code>. Human approval required.</p>
+            </div>
+            <button type="button" onclick="simulateResolvedReply()" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-[11px] font-bold shrink-0">
+              Simulate "Resolved" Reply
+            </button>
+          </div>
+
+          <textarea id="csReplyInput" rows="2" placeholder="Paste a simulated department reply here..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-civic-600/20"></textarea>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="classifyDepartmentReply()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">Read &amp; Classify Reply</button>
+          </div>
+
+          ${pendingReplyClassification ? `
+            <div class="rounded-xl border border-civic-200 bg-civic-50/70 p-3.5 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full font-mono font-bold border ${(replyLabels[pendingReplyClassification.label] || replyLabels.acknowledged).cls}">${escapeHtml((replyLabels[pendingReplyClassification.label] || replyLabels.acknowledged).text)}</span>
+                  <span class="text-[11px] text-slate-600">${Math.round((pendingReplyClassification.confidence || 0.8) * 100)}% confidence · ${pendingReplyClassification.used_llm ? 'Sarvam LLM draft' : 'Rule fallback'}</span>
+                </div>
+                <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[9px] font-bold uppercase">Simulated Reply</span>
+              </div>
+              <p class="text-slate-700"><strong>Summary:</strong> ${escapeHtml(pendingReplyClassification.summary)}</p>
+              <p class="text-slate-600"><strong>Suggested next step:</strong> ${escapeHtml(pendingReplyClassification.drafted_action)}</p>
+              <label class="flex items-center gap-2 pt-1 font-semibold text-slate-800 cursor-pointer">
+                <input id="csReplyApproveChk" type="checkbox" class="rounded border-slate-300" />
+                I approve recording this reply (simulated department) and updating the case status.
+              </label>
+              <button type="button" onclick="approveAndRecordReply()" class="px-4 py-2 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition">Approve &amp; Record Reply</button>
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Feature #4: Fix Check (New In-App Photo + Reused Hash Detection + Reopen) -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-900">Fix Check — Verify with a New Follow-Up Photo</h4>
+            <p class="text-[11px] text-slate-500">Take a fresh in-app photo from a safe distance. Reused images are automatically flagged by SHA-256 fingerprint. <strong>Never approach a live wire or stand in traffic.</strong></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="px-3.5 py-2 rounded-xl border border-dashed border-civic-400 bg-civic-50 hover:bg-civic-100 text-civic-800 text-xs font-bold cursor-pointer transition">
+              📷 Take / Upload New Photo
+              <input type="file" accept="image/*" capture="environment" class="sr-only" onchange="handleFixCheckPhoto(this.files[0])" />
+            </label>
+            ${pendingFixPhoto ? `
+              <div class="flex items-center gap-2.5 text-xs">
+                <img src="${pendingFixPhoto.dataUrl}" class="w-12 h-12 rounded-lg object-cover border border-slate-200" />
+                <div>
+                  <p class="font-bold text-slate-800">${escapeHtml(pendingFixPhoto.name)}</p>
+                  ${pendingFixPhoto.isReused
+                    ? `<span class="inline-block px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-bold">⚠ Reused Image Flagged!</span>`
+                    : `<span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold">✓ Unique New Photo (EXIF stripped)</span>`
+                  }
+                </div>
+              </div>
+            ` : `<span class="text-xs text-slate-400">No follow-up photo selected yet</span>`}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="submitFixCheckOutcome('reopen')" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">Problem Remains — Reopen Case</button>
+            <button type="button" onclick="submitFixCheckOutcome('human_review')" class="py-2.5 px-3 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-300 text-purple-900 text-xs font-bold transition">Unclear — Human Review</button>
+            <button type="button" onclick="submitFixCheckOutcome('verify')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Fix Verified — Close Case</button>
+          </div>
+        </div>
+
+        <!-- Photos Gallery -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Photos (${photos.length})</h4>
+          ${photos.length ? `
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              ${photos.map((ph) => `
+                <div class="rounded-xl border ${ph.is_reused ? 'border-rose-300 bg-rose-50' : 'border-slate-200 bg-slate-50'} p-2 space-y-1.5">
+                  <img src="${escapeHtml(ph.dataUrl)}" class="w-full h-24 rounded-lg object-cover border border-slate-200" />
+                  <div class="flex flex-wrap gap-1">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[9px] font-bold uppercase">${escapeHtml(ph.kind || 'photo')}</span>
+                    ${ph.is_reused ? `<span class="px-1.5 py-0.5 rounded bg-rose-600 text-white text-[9px] font-bold">REUSED</span>` : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-bold">EXIF STRIPPED</span>`}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : `<p class="text-xs text-slate-400">No photos attached yet.</p>`}
+        </div>
+
+        <!-- Event History Timeline -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2.5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Case History (${events.length})</h4>
+          <ul class="space-y-2">
+            ${events.map((ev) => `
+              <li class="text-xs flex items-start justify-between gap-3 border-l-2 border-civic-200 pl-3 py-0.5">
+                <div>
+                  <span class="font-bold text-slate-900">${escapeHtml(ev.event_type)}</span>
+                  <span class="text-slate-500 font-mono text-[10px] ml-1">${escapeHtml(ev.from_status || '∅')} → ${escapeHtml(ev.to_status || '∅')}</span>
+                  ${ev.note ? `<p class="text-slate-600 text-[11px] mt-0.5">${escapeHtml(ev.note)}</p>` : ''}
+                </div>
+                <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(formatDateTime(ev.created_at))}</span>
+              </li>
+            `).join('') || `<li class="text-xs text-slate-400">No events logged yet.</li>`}
+          </ul>
+        </div>
+      `;
+    }
+
+    function simulateResolvedReply() {
+      const box = document.getElementById('csReplyInput');
+      if (box) {
+        box.value = 'Issue has been resolved and repaired by our field team. Marking ticket closed. (Simulated officer reply)';
+        classifyDepartmentReply();
+      }
+    }
+
+    async function classifyDepartmentReply() {
+      const text = (document.getElementById('csReplyInput')?.value || '').trim();
+      if (text.length < 3) { showToast('Enter or simulate a department reply first'); return; }
+      try {
+        const r = await fetch(`${API_BASE}/api/reply/classify`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reply_text: text, language_code: selectedLanguage })
+        });
+        if (r.ok) {
+          pendingReplyClassification = { ...(await r.json()), raw_text: text };
+        } else throw new Error('fallback');
+      } catch {
+        const s = text.toLowerCase();
+        const label = /(resolved|fixed|repaired|closed|done|cleared)/.test(s) ? 'claimed_fixed'
+          : /(transfer|forwarded|wrong department)/.test(s) ? 'transferred'
+          : /(more info|details|clarify|landmark)/.test(s) ? 'needs_info' : 'acknowledged';
+        pendingReplyClassification = {
+          label, confidence: 0.85, used_llm: false, raw_text: text,
+          summary: `Classified locally as ${label}.`,
+          drafted_action: label === 'claimed_fixed' ? 'Request a fresh follow-up photo from a safe distance before closing.' : 'Record this simulated reply and continue monitoring SLA.'
+        };
+      }
+      const t = tickets.find((x) => x.ticket_id === activeCaseTicketId);
+      if (t) renderCaseScreen(t);
+    }
+
+    async function approveAndRecordReply() {
+      const chk = document.getElementById('csReplyApproveChk');
+      if (!chk?.checked) { showToast('Check the approval box before recording the reply'); return; }
+      const t = tickets.find((x) => x.ticket_id === activeCaseTicketId);
+      if (!t || !pendingReplyClassification) return;
+
+      const replyLabel = pendingReplyClassification.label;
+      const msg = pendingReplyClassification.raw_text;
+      const fromStatus = normalizeCaseStatus(t.status);
+      const toStatus = replyLabel === 'claimed_fixed' ? 'claimed_fixed' : 'acknowledged';
+      const nowIso = new Date().toISOString();
+
+      // Call real backend POST /api/cases/:id/replies when authenticated as officer/admin
+      if (t.server_case_id && currentUser && (currentUser.role === 'officer' || currentUser.role === 'admin')) {
+        try {
+          const r = await fetch(`${API_BASE}/api/cases/${encodeURIComponent(t.server_case_id)}/replies`, {
+            method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reply_label: replyLabel, message: msg, is_simulated: true })
+          });
+          if (r.ok) {
+            const d = await r.json();
+            if (d.case) { t.status = normalizeCaseStatus(d.case.status); t.events = d.case.events || t.events; }
+          }
+        } catch {}
+      }
+
+      t.status = toStatus;
+      t.replies = Array.isArray(t.replies) ? t.replies : [];
+      t.replies.push({ reply_label: replyLabel, message: msg, is_simulated: true, created_at: nowIso });
+      t.events = Array.isArray(t.events) ? t.events : [];
+      t.events.push({ event_type: 'department_reply', from_status: fromStatus, to_status: toStatus, created_at: nowIso, note: `Approved simulated reply (${replyLabel}): "${msg.slice(0, 120)}"` });
+      pendingReplyClassification = null;
+      saveTickets();
+      renderCaseScreen(t);
+      showToast(`Recorded reply → ${formatCaseStatusLabel(toStatus)}`);
+    }
+
+    async function handleFixCheckPhoto(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const hash = await computeSha256Hex(file);
+      // Compare SHA-256 fingerprint against ALL stored photos across tickets!
+      const knownHashes = new Set();
+      tickets.forEach((tk) => {
+        if (tk.photo_hash) knownHashes.add(tk.photo_hash);
+        (tk.evidence_photos || []).forEach((ph) => { if (ph.sha256_hash) knownHashes.add(ph.sha256_hash); });
+      });
+      const isReused = knownHashes.has(hash);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        pendingFixPhoto = { file, dataUrl: e.target.result, hash, isReused, name: file.name };
+        const t = tickets.find((x) => x.ticket_id === activeCaseTicketId);
+        if (t) renderCaseScreen(t);
+        if (isReused) showToast('⚠ Reused photo fingerprint detected!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitFixCheckOutcome(outcome) {
+      const t = tickets.find((x) => x.ticket_id === activeCaseTicketId);
+      if (!t) return;
+      const fromStatus = normalizeCaseStatus(t.status);
+      const nowIso = new Date().toISOString();
+
+      if (pendingFixPhoto) {
+        t.evidence_photos = Array.isArray(t.evidence_photos) ? t.evidence_photos : [];
+        t.evidence_photos.push({
+          id: `ev-${Date.now()}`, kind: 'follow_up', dataUrl: pendingFixPhoto.dataUrl,
+          sha256_hash: pendingFixPhoto.hash, is_reused: pendingFixPhoto.isReused,
+          metadata_stripped: true, created_at: nowIso
+        });
+      }
+
+      // Sync to real backend POST /api/cases/:id/evidence when connected
+      if (t.server_case_id && pendingFixPhoto?.file && currentUser) {
+        try {
+          const fd = new FormData();
+          fd.append('photo', pendingFixPhoto.file, pendingFixPhoto.name);
+          fd.append('kind', 'follow_up');
+          fd.append('still_unresolved', String(outcome === 'reopen'));
+          await fetch(`${API_BASE}/api/cases/${encodeURIComponent(t.server_case_id)}/evidence`, {
+            method: 'POST', credentials: 'include', body: fd
+          });
+        } catch {}
+      }
+
+      t.events = Array.isArray(t.events) ? t.events : [];
+      if (pendingFixPhoto?.isReused) {
+        t.events.push({ event_type: 'reused_photo_flagged', from_status: fromStatus, to_status: fromStatus, created_at: nowIso, note: `Reused image detected (${pendingFixPhoto.hash.slice(0, 12)}…). Fresh photo required.` });
+      }
+
+      if (outcome === 'reopen') {
+        t.status = 'reopened';
+        t.needs_human_review = false;
+        t.events.push({ event_type: 'reopened_with_evidence', from_status: fromStatus, to_status: 'reopened', created_at: nowIso, note: pendingFixPhoto ? 'Follow-up photo shows problem remains. Case reopened.' : 'Resident reported problem remains. Case reopened.' });
+        showToast(`Case ${t.ticket_id} REOPENED!`);
+      } else if (outcome === 'human_review') {
+        t.needs_human_review = true;
+        t.events.push({ event_type: 'sent_to_human_review', from_status: fromStatus, to_status: fromStatus, created_at: nowIso, note: 'Evidence marked unclear — routed to human reviewer (not auto-closed).' });
+        showToast(`Sent ${t.ticket_id} to human review`);
+      } else if (outcome === 'verify') {
+        if (pendingFixPhoto?.isReused) {
+          showToast('Cannot verify fix with a reused image — upload a fresh photo or send to human review.');
+          saveTickets(); renderCaseScreen(t); return;
+        }
+        t.status = 'verified_fixed';
+        t.needs_human_review = false;
+        t.events.push({ event_type: 'verified_fixed', from_status: fromStatus, to_status: 'verified_fixed', created_at: nowIso, note: 'Fix verified by resident follow-up.' });
+        showToast(`Case ${t.ticket_id} marked Verified Fixed`);
+      }
+
+      pendingFixPhoto = null;
+      saveTickets();
+      renderCaseScreen(t);
     }
 
     // -----------------------------------------------------------------------

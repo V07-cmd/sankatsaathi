@@ -1456,6 +1456,101 @@ app.post('/api/aparichit/awaken', async (req, res) => {
   }
 });
 
+// Teammate A Feature #3: Department Reply Reader (LLM reads & drafts ONLY; never mutates status!)
+function classifyReplyDeterministically(text) {
+  const s = String(text || '').toLowerCase();
+  if (/(resolved|fixed|repaired|completed|closed|restored|cleared|done|solved|rectified|ঠিক হয়ে|সমাধান|ठीक हो गया|हल|मरम्मत पूरी)/.test(s)) {
+    return {
+      label: 'claimed_fixed',
+      confidence: 0.86,
+      summary: 'The department claims this issue has been resolved/fixed. Resident photo verification is required before closing.',
+      drafted_action: 'Ask the resident for a fresh in-app follow-up photo to verify the fix before closing the case.'
+    };
+  }
+  if (/(transfer|forwarded|redirected|wrong department|not under|belong to|assigned to|pwd|nhai|discom|traffic|police|municipal|स्थानांतरित|স্থানান্তর)/.test(s)) {
+    return {
+      label: 'transferred',
+      confidence: 0.84,
+      summary: 'The office states this grievance is being transferred/forwarded to another department.',
+      drafted_action: 'Keep the case open, log the receiving office, and verify the SLA deadline stays active.'
+    };
+  }
+  if (/(more info|details|clarify|landmark|exact location|photo|number|meter|contact|missing|share|provide|incomplete|जानकारी|তথ্য)/.test(s)) {
+    return {
+      label: 'needs_info',
+      confidence: 0.82,
+      summary: 'The office requested additional details or evidence before taking action.',
+      drafted_action: 'Draft a follow-up asking the citizen to confirm the landmark/details (never ask them to approach live wires or traffic).'
+    };
+  }
+  return {
+    label: 'acknowledged',
+    confidence: 0.72,
+    summary: 'The reply acknowledges receipt of the complaint without claiming resolution yet.',
+    drafted_action: 'Mark the reply as acknowledged and continue tracking the SLA deadline.'
+  };
+}
+
+app.post('/api/reply/classify', async (req, res) => {
+  try {
+    const replyText = String(req.body?.reply_text || '').trim();
+    if (!replyText || replyText.length < 3) {
+      return res.status(400).json({ error: 'reply_text must be at least 3 characters.' });
+    }
+
+    const validLabels = new Set(['acknowledged', 'transferred', 'needs_info', 'claimed_fixed']);
+    const fallback = classifyReplyDeterministically(replyText);
+
+    if (!hasApiKey()) {
+      return res.json({
+        ok: true,
+        ...fallback,
+        used_llm: false,
+        requires_human_approval: true
+      });
+    }
+
+    try {
+      const llm = await callSarvamLLM([
+        {
+          role: 'system',
+          content: [
+            'You are SankatSaathi Reply Reader. You ONLY read and classify a government department reply.',
+            'You must NOT change any case status directly; a human approves every recorded action.',
+            'Return STRICT JSON only with keys:',
+            '{ "label": "acknowledged" | "transferred" | "needs_info" | "claimed_fixed", "confidence": 0.0-1.0, "summary": "1 concise sentence", "drafted_action": "1 safe next-step sentence (never ask anyone to approach a live wire or stand in traffic)" }'
+          ].join('\n')
+        },
+        { role: 'user', content: `Department reply:\n${replyText.slice(0, 2000)}` }
+      ], 0.1, 350);
+
+      const safeLabel = validLabels.has(String(llm?.label || '').toLowerCase())
+        ? String(llm.label).toLowerCase()
+        : fallback.label;
+      return res.json({
+        ok: true,
+        label: safeLabel,
+        confidence: Math.min(0.99, Math.max(0.4, Number(llm?.confidence) || fallback.confidence)),
+        summary: String(llm?.summary || fallback.summary).trim().slice(0, 400),
+        drafted_action: String(llm?.drafted_action || fallback.drafted_action).trim().slice(0, 400),
+        used_llm: true,
+        requires_human_approval: true
+      });
+    } catch (llmErr) {
+      console.warn('[POST /api/reply/classify LLM fallback]', llmErr.message);
+      return res.json({
+        ok: true,
+        ...fallback,
+        used_llm: false,
+        requires_human_approval: true
+      });
+    }
+  } catch (err) {
+    console.error('[POST /api/reply/classify Error]', err);
+    return res.status(500).json({ error: err.message || 'Reply classification failed.' });
+  }
+});
+
 // Mount Teammate B APIs (Auth, Roles, Cases, Reports, Replies, Evidence, Hazards, Admin)
 app.use('/api', createTeammateBRouter({ routingRules, departmentById, classifyByKeywords }));
 
