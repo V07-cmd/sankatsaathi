@@ -20,6 +20,11 @@ const { isSupabaseConfigured, loadStore, saveStore, generateTicketCode } = requi
 const { savePendingVoiceNote } = require('./lib/outage_queue');
 const { detectHazard } = require('./lib/hazard');
 const { createTeammateBRouter } = require('./routes/teammate_b');
+const { getAssetHotspots } = require('./lib/assets');
+const { listComplaints } = require('./lib/clustering');
+const { isSmtpConfigured, listOutbox } = require('./lib/outbox');
+const { listSignals, scanGoogleNewsSignals, ingestCommunitySignals } = require('./lib/signals');
+const { buildFeed, voteFeedItem, addFeedComment, createFeedPost } = require('./lib/feed');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
@@ -1771,6 +1776,138 @@ app.post('/api/reply/classify', replyClassifyLimiter, aiLimiter, async (req, res
   } catch (err) {
     console.error('[POST /api/reply/classify Error]', err);
     return res.status(500).json({ error: 'Reply classification failed.' });
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Ported origin/parivx APIs: Media Status, Assets, Complaints, Outbox, Signals & Feed
+// ---------------------------------------------------------------------------
+app.get('/api/media/status', (_req, res) => {
+  const mediaDir = path.join(__dirname, 'public', 'media');
+  const entDir = path.join(mediaDir, 'entities');
+  const has = (name) => fs.existsSync(path.join(mediaDir, name));
+  const entities = fs.existsSync(entDir)
+    ? fs.readdirSync(entDir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)).map((f) => `/media/entities/${f}`)
+    : [];
+  res.json({
+    civic_montage: has('civic_montage.mp4'),
+    justice_montage: has('justice_montage.mp4'),
+    theme: has('theme.mp3'),
+    dark_metal: has('dark_metal.mp3'),
+    intro_narration: has('intro_narration.mp3'),
+    intro_cues: has('intro_cues.json'),
+    entities
+  });
+});
+
+app.get('/api/assets', (req, res) => {
+  const { department, ward, asset_id, hotspot } = req.query;
+  const assets = getAssetHotspots({ department, ward, asset_id, hotspot });
+  res.json({
+    count: assets.length,
+    hotspots: assets.filter((a) => a.is_hotspot).length,
+    assets
+  });
+});
+
+app.get('/api/complaints', (req, res) => {
+  const { status, priority, department, ward } = req.query;
+  const raw = listComplaints({ status, priority, department, ward });
+  // Strip any personal contact info from public clustered summaries
+  const complaints = raw.map((c) => {
+    const safe = { ...c };
+    delete safe.email;
+    delete safe.phone;
+    delete safe.user_email;
+    delete safe.reporter_contact;
+    return safe;
+  });
+  res.json({ count: complaints.length, complaints });
+});
+
+app.get('/api/outbox', requireRole('admin'), (req, res) => {
+  const { ticket_id, department, stage, type } = req.query;
+  const items = listOutbox({ ticket_id, department, stage, type });
+  res.json({
+    count: items.length,
+    dispatch_mode: isSmtpConfigured() ? 'smtp_or_simulated' : 'simulated',
+    outbox: items
+  });
+});
+
+app.get('/api/signals', (req, res) => {
+  const { department, location, source_type } = req.query;
+  const signals = listSignals({ department, location, source_type });
+  res.json({ count: signals.length, llm_calls: 0, signals });
+});
+
+app.post('/api/signals/scan', aiEndpointLimiter, async (req, res) => {
+  try {
+    const { location, city, queries, limit_per_query, boost_clusters } = req.body || {};
+    const result = await scanGoogleNewsSignals({
+      location,
+      city,
+      queries,
+      limitPerQuery: limit_per_query,
+      boostClusters: boost_clusters !== undefined ? String(boost_clusters) !== 'false' : true,
+      routingRules
+    });
+    return res.json(result);
+  } catch (err) {
+    console.error('[POST /api/signals/scan Error]', err);
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Signal scan failed.' });
+  }
+});
+
+app.post('/api/signals/ingest', (req, res) => {
+  try {
+    const { text, posts, location, city, source_url, source_type, boost_clusters } = req.body || {};
+    const result = ingestCommunitySignals({
+      text,
+      posts,
+      location,
+      city,
+      source_url,
+      source_type,
+      boostClusters: boost_clusters !== undefined ? String(boost_clusters) !== 'false' : true,
+      routingRules
+    });
+    return res.json(result);
+  } catch (err) {
+    console.error('[POST /api/signals/ingest Error]', err);
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Signal ingest failed.' });
+  }
+});
+
+app.get('/api/feed', (req, res) => {
+  const { sort, community } = req.query;
+  return res.json(buildFeed({ sort, community }));
+});
+
+app.post('/api/feed/post', (req, res) => {
+  try {
+    const result = createFeedPost(req.body || {}, routingRules);
+    return res.status(201).json(result);
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Could not create post.' });
+  }
+});
+
+app.post('/api/feed/:id/vote', (req, res) => {
+  try {
+    const delta = req.body?.delta !== undefined ? Number(req.body.delta) : 1;
+    return res.json(voteFeedItem(req.params.id, delta));
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Vote failed.' });
+  }
+});
+
+app.post('/api/feed/:id/comment', (req, res) => {
+  try {
+    const { author, text } = req.body || {};
+    return res.status(201).json(addFeedComment(req.params.id, { author, text }));
+  } catch (err) {
+    return res.status(err.statusCode || 500).json({ error: err.message || 'Comment failed.' });
   }
 });
 

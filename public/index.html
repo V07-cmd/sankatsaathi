@@ -1324,6 +1324,37 @@
         </div>
       </div>
 
+      <!-- Asset Hotspots & Zero-Token Signal Scanner (ported from origin/parivx) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">Asset Hotspots Directory</p>
+              <p class="text-[11px] text-slate-500">Repeat-failure poles, drains, and road segments with repair history.</p>
+            </div>
+            <button type="button" onclick="loadAssetHotspots()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[11px] font-bold text-slate-700">Load Hotspots</button>
+          </div>
+          <div id="assetHotspotsList" class="space-y-1.5 text-[11px] text-slate-600 max-h-48 overflow-y-auto">
+            <p class="italic text-slate-400">Click "Load Hotspots" to query GET /api/assets.</p>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">Civic Signal Scanner (Zero-Token RSS)</p>
+              <p class="text-[11px] text-slate-500">Google News RSS with 3-layer spam/ad filtering (0 LLM calls).</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="signalScanCity" type="text" placeholder="City (e.g. Kolkata)" class="w-28 sm:w-32 px-2 py-1 rounded-lg border border-slate-200 text-[11px]" />
+              <button type="button" onclick="runCivicSignalScan()" class="px-2.5 py-1.5 rounded-lg bg-civic-600 hover:bg-civic-700 text-[11px] font-bold">Scan Signals</button>
+            </div>
+          </div>
+          <div id="signalScanList" class="space-y-1.5 text-[11px] text-slate-600 max-h-48 overflow-y-auto">
+            <p class="italic text-slate-400">Click "Scan Signals" to fetch verified civic headlines via POST /api/signals/scan.</p>
+          </div>
+        </div>
+      </div>
+
       <!-- Scroll-Based Storytelling: How SankatSaathi Transforms a Complaint -->
       <div id="storySection" class="sm-story-card p-6 sm:p-8" data-sm-reveal>
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
@@ -2945,7 +2976,7 @@ Concerned Citizen
       document.getElementById('tabBtnCallMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'call' ? a : i}`;
       document.getElementById('tabBtnToolsMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'tools' ? a : i}`;
       if (tab === 'tracker') renderTracker();
-      if (tab === 'feed') renderFeed();
+      if (tab === 'feed') { renderFeed(); if (USE_LIVE_API) syncFeedFromServer(); }
       if (tab === 'call' && !callSessionId && USE_LIVE_API) initCallGreeting();
       /* Keep user in workspace when switching tabs */
     }
@@ -5850,6 +5881,96 @@ Concerned Citizen
       if (agentTimerId) { clearInterval(agentTimerId); agentTimerId = null; }
     }
 
+    async function loadAssetHotspots() {
+      const box = document.getElementById('assetHotspotsList');
+      if (!box) return;
+      box.innerHTML = '<p class="italic">Loading asset catalog...</p>';
+      try {
+        const res = await fetch('/api/assets');
+        const data = await res.json();
+        const items = Array.isArray(data.assets) ? data.assets : [];
+        if (!items.length) { box.innerHTML = '<p class="italic">No assets returned.</p>'; return; }
+        box.innerHTML = items.slice(0, 8).map((a) => `
+          <div class="p-2 rounded-lg border border-[#dfd1be]/40 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold truncate">${escapeHtml(a.name || a.asset_id)}</p>
+              <p class="text-[10px] opacity-80">${escapeHtml(a.ward || '')} · ${escapeHtml(a.built_by_contractor || 'Municipal')}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${a.is_hotspot ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'}">${escapeHtml(String(a.repeat_failures ?? a.maintenance_history?.length ?? 0))} fails</span>
+          </div>
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-200">Asset query failed: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function runCivicSignalScan() {
+      const box = document.getElementById('signalScanList');
+      const cityInput = document.getElementById('signalScanCity');
+      if (!box) return;
+      const city = (cityInput?.value || 'Kolkata').trim();
+      box.innerHTML = `<p class="italic">Scanning verified civic RSS signals for ${escapeHtml(city)}...</p>`;
+      try {
+        const res = await fetch('/api/signals/scan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ city, location: city, limit_per_query: 3 })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        const list = Array.isArray(data.accepted_signals) ? data.accepted_signals : (Array.isArray(data.signals) ? data.signals : []);
+        if (!list.length) {
+          box.innerHTML = `<p class="italic">No new civic headlines matched for ${escapeHtml(city)} (0 LLM calls).</p>`;
+          return;
+        }
+        box.innerHTML = list.slice(0, 6).map((s) => `
+          <div class="p-2 rounded-lg border border-[#dfd1be]/40 space-y-0.5">
+            <p class="font-bold leading-snug">${escapeHtml(s.title || s.summary || 'Civic signal')}</p>
+            <p class="text-[10px] opacity-80">${escapeHtml(s.department_id || 'municipal')} · ${escapeHtml(s.source_name || s.source_type || 'RSS')}</p>
+          </div>
+        `).join('');
+      } catch (err) {
+        box.innerHTML = `<p class="text-rose-200">Scan failed: ${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function syncFeedFromServer() {
+      try {
+        const res = await fetch('/api/feed');
+        if (!res.ok) return;
+        const data = await res.json();
+        const serverPosts = Array.isArray(data.posts) ? data.posts : [];
+        if (!serverPosts.length) return;
+        const existing = new Set(feedPosts.map((p) => p.id));
+        let added = 0;
+        for (const sp of serverPosts) {
+          if (!sp.id || existing.has(sp.id)) continue;
+          feedPosts.unshift({
+            id: sp.id,
+            title: sp.title || 'Civic update',
+            area: sp.location || sp.ward || 'City',
+            dept: sp.department_id || 'municipal',
+            author: sp.author || 'u/citizen',
+            isAgent: false,
+            body: sp.body || sp.summary || '',
+            imageUrl: sp.image_data_url || null,
+            votes: Number(sp.votes) || 1,
+            userVote: 0,
+            createdAt: sp.created_at || new Date().toISOString(),
+            comments: Array.isArray(sp.comments) ? sp.comments.map((c) => ({ author: c.author || 'u/citizen', isAgent: false, text: c.text || '', createdAt: c.created_at || new Date().toISOString() })) : []
+          });
+          added += 1;
+        }
+        if (added > 0) {
+          saveFeed();
+          updateTabBadges();
+          renderFeed();
+        }
+      } catch {
+        // Offline / Mock Mode fallback silently keeps local feed
+      }
+    }
+
     function submitFeedPost(e) {
       e.preventDefault();
       const title = document.getElementById('feedTitleInput').value.trim();
@@ -5857,13 +5978,27 @@ Concerned Citizen
       const dept = document.getElementById('feedDeptInput').value;
       const body = document.getElementById('feedBodyInput').value.trim();
       if (!title || !area || !body) return;
-      feedPosts.unshift({
+      const imgData = feedPhoto?.dataUrl || null;
+      const localPost = {
         id: `post-${Date.now()}`,
         title, area, dept, author: 'You', isAgent: false, body,
-        imageUrl: feedPhoto?.dataUrl || null,
+        imageUrl: imgData,
         imageHash: feedPhoto?.hash || null,
         votes: 1, userVote: 1, createdAt: new Date().toISOString(), comments: []
-      });
+      };
+      feedPosts.unshift(localPost);
+      if (USE_LIVE_API) {
+        fetch('/api/feed/post', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, body, location: area, department: dept, author: 'You', image_data_url: imgData })
+        }).then((r) => r.json()).then((d) => {
+          if (d?.post?.id) {
+            localPost.id = d.post.id;
+            saveFeed();
+          }
+        }).catch(() => {});
+      }
       document.getElementById('feedTitleInput').value = '';
       document.getElementById('feedAreaInput').value = '';
       document.getElementById('feedBodyInput').value = '';
@@ -5876,8 +6011,16 @@ Concerned Citizen
     function voteFeedPost(id, dir) {
       const p = feedPosts.find((x) => x.id === id);
       if (!p) return;
+      const delta = p.userVote === dir ? -dir : (dir - p.userVote);
       if (p.userVote === dir) { p.votes -= dir; p.userVote = 0; }
       else { p.votes += (dir - p.userVote); p.userVote = dir; }
+      if (USE_LIVE_API && /^(POST|SIG|CMP)-/i.test(String(id))) {
+        fetch(`/api/feed/${encodeURIComponent(id)}/vote`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ delta })
+        }).catch(() => {});
+      }
       saveFeed();
       renderFeed();
     }
@@ -5894,6 +6037,13 @@ Concerned Citizen
       const p = feedPosts.find((x) => x.id === id);
       if (!p || !text) return;
       p.comments.push({ author: 'You', isAgent: false, text, createdAt: new Date().toISOString() });
+      if (USE_LIVE_API && /^(POST|SIG|CMP)-/i.test(String(id))) {
+        fetch(`/api/feed/${encodeURIComponent(id)}/comment`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ author: 'You', text })
+        }).catch(() => {});
+      }
       input.value = '';
       expandedFeedComments[id] = true;
       saveFeed();
