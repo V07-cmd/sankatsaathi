@@ -39,7 +39,7 @@ function drawReport2d(canvas, t, hover) {
   const cx = w * 0.5;
   const cy = h * 0.56;
   const maxR = Math.min(w, h) * 0.36;
-  ctx.strokeStyle = 'rgba(250, 245, 236, 0.9)';
+  ctx.strokeStyle = 'rgba(18, 18, 16, 0.88)';
   ctx.lineWidth = 1.6;
   const rings = 9;
   for (let i = 0; i < rings; i += 1) {
@@ -51,7 +51,7 @@ function drawReport2d(canvas, t, hover) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = '#faf5ec';
+  ctx.fillStyle = '#121210';
   ctx.beginPath();
   ctx.arc(cx, cy, 12 + Math.sin(t * 2.5) * 2.5, 0, Math.PI * 2);
   ctx.fill();
@@ -63,7 +63,7 @@ function drawTracker2d(canvas, t, hover) {
   const cx = w * 0.5;
   const cy = h * 0.56;
   const baseR = Math.min(w, h) * 0.33;
-  ctx.strokeStyle = '#4e0b18';
+  ctx.strokeStyle = '#121210';
   ctx.lineCap = 'round';
   const speed = 0.5 + hover * 0.8;
   for (let i = 0; i < 4; i += 1) {
@@ -94,7 +94,7 @@ function drawCall2d(canvas, t, hover) {
   ctx.clearRect(0, 0, w, h);
   const cy = h * 0.56;
   const amp = Math.min(w, h) * (0.14 + hover * 0.05);
-  ctx.strokeStyle = '#4a0b16';
+  ctx.strokeStyle = '#111110';
   const strands = 6;
   for (let s = 0; s < strands; s += 1) {
     ctx.lineWidth = s === 0 ? 2.4 : 1.1;
@@ -120,7 +120,7 @@ function drawEchoFallback2d(canvas, t) {
   const cy = h * 0.56;
   const rx = Math.min(w, h) * 0.3;
   const ry = Math.min(w, h) * 0.16;
-  ctx.strokeStyle = '#faf5ec';
+  ctx.strokeStyle = '#121210';
   ctx.lineWidth = 1.4;
   for (let i = 0; i < 20; i += 1) {
     const a = (i / 20) * Math.PI + t * 0.25;
@@ -149,7 +149,7 @@ function createThreePoster(canvas, kind) {
     group.position.y = -0.18;
     scene.add(group);
 
-    const inkMat = new THREE.MeshBasicMaterial({ color: 0xfaf5ec, wireframe: true });
+    const inkMat = new THREE.MeshBasicMaterial({ color: 0x121210, wireframe: true });
     if (kind === 'echo') {
       const geo = new THREE.TorusKnotGeometry(0.95, 0.28, 96, 12, 2, 5);
       const mesh = new THREE.Mesh(geo, inkMat);
@@ -157,12 +157,12 @@ function createThreePoster(canvas, kind) {
     } else {
       const coreGeo = new THREE.IcosahedronGeometry(0.92, 1);
       const edges = new THREE.EdgesGeometry(coreGeo);
-      const lineMat = new THREE.LineBasicMaterial({ color: 0xfaf5ec });
+      const lineMat = new THREE.LineBasicMaterial({ color: 0x121210 });
       group.add(new THREE.LineSegments(edges, lineMat));
-      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.022, 8, 64), new THREE.MeshBasicMaterial({ color: 0xfaf5ec }));
+      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.32, 0.022, 8, 64), new THREE.MeshBasicMaterial({ color: 0x121210 }));
       ring1.rotation.x = Math.PI * 0.38;
       group.add(ring1);
-      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.016, 8, 64), new THREE.MeshBasicMaterial({ color: 0xfaf5ec }));
+      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.52, 0.016, 8, 64), new THREE.MeshBasicMaterial({ color: 0x121210 }));
       ring2.rotation.y = Math.PI * 0.35;
       ring2.rotation.x = Math.PI * 0.58;
       group.add(ring2);
