@@ -39,96 +39,24 @@
     if (hasGsap()) {
       window.gsap.fromTo(
         spans,
-        { opacity: 0, y: 14, filter: 'blur(6px)' },
+        { opacity: 0, y: 10 },
         {
           opacity: 1,
           y: 0,
-          filter: 'blur(0px)',
-          duration: 0.62,
-          stagger: 0.065,
-          ease: 'power3.out',
-          clearProps: 'filter,transform'
+          duration: 0.42,
+          stagger: 0.045,
+          ease: 'power2.out',
+          clearProps: 'transform'
         }
       );
     }
   }
 
   // -------------------------------------------------------------------------
-  // 2. HeroBackdrop — subtle ambient motes + mouse-responsive radial glow
+  // 2. HeroBackdrop — intentionally disabled (real product slip replaces glow/particles)
   // -------------------------------------------------------------------------
   function initHeroBackdrop() {
-    const stage = document.querySelector('.sm-hero-stage');
-    const canvas = document.getElementById('smHeroParticles');
-    if (!stage || !canvas) return;
-
-    // Mouse-responsive ambient lighting (desktop only)
-    if (!isTouchDevice() && !reducedMotion()) {
-      stage.addEventListener('pointermove', (e) => {
-        const r = stage.getBoundingClientRect();
-        const px = ((e.clientX - r.left) / Math.max(1, r.width)) * 100;
-        const py = ((e.clientY - r.top) / Math.max(1, r.height)) * 100;
-        stage.style.setProperty('--hero-mx', `${px.toFixed(1)}%`);
-        stage.style.setProperty('--hero-my', `${py.toFixed(1)}%`);
-      }, { passive: true });
-    }
-
-    if (reducedMotion()) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const mobile = window.innerWidth < 640;
-    const count = mobile ? 14 : 26;
-    let w = 0, h = 0, raf = null;
-    const motes = Array.from({ length: count }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.00018,
-      vy: -0.00012 - Math.random() * 0.00022,
-      r: 0.9 + Math.random() * 1.5,
-      a: 0.14 + Math.random() * 0.28,
-      cyan: i % 3 !== 0
-    }));
-
-    function resize() {
-      const r = stage.getBoundingClientRect();
-      w = Math.max(1, Math.floor(r.width));
-      h = Math.max(1, Math.floor(r.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.floor(w * dpr);
-      canvas.height = Math.floor(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    function frame() {
-      raf = null;
-      if (document.hidden || document.body.classList.contains('aparichit-3') || stage.offsetParent === null) return;
-      ctx.clearRect(0, 0, w, h);
-      for (const m of motes) {
-        m.x += m.vx;
-        m.y += m.vy;
-        if (m.y < -0.05) { m.y = 1.05; m.x = Math.random(); }
-        if (m.x < -0.05) m.x = 1.05;
-        if (m.x > 1.05) m.x = -0.05;
-        ctx.fillStyle = m.cyan ? `rgba(103,232,249,${m.a})` : `rgba(147,197,253,${m.a})`;
-        ctx.beginPath();
-        ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(frame);
-    }
-
-    function ensure() {
-      if (raf !== null || document.hidden || reducedMotion()) return;
-      if (stage.offsetParent !== null && !document.body.classList.contains('aparichit-3')) {
-        raf = requestAnimationFrame(frame);
-      }
-    }
-
-    window.addEventListener('resize', resize, { passive: true });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) ensure(); });
-    new MutationObserver(ensure).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    resize();
-    ensure();
+    // Kept as a no-op hook per DESIGN.md: no decorative glow blobs or particles.
   }
 
   // -------------------------------------------------------------------------
@@ -157,7 +85,7 @@
 
     const icons = [
       '<path d="M12 1a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19 10v1a7 7 0 0 1-14 0v-1" fill="none" stroke="currentColor" stroke-width="1.7"/>',
-      '<path d="M12 3l2.2 4.8L19 10l-4.8 2.2L12 17l-2.2-4.8L5 10l4.8-2.2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>',
+      '<path d="M4 12h2M8 7v10M12 4v16M16 7v10M20 12h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
       '<circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 9v4M12 16h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
       '<path d="M4 20h16M6 20V8l6-4 6 4v12M10 12h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
       '<path d="M7 4h7l5 5v11H7zM14 4v5h5M10 14h6M10 17h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -368,8 +296,8 @@
           lastBars[i] = v;
           const barH = Math.max(2, v * (h - 4));
           const grad = ctx.createLinearGradient(0, (h - barH) / 2, 0, (h + barH) / 2);
-          grad.addColorStop(0, v > 0.45 ? '#fb7185' : '#22d3ee');
-          grad.addColorStop(1, v > 0.45 ? '#f43f5e' : '#3b82f6');
+          grad.addColorStop(0, v > 0.45 ? '#b42318' : '#163a70');
+          grad.addColorStop(1, v > 0.45 ? '#dc2626' : '#2c5da8');
           ctx.fillStyle = grad;
           ctx.fillRect(i * step + 1, (h - barH) / 2, Math.max(2, step - 3), barH);
         }
@@ -449,13 +377,12 @@
         el.dataset.smRevealed = '1';
         window.gsap.fromTo(
           el,
-          { opacity: 0, y: 20 },
+          { y: 12 },
           {
-            opacity: 1,
             y: 0,
-            duration: 0.6,
-            ease: 'power3.out',
-            scrollTrigger: { trigger: el, start: 'top 86%', once: true },
+            duration: 0.45,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 90%', once: true },
             clearProps: 'transform'
           }
         );
@@ -468,29 +395,17 @@
         window.gsap.to(spine, {
           strokeDashoffset: 0,
           ease: 'none',
-          scrollTrigger: { trigger: story, start: 'top 80%', end: 'bottom 96%', scrub: 0.35 }
+          scrollTrigger: { trigger: story, start: 'top 85%', end: 'bottom 98%', scrub: 0.25 }
         });
       }
 
-      steps.forEach((step, idx) => {
-        window.gsap.fromTo(
-          step,
-          { opacity: 0.28, x: -10 },
-          {
-            opacity: 1,
-            x: 0,
-            duration: 0.45,
-            ease: 'power2.out',
-            scrollTrigger: {
-              trigger: step,
-              start: 'top 82%',
-              once: true,
-              onEnter: () => step.classList.add('is-lit')
-            },
-            delay: idx * 0.04,
-            clearProps: 'transform'
-          }
-        );
+      steps.forEach((step) => {
+        window.ScrollTrigger.create({
+          trigger: step,
+          start: 'top 88%',
+          once: true,
+          onEnter: () => step.classList.add('is-lit')
+        });
       });
     } else if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => {
