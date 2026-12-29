@@ -63,8 +63,10 @@ const departmentById = new Map(routingRules.departments.map((d) => [d.id, d]));
 const languageByCode = new Map(routingRules.supported_languages.map((l) => [l.code, l]));
 
 // Two-tier LRU + disk-persistent cache for Bulbul TTS audio & UI translations
-const TTS_CACHE_DIR = path.join(__dirname, '.tts-cache');
-const I18N_CACHE_DIR = path.join(__dirname, '.i18n-cache');
+// Use /tmp on Vercel serverless where /var/task is read-only.
+const CACHE_BASE_DIR = process.env.VERCEL ? path.join('/tmp', 'sankatsaathi') : __dirname;
+const TTS_CACHE_DIR = path.join(CACHE_BASE_DIR, '.tts-cache');
+const I18N_CACHE_DIR = path.join(CACHE_BASE_DIR, '.i18n-cache');
 const i18nMemoryCache = new Map();
 const I18N_CACHE_MAX = 80;
 const rawCacheMax = Number(process.env.TTS_CACHE_MAX);
@@ -2044,12 +2046,19 @@ ensureJudgeDemoAccountLocal();
 if (isSupabaseConfigured()) {
   ensureJudgeDemoInSupabase().catch(() => {});
 }
-startEscalationScheduler();
+// Avoid holding long-lived interval timers open inside Vercel serverless functions
+if (!process.env.VERCEL) {
+  startEscalationScheduler();
+}
 
-app.listen(PORT, () => {
-  console.log(`\nSankatSaathi running at http://localhost:${PORT}`);
-  console.log(`Sarvam API Key: ${hasApiKey() ? 'Configured' : 'Not set (Demo Mock Mode still works in UI)'}`);
-  console.log(`Database Mode: Local JSON Store (data/store.json + private disk photos)${isSupabaseConfigured() ? ' | Supabase SQL + Auth enabled' : (isSupabaseAuthConfigured() ? ' | Supabase Auth enabled' : '')}`);
-  console.log(`Models → STT: ${SARVAM_STT_MODEL} | LLM: ${SARVAM_LLM_MODEL} | TTS: ${SARVAM_TTS_MODEL} (${DEFAULT_SAFE_SPEAKER})`);
-  console.log(`Languages → ${routingRules.supported_languages.length} total (${routingRules.supported_languages.filter((l) => l.bulbul_tts).length} Bulbul voice + 12 STT/draft)\n`);
-});
+if (!process.env.VERCEL && require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`\nSankatSaathi running at http://localhost:${PORT}`);
+    console.log(`Sarvam API Key: ${hasApiKey() ? 'Configured' : 'Not set (Demo Mock Mode still works in UI)'}`);
+    console.log(`Database Mode: Local JSON Store (data/store.json + private disk photos)${isSupabaseConfigured() ? ' | Supabase SQL + Auth enabled' : (isSupabaseAuthConfigured() ? ' | Supabase Auth enabled' : '')}`);
+    console.log(`Models → STT: ${SARVAM_STT_MODEL} | LLM: ${SARVAM_LLM_MODEL} | TTS: ${SARVAM_TTS_MODEL} (${DEFAULT_SAFE_SPEAKER})`);
+    console.log(`Languages → ${routingRules.supported_languages.length} total (${routingRules.supported_languages.filter((l) => l.bulbul_tts).length} Bulbul voice + 12 STT/draft)\n`);
+  });
+}
+
+module.exports = app;

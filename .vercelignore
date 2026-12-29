@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+data/
+storage/
+.tts-cache/
+.i18n-cache/
+ui ideas/
+tests/
+hardware/
+scripts/
+supabase/
+*.md
+run.sh
+run.bat

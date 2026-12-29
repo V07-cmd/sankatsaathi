@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "server.js": {
+      "includeFiles": "{routing_rules.json,assets_catalog.json}",
+      "maxDuration": 30
+    }
+  }
+}
