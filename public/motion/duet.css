@@ -599,7 +599,7 @@ body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(input, t
 }
 
 /* Warm-ivory inner surfaces (buttons, pills, dropzone, matrix cards, transcript) ALWAYS use dark burgundy ink */
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(.ss-card, .sm-spread-shell, article, #panelTracker details, #panelTracker > div.bg-white, #panelTools > div.bg-white, #panelTools > .grid > div.bg-white, #pipelineLoader, #resultCard) :is(button.bg-white, a.bg-white, span.bg-white, span.bg-slate-100, span.bg-slate-200, .bg-slate-50:not(#routingMatrixFooter), .bg-slate-100, .bg-slate-50\/70, .bg-indigo-100, .bg-indigo-50, .bg-emerald-50, .bg-amber-50, .bg-sky-50, .bg-red-50, .bg-violet-50, .bg-rose-50, #dropzone, #callQuickReplies button, #routingMatrixGrid > div, #routingMatrixGrid > button) {
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(.ss-card, .sm-spread-shell, article, #panelTracker details, #panelTracker > div.bg-white, #panelTools > div.bg-white, #panelTools > .grid > div.bg-white, #pipelineLoader, #resultCard) :is(button.bg-white:not([onclick*="resultLetterTab"]), a.bg-white, span.bg-white, span.bg-slate-100, span.bg-slate-200, .bg-slate-50:not(#routingMatrixFooter), .bg-slate-100, .bg-slate-50\/70, .bg-indigo-100, .bg-indigo-50, .bg-emerald-50, .bg-amber-50, .bg-sky-50, .bg-red-50, .bg-violet-50, .bg-rose-50, #dropzone, #callQuickReplies button, #routingMatrixGrid > div, #routingMatrixGrid > button) {
   color: #2a0b12 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(.ss-card, .sm-spread-shell, article, #panelTracker details, #panelTracker > div.bg-white, #panelTools > div.bg-white, #panelTools > .grid > div.bg-white, #pipelineLoader, #resultCard) :is(button.bg-white, .bg-slate-50:not(#routingMatrixFooter), .bg-slate-100, .bg-slate-50\/70, #dropzone, #routingMatrixGrid > div, #routingMatrixGrid > button) :is(p, span, strong, small, code, h3, h4, svg, div) {
@@ -982,6 +982,145 @@ body.aparichit-3 .duet-gallery-section {
 }
 @media (prefers-reduced-motion: reduce) {
   .duet-credits-roll.is-rolling { animation: none !important; }
+}
+
+/* ========================================================================= */
+/* HIGH-CONTRAST DRAFT, LETTER, TRACKER EXPAND & PASTEL SUB-PANEL OVERRIDES  */
+/* Ensures ZERO white-on-white or dark-on-dark washed text anywhere inside   */
+/* #resultCard, Tracker expanded letters/escalations, and Case Screen modal. */
+/* ========================================================================= */
+
+/* 1. #resultCard header bar stays deep burgundy with crisp warm ivory ink */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard > div:first-child {
+  background: #3a0610 !important;
+  color: #faf5ec !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard > div:first-child :is(span, p, strong):not([class*="bg-red-"]):not([class*="bg-amber-"]):not([class*="bg-emerald-"]):not([class*="bg-sky-"]):not([class*="bg-rose-"]) {
+  color: #faf5ec !important;
+}
+
+/* 2. Every drafted letter container (.letter-pre) is ALWAYS dark ink on warm ivory paper */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .letter-pre,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(#resultCard, article, .sm-expand-panel) div.bg-white:has(> .letter-pre) {
+  background: #faf5ec !important;
+  color: #2a0b12 !important;
+  border-color: #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .letter-pre * {
+  color: #2a0b12 !important;
+}
+
+/* 3. Expanded Tracker Letter / Event History / Escalation panels: crisp dark ink on light paper */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article :is(.sm-expand-panel, .bg-rose-50) {
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .sm-expand-panel .bg-white,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .bg-rose-50 .bg-white {
+  background: #faf5ec !important;
+  color: #2a0b12 !important;
+  border-color: #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .sm-expand-panel .bg-white :is(p, ul, li, span, strong, div, code),
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .bg-rose-50 :is(span, p, strong, div, button.bg-white) {
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .bg-rose-50 button.bg-rose-700 {
+  background: #9f1239 !important;
+  color: #faf5ec !important;
+}
+
+/* 4. Light pastel sub-cards inside #resultCard & Tracker (Draft warning, Routed Authority, STT box) */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(#resultCard, article, .ss-card) :is(.bg-amber-50, .bg-amber-100, .bg-civic-50, .bg-sky-50, .bg-emerald-50, .bg-rose-50, .bg-purple-50, .bg-orange-50, .bg-teal-50, .bg-cyan-50, .bg-yellow-50, .bg-blue-50, .bg-indigo-50) {
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(#resultCard, article, .ss-card) :is(.bg-amber-50, .bg-amber-100, .bg-civic-50, .bg-sky-50, .bg-emerald-50, .bg-rose-50, .bg-purple-50, .bg-orange-50, .bg-teal-50, .bg-cyan-50, .bg-yellow-50, .bg-blue-50, .bg-indigo-50) :is(p, h3, h4, strong, span, div, code, small, li):not(.bg-rose-700):not(.bg-amber-600):not(.bg-emerald-600):not(.bg-civic-600):not(.bg-indigo-600) {
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard :is(.bg-amber-50, .bg-amber-100) :is(strong, p, span) {
+  color: #6b3b00 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard .bg-slate-200\/80 {
+  background: #e9d9c8 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard .bg-slate-200\/80 button {
+  color: #460915 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard div.bg-slate-200\/80 > button.bg-white,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard .bg-slate-200\/80 button.bg-white:hover {
+  background: #4e0b18 !important;
+  color: #faf5ec !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard .bg-civic-50 {
+  background: #f5ecde !important;
+  border-color: #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard button[data-voice-btn] {
+  background: #faf5ec !important;
+  color: #460915 !important;
+  border-color: #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard button[data-voice-btn] .voice-label {
+  color: #460915 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard .bg-slate-900 {
+  background: #faf5ec !important;
+  color: #460915 !important;
+  border: 1px solid #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard .bg-white.text-slate-800,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard .bg-white .text-slate-800 {
+  color: #2a0b12 !important;
+}
+
+/* 5. #pipelineLoader steps inside burgundy container */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #pipelineLoader .pipeline-step {
+  background: #faf5ec !important;
+  border-color: #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #pipelineLoader .pipeline-step :is(p, code, span) {
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #pipelineLoader .pipeline-step .step-dot {
+  background: #4e0b18 !important;
+  color: #faf5ec !important;
+}
+
+/* 6. Status badges, buttons & solid opacity inside Case Screen modal + Tracker hover states */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article button:is([onclick^="toggleTicketPanel"], [onclick^="openGhostCameraModal"], [onclick^="openScanModal"], [data-voice-btn]):hover {
+  background: #faf5ec !important;
+  color: #2a0b12 !important;
+  border-color: #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article button:is([onclick^="toggleTicketPanel"], [onclick^="openGhostCameraModal"], [onclick^="openScanModal"], [data-voice-btn]):hover span {
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal > div {
+  background: #fffaf2 !important;
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal #caseScreenBody {
+  background: #fffaf2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal .bg-civic-600,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal button.bg-civic-600,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal button[onclick^="markCaseAsFiled"] {
+  background: #4e0b18 !important;
+  color: #faf5ec !important;
+  border-color: #4e0b18 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal label.bg-civic-50,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal label.cursor-pointer,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal button[onclick*="fixPhotoInput"],
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal label[for="fixPhotoInput"] {
+  background: #faf5ec !important;
+  color: #2a0b12 !important;
+  border-color: #c8b39a !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal textarea,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #caseScreenModal input {
+  background: #faf5ec !important;
+  color: #2a0b12 !important;
+  border-color: #c8b39a !important;
 }
 
 /* Hide old heavy floating chrome while on cover; keep clean inline nav inside workspace */
