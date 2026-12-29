@@ -453,22 +453,21 @@
       <!-- Desktop Tab Switcher -->
       <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0" aria-label="Primary">
         <button id="tabBtnReport" onclick="switchTab('report')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
-          Report Issue
+          Report
         </button>
         <button id="tabBtnTracker" onclick="switchTab('tracker')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          <span>Tracker<span class="hidden 2xl:inline"> Dashboard</span></span>
+          <span>Tracker</span>
           <span id="trackerCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">2</span>
         </button>
         <button id="tabBtnFeed" onclick="switchTab('feed')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          Civic Feed
+          Feed
           <span id="feedCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">3</span>
         </button>
         <button id="tabBtnCall" onclick="switchTab('call')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          Voice Call
+          Call
+        </button>
+        <button id="tabBtnTools" onclick="switchTab('tools')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
+          Tools
         </button>
       </nav>
 
@@ -520,7 +519,7 @@
 
     <!-- Mobile Tab Switcher -->
     <div class="md:hidden border-t border-slate-200/70 px-4 py-2 bg-white">
-      <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
+      <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl">
         <button id="tabBtnReportMobile" onclick="switchTab('report')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">Report</button>
         <button id="tabBtnTrackerMobile" onclick="switchTab('tracker')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1">
           Tracker
@@ -531,6 +530,7 @@
           <span id="feedCountBadgeMobile" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">3</span>
         </button>
         <button id="tabBtnCallMobile" onclick="switchTab('call')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">Call</button>
+        <button id="tabBtnToolsMobile" onclick="switchTab('tools')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">Tools</button>
       </div>
     </div>
   </header>
@@ -608,6 +608,7 @@
                 <button type="button" class="sm-chapter-dot" data-chapter-dot="tracker" aria-label="Section 2: Tracker Dashboard"></button>
                 <button type="button" class="sm-chapter-dot" data-chapter-dot="feed" aria-label="Section 3: Civic Feed"></button>
                 <button type="button" class="sm-chapter-dot" data-chapter-dot="call" aria-label="Section 4: Voice Call"></button>
+                <button type="button" class="sm-chapter-dot" data-chapter-dot="tools" aria-label="Section 5: Ops &amp; Tools"></button>
               </div>
             </div>
 
@@ -680,30 +681,6 @@
           </div>
         </div>
 
-        <!-- Compact Technical Routing Strip + Sideways Section Chevrons -->
-        <div class="sm-spread-plate">
-          <button type="button" data-chapter-prev class="sm-spread-arrow sm-spread-arrow-prev hidden sm:inline-flex" aria-label="Previous section">‹</button>
-          <button type="button" data-chapter-next class="sm-spread-arrow sm-spread-arrow-next hidden sm:inline-flex" aria-label="Next section">›</button>
-          <div class="max-w-4xl mx-auto">
-            <div id="heroAiWorkflowHost"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Asymmetric Honesty Strip (replaces generic 4-box feature filler) -->
-      <div class="sm-honesty-strip">
-        <div class="p-4 sm:p-5">
-          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#146c43] font-semibold mb-1.5">One thing this actually solves</p>
-          <p class="text-sm text-[#151b23] leading-relaxed">
-            Most civic complaints stall because a pothole goes to the Municipality instead of PWD, or a sparking wire gets buried behind a form. Every submission runs zero-AI safety rules first, strips photo GPS/EXIF on disk, and ties the draft to a real <span class="font-mono text-xs font-semibold">24h–120h</span> escalation clock.
-          </p>
-        </div>
-        <div class="p-4 sm:p-5 bg-[#f8f9fb]">
-          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9a5b00] font-semibold mb-1.5">What it does not do</p>
-          <p class="text-xs sm:text-[13px] text-[#4b5665] leading-relaxed">
-            SankatSaathi prepares drafts and tracks deadlines — it does <strong>not</strong> auto-submit to government portals. Department replies and escalation emails in this demo are labeled <strong>Simulated</strong>.
-          </p>
-        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -927,60 +904,9 @@
         </div>
       </div>
 
-      <!-- Scroll-Based Storytelling: How SankatSaathi Transforms a Complaint -->
-      <div id="storySection" class="sm-story-card p-6 sm:p-8" data-sm-reveal>
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
-          <div>
-            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-300/90 mb-1.5">Scroll Story · End-to-End Flow</p>
-            <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-50">From raw voice to department-ready grievance</h3>
-          </div>
-          <p class="text-xs text-slate-400 max-w-sm">Every step stays grounded in deterministic safety checks, SLA deadlines, and audit history.</p>
-        </div>
-
-        <div class="relative pl-9 sm:pl-12">
-          <svg class="absolute left-2 sm:left-3 top-2 bottom-2 w-4 h-[calc(100%-16px)] overflow-visible" viewBox="0 0 16 400" preserveAspectRatio="none" aria-hidden="true">
-            <line x1="8" y1="0" x2="8" y2="400" stroke="rgba(148,163,184,0.22)" stroke-width="2" />
-            <path id="smStorySpineFill" d="M 8 0 L 8 400" stroke="#22d3ee" stroke-width="2.2" fill="none" stroke-linecap="round" />
-          </svg>
-
-          <div class="grid grid-cols-1 gap-3.5">
-            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
-              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">01</span>
-              <div>
-                <h4 class="text-sm font-bold text-slate-100">Citizen speaks or snaps safely</h4>
-                <p class="text-xs text-slate-400 mt-1">Record in 23 Indian languages, type a quick note, or upload a photo. EXIF/GPS metadata is stripped before storage.</p>
-              </div>
-            </div>
-            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
-              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">02</span>
-              <div>
-                <h4 class="text-sm font-bold text-slate-100">Zero-AI safety override + Saaras STT</h4>
-                <p class="text-xs text-slate-400 mt-1">Hazards like live wires, fire, or open manholes immediately display 112 / 1912 warnings without waiting on any LLM.</p>
-              </div>
-            </div>
-            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
-              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">03</span>
-              <div>
-                <h4 class="text-sm font-bold text-slate-100">Authority routing &amp; SLA assignment</h4>
-                <p class="text-xs text-slate-400 mt-1">Maps the issue to Municipality, DISCOM, PWD/NHAI, or Traffic Police using versioned routing rules and deterministic SLAs.</p>
-              </div>
-            </div>
-            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
-              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">04</span>
-              <div>
-                <h4 class="text-sm font-bold text-slate-100">Formal draft &amp; native voice confirmation</h4>
-                <p class="text-xs text-slate-400 mt-1">Prepares a copy-ready English notice, regional summary, and spoken confirmation — clearly labeled draft-only until filed.</p>
-              </div>
-            </div>
-            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
-              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">05</span>
-              <div>
-                <h4 class="text-sm font-bold text-slate-100">Tamper-evident tracking &amp; escalation</h4>
-                <p class="text-xs text-slate-400 mt-1">Tracks real deadlines, flags reused closure photos, blocks prompt injections in replies, and escalates overdue cases once.</p>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 text-xs text-[#4b5665]">
+        <span>Drafts are prepared locally — SankatSaathi never auto-submits to government portals. Live-wire hazards show <strong>112 / 1912</strong> first.</span>
+        <button type="button" onclick="switchTab('tools')" class="font-semibold text-[#163a70] hover:underline whitespace-nowrap">How routing works &amp; Ops Tools →</button>
       </div>
     </section>
 
@@ -1001,60 +927,13 @@
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiStrip"></div>
 
-      <div id="deptRejectionStats" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
-
-      <!-- Time Machine & Rule Replay Controls -->
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="text-xs font-extrabold text-slate-900">⏱️ Time Machine (7 days in 30s) &amp; Rule Replay</p>
-          <p id="timeMachineStatus" class="text-[11px] text-slate-500">Fake dept (simulated) runs on a virtual clock to test delays, transfers, or false "fixed" claims.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="tmBehaviorSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
-            <option value="lies_fixed">Fake dept: Claims fixed (lies)</option>
-            <option value="transfers">Fake dept: Transfers case</option>
-            <option value="delays">Fake dept: Delays past SLA</option>
-          </select>
-          <button type="button" onclick="resetTimeMachine()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">Reset Clock</button>
-          <button type="button" onclick="runRuleReplayPreview()" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-800">Replay Rules</button>
-        </div>
-      </div>
-
-      <!-- Repair Crew Brain (OR-Tools / 2-opt) & Autonomous ESP32 Drain Sensors -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-extrabold text-slate-900">🗺️ Repair Crew Brain (Dynamic Route Optimizer)</p>
-              <p id="crewRouteMeta" class="text-[11px] text-slate-500">Balances hazard priority &amp; travel time. Replans whenever a new hazard arrives.</p>
-            </div>
-            <button type="button" onclick="planCrewRoute()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Plan / Replan Route</button>
-          </div>
-          <div class="rounded-xl border border-slate-200 bg-slate-950 overflow-hidden">
-            <svg id="crewRouteSvg" viewBox="0 0 600 220" class="w-full h-44 block" role="img" aria-label="Optimized repair crew route map">
-              <text x="300" y="115" text-anchor="middle" fill="#64748b" font-size="12" font-family="monospace">Click "Plan / Replan Route" to compute hazard-weighted stops</text>
-            </svg>
-          </div>
-          <div id="crewRouteStops" class="flex flex-wrap gap-1.5 text-[11px]"></div>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card flex flex-col justify-between gap-3">
-          <div class="space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <p class="text-xs font-extrabold text-slate-900">🌊 ESP32 Drain Sensors</p>
-              <button type="button" onclick="refreshDrainSensors(true)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700">Check Heartbeat</button>
-            </div>
-            <p class="text-[11px] text-slate-500">Ultrasonic noise-filtered alerts (80% × 3 readings opens a hazard case; silent &gt;15m raises fault).</p>
-            <div id="drainSensorsList" class="space-y-1.5 text-[11px] text-slate-600">
-              <p class="italic text-slate-400">No sensors polled yet.</p>
-            </div>
-          </div>
-          <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-mono">
-            POST /api/iot/drain/reading · hardware/esp32_drain_sensor/
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-2.5">
+      <details class="rounded-lg border border-[#cfd6de] bg-white">
+        <summary class="px-4 py-2.5 cursor-pointer text-xs font-semibold text-[#151b23] flex items-center justify-between select-none">
+          <span>Hazard Shield &amp; Saved Areas</span>
+          <span class="font-mono text-[10px] uppercase tracking-wider text-[#4b5665]">Toggle</span>
+        </summary>
+        <div class="px-4 pb-4 pt-1 border-t border-[#e3e8ee]">
+<div class="space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p class="text-xs font-extrabold text-slate-900">🛡️ Hazard Shield — Saved Areas</p>
@@ -1067,6 +946,8 @@
         </div>
         <div id="savedAreasList" class="flex flex-wrap gap-1.5"></div>
       </div>
+        </div>
+      </details>
 
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-card">
         <div class="flex flex-wrap items-center gap-1.5" id="statusFilters">
@@ -1194,6 +1075,152 @@
         <p id="callSessionMeta" class="text-[11px] font-mono text-slate-400">Session: not started · Endpoint: POST /api/chat (3-mode intent gate)</p>
       </div>
     </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: CIVIC OPS, HOW IT WORKS & FIELD TOOLS                          -->
+    <!-- ===================================================================== -->
+    <section id="panelTools" class="hidden sm-section-slide space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#4b5665] mb-1">System Internals &amp; Field Lab</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#151b23]">How Routing Works &amp; Ops Tools</h2>
+          <p class="mt-1 text-sm text-[#4b5665]">Pipeline architecture, crew routing, IoT drain sensors, time machine, and rule replay.</p>
+        </div>
+      </div>
+
+      <!-- Asymmetric Honesty Strip (replaces generic 4-box feature filler) -->
+      <div class="sm-honesty-strip">
+        <div class="p-4 sm:p-5">
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#146c43] font-semibold mb-1.5">One thing this actually solves</p>
+          <p class="text-sm text-[#151b23] leading-relaxed">
+            Most civic complaints stall because a pothole goes to the Municipality instead of PWD, or a sparking wire gets buried behind a form. Every submission runs zero-AI safety rules first, strips photo GPS/EXIF on disk, and ties the draft to a real <span class="font-mono text-xs font-semibold">24h–120h</span> escalation clock.
+          </p>
+        </div>
+        <div class="p-4 sm:p-5 bg-[#f8f9fb]">
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9a5b00] font-semibold mb-1.5">What it does not do</p>
+          <p class="text-xs sm:text-[13px] text-[#4b5665] leading-relaxed">
+            SankatSaathi prepares drafts and tracks deadlines — it does <strong>not</strong> auto-submit to government portals. Department replies and escalation emails in this demo are labeled <strong>Simulated</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="ss-card p-5 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-[#151b23]">5-Stage Routing Pipeline</h3>
+          <span class="font-mono text-[10px] uppercase tracking-wider text-[#4b5665]">Hover or click a stage</span>
+        </div>
+        <div id="heroAiWorkflowHost"></div>
+      </div>
+
+      <div id="deptRejectionStats" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Time Machine & Rule Replay Controls -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="text-xs font-extrabold text-slate-900">⏱️ Time Machine (7 days in 30s) &amp; Rule Replay</p>
+          <p id="timeMachineStatus" class="text-[11px] text-slate-500">Fake dept (simulated) runs on a virtual clock to test delays, transfers, or false "fixed" claims.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="tmBehaviorSelect" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700">
+            <option value="lies_fixed">Fake dept: Claims fixed (lies)</option>
+            <option value="transfers">Fake dept: Transfers case</option>
+            <option value="delays">Fake dept: Delays past SLA</option>
+          </select>
+          <button type="button" onclick="resetTimeMachine()" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700">Reset Clock</button>
+          <button type="button" onclick="runRuleReplayPreview()" class="px-3 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-xs font-bold text-indigo-800">Replay Rules</button>
+        </div>
+      </div>
+
+      <!-- Repair Crew Brain (OR-Tools / 2-opt) & Autonomous ESP32 Drain Sensors -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white p-4 rounded-2xl border border-slate-200 shadow-card space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">🗺️ Repair Crew Brain (Dynamic Route Optimizer)</p>
+              <p id="crewRouteMeta" class="text-[11px] text-slate-500">Balances hazard priority &amp; travel time. Replans whenever a new hazard arrives.</p>
+            </div>
+            <button type="button" onclick="planCrewRoute()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Plan / Replan Route</button>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-950 overflow-hidden">
+            <svg id="crewRouteSvg" viewBox="0 0 600 220" class="w-full h-44 block" role="img" aria-label="Optimized repair crew route map">
+              <text x="300" y="115" text-anchor="middle" fill="#64748b" font-size="12" font-family="monospace">Click "Plan / Replan Route" to compute hazard-weighted stops</text>
+            </svg>
+          </div>
+          <div id="crewRouteStops" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-card flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-extrabold text-slate-900">🌊 ESP32 Drain Sensors</p>
+              <button type="button" onclick="refreshDrainSensors(true)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700">Check Heartbeat</button>
+            </div>
+            <p class="text-[11px] text-slate-500">Ultrasonic noise-filtered alerts (80% × 3 readings opens a hazard case; silent &gt;15m raises fault).</p>
+            <div id="drainSensorsList" class="space-y-1.5 text-[11px] text-slate-600">
+              <p class="italic text-slate-400">No sensors polled yet.</p>
+            </div>
+          </div>
+          <div class="pt-2 border-t border-slate-100 text-[10px] text-slate-400 font-mono">
+            POST /api/iot/drain/reading · hardware/esp32_drain_sensor/
+          </div>
+        </div>
+      </div>
+
+      <!-- Scroll-Based Storytelling: How SankatSaathi Transforms a Complaint -->
+      <div id="storySection" class="sm-story-card p-6 sm:p-8" data-sm-reveal>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-300/90 mb-1.5">Scroll Story · End-to-End Flow</p>
+            <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-50">From raw voice to department-ready grievance</h3>
+          </div>
+          <p class="text-xs text-slate-400 max-w-sm">Every step stays grounded in deterministic safety checks, SLA deadlines, and audit history.</p>
+        </div>
+
+        <div class="relative pl-9 sm:pl-12">
+          <svg class="absolute left-2 sm:left-3 top-2 bottom-2 w-4 h-[calc(100%-16px)] overflow-visible" viewBox="0 0 16 400" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="8" y1="0" x2="8" y2="400" stroke="rgba(148,163,184,0.22)" stroke-width="2" />
+            <path id="smStorySpineFill" d="M 8 0 L 8 400" stroke="#22d3ee" stroke-width="2.2" fill="none" stroke-linecap="round" />
+          </svg>
+
+          <div class="grid grid-cols-1 gap-3.5">
+            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
+              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">01</span>
+              <div>
+                <h4 class="text-sm font-bold text-slate-100">Citizen speaks or snaps safely</h4>
+                <p class="text-xs text-slate-400 mt-1">Record in 23 Indian languages, type a quick note, or upload a photo. EXIF/GPS metadata is stripped before storage.</p>
+              </div>
+            </div>
+            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
+              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">02</span>
+              <div>
+                <h4 class="text-sm font-bold text-slate-100">Zero-AI safety override + Saaras STT</h4>
+                <p class="text-xs text-slate-400 mt-1">Hazards like live wires, fire, or open manholes immediately display 112 / 1912 warnings without waiting on any LLM.</p>
+              </div>
+            </div>
+            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
+              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">03</span>
+              <div>
+                <h4 class="text-sm font-bold text-slate-100">Authority routing &amp; SLA assignment</h4>
+                <p class="text-xs text-slate-400 mt-1">Maps the issue to Municipality, DISCOM, PWD/NHAI, or Traffic Police using versioned routing rules and deterministic SLAs.</p>
+              </div>
+            </div>
+            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
+              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">04</span>
+              <div>
+                <h4 class="text-sm font-bold text-slate-100">Formal draft &amp; native voice confirmation</h4>
+                <p class="text-xs text-slate-400 mt-1">Prepares a copy-ready English notice, regional summary, and spoken confirmation — clearly labeled draft-only until filed.</p>
+              </div>
+            </div>
+            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
+              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">05</span>
+              <div>
+                <h4 class="text-sm font-bold text-slate-100">Tamper-evident tracking &amp; escalation</h4>
+                <p class="text-xs text-slate-400 mt-1">Tracks real deadlines, flags reused closure photos, blocks prompt injections in replies, and escalates overdue cases once.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
     </div><!-- /#panelViewport -->
   </main>
 
@@ -1205,13 +1232,14 @@
       <button type="button" class="sm-chapter-dot" data-chapter-dot="tracker" aria-label="Tracker Dashboard"></button>
       <button type="button" class="sm-chapter-dot" data-chapter-dot="feed" aria-label="Civic Feed"></button>
       <button type="button" class="sm-chapter-dot" data-chapter-dot="call" aria-label="Voice Call"></button>
+      <button type="button" class="sm-chapter-dot" data-chapter-dot="tools" aria-label="Ops &amp; Tools"></button>
     </div>
-    <span data-chapter-label class="sm-rail-label hidden sm:inline">01 / 04 · Report Issue</span>
+    <span data-chapter-label class="sm-rail-label hidden sm:inline">01 / 05 · Report</span>
     <button type="button" data-chapter-next class="sm-rail-btn" aria-label="Next section" title="Next section (Alt+Right)">›</button>
   </nav>
 
   <footer class="border-t border-slate-200/80 bg-white/70 pt-4 pb-8 mt-6">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 sm:pl-28 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 sm:pl-36 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <p><strong class="text-[#151b23]">SankatSaathi</strong> · Built by Pariwesh &amp; Team · Updated Dec 2026 · Draft-only prototype</p>
       <p>Speech &amp; routing: <code class="font-mono text-[#163a70]">saaras:v3</code> · <code class="font-mono text-[#163a70]">sarvam-105b</code> · <code class="font-mono text-[#163a70]">bulbul:v3</code></p>
     </div>
@@ -1465,7 +1493,7 @@
     id="devConsoleToggle"
     onclick="toggleDevConsole()"
     title="Open Developer Console (Ctrl+Shift+D)"
-    class="fixed bottom-4 left-4 z-40 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-emerald-400 border border-slate-700 font-mono text-[11px] font-bold shadow-lift flex items-center gap-1.5 opacity-80 hover:opacity-100 transition"
+    class="hidden sm:flex fixed bottom-4 left-4 z-40 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-emerald-400 border border-slate-700 font-mono text-[11px] font-bold shadow-lift items-center gap-1.5 opacity-80 hover:opacity-100 transition"
   >
     <span>&gt;_</span>
     <span class="hidden sm:inline text-slate-200">Console</span>
@@ -2592,15 +2620,15 @@ Concerned Citizen
     // UI Controls: Tabs, Language Selector, API Mode
     // -----------------------------------------------------------------------
     function switchTab(tab) {
-      const order = ['report', 'tracker', 'feed', 'call'];
+      const order = ['report', 'tracker', 'feed', 'call', 'tools'];
       const prevIdx = Math.max(0, order.indexOf(currentTab));
       const nextIdx = Math.max(0, order.indexOf(tab));
       const dir = nextIdx >= prevIdx ? 1 : -1;
       const changed = tab !== currentTab;
       currentTab = tab;
-      const activePanel = { report: 'panelReport', tracker: 'panelTracker', feed: 'panelFeed', call: 'panelCall' }[tab];
+      const activePanel = { report: 'panelReport', tracker: 'panelTracker', feed: 'panelFeed', call: 'panelCall', tools: 'panelTools' }[tab];
       let activeEl = null;
-      ['panelReport', 'panelTracker', 'panelFeed', 'panelCall'].forEach((pid) => {
+      ['panelReport', 'panelTracker', 'panelFeed', 'panelCall', 'panelTools'].forEach((pid) => {
         const el = document.getElementById(pid);
         if (!el) return;
         const show = pid === activePanel;
@@ -2622,10 +2650,12 @@ Concerned Citizen
       document.getElementById('tabBtnTracker').className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 ${tab === 'tracker' ? a : i}`;
       document.getElementById('tabBtnFeed').className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 ${tab === 'feed' ? a : i}`;
       document.getElementById('tabBtnCall').className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 ${tab === 'call' ? a : i}`;
+      document.getElementById('tabBtnTools').className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 ${tab === 'tools' ? a : i}`;
       document.getElementById('tabBtnReportMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'report' ? a : i}`;
       document.getElementById('tabBtnTrackerMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${tab === 'tracker' ? a : i}`;
       document.getElementById('tabBtnFeedMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${tab === 'feed' ? a : i}`;
       document.getElementById('tabBtnCallMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'call' ? a : i}`;
+      document.getElementById('tabBtnToolsMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'tools' ? a : i}`;
       if (tab === 'tracker') renderTracker();
       if (tab === 'feed') renderFeed();
       if (tab === 'call' && !callSessionId && USE_LIVE_API) initCallGreeting();

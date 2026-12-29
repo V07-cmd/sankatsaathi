@@ -469,10 +469,11 @@
   // 8. Sideways Horizontal Section Transitions (GSAP directional slide + dots)
   // -------------------------------------------------------------------------
   const SECTION_META = [
-    { id: 'report', num: '01', label: 'Report Issue' },
+    { id: 'report', num: '01', label: 'Report' },
     { id: 'tracker', num: '02', label: 'Tracker' },
-    { id: 'feed', num: '03', label: 'Civic Feed' },
-    { id: 'call', num: '04', label: 'Voice Call' }
+    { id: 'feed', num: '03', label: 'Feed' },
+    { id: 'call', num: '04', label: 'Call' },
+    { id: 'tools', num: '05', label: 'Tools' }
   ];
 
   function updateChapterIndicators(tabId) {
@@ -484,7 +485,7 @@
       dot.setAttribute('aria-current', active ? 'true' : 'false');
     });
     document.querySelectorAll('[data-chapter-label]').forEach((el) => {
-      el.textContent = `${meta.num} / 04 · ${meta.label}`;
+      el.textContent = `${meta.num} / 0${SECTION_META.length} · ${meta.label}`;
     });
     document.querySelectorAll('[data-chapter-prev]').forEach((btn) => {
       btn.disabled = idx === 0;
