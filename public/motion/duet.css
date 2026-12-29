@@ -1,35 +1,35 @@
 /* ========================================================================= */
 /* SankatSaathi Duet-Inspired Editorial Cover & 5-Poster Kinetic Gallery     */
-/* Background system: Deep Crimson Burgundy (#460915) & Warm Ivory Cream     */
-/* (#faf5ec). Signature bold hues live inside the 5 kinetic poster boxes.    */
+/* Interchanged two-color system: Warm Ivory Cream (#faf5ec) background &    */
+/* Deep Crimson Burgundy (#4e0b18) ink, cards, modals, and active accents.   */
+/* Signature bold hues live inside the 5 kinetic poster boxes.               */
 /* ========================================================================= */
 
 :root {
-  --duet-bg: #460915;
-  --duet-bg-deep: #35050f;
-  --duet-bg-soft: #5c0f1e;
-  --duet-paper: #faf5ec;
-  --duet-surface: #fffaf2;
-  --duet-paper-deep: #f1e7d8;
-  --duet-ink: #faf5ec;
-  --duet-ink-dark: #2a0b12;
-  --duet-muted: #e5d2cb;
-  --duet-rule: rgba(250, 245, 236, 0.22);
-  --duet-rule-strong: rgba(250, 245, 236, 0.42);
-  --duet-accent: #f2d8b3;
-  --duet-accent-hover: #fffaf2;
-  --duet-burgundy: #6b1122;
-  --duet-burgundy-hover: #4e0b18;
-  --duet-burgundy-soft: #f3e1e4;
+  --duet-bg: #faf5ec;
+  --duet-bg-deep: #f1e7d8;
+  --duet-bg-soft: #fffaf2;
+  --duet-paper: #4e0b18;
+  --duet-surface: #5b0f1f;
+  --duet-paper-deep: #3a0610;
+  --duet-ink: #460915;
+  --duet-ink-light: #faf5ec;
+  --duet-muted: #76444e;
+  --duet-rule: rgba(78, 11, 24, 0.2);
+  --duet-rule-strong: rgba(78, 11, 24, 0.42);
+  --duet-accent: #7a1428;
+  --duet-accent-hover: #4e0b18;
+  --duet-cream-soft: #e9d7cf;
+  --duet-cream-gold: #f2d8b3;
 }
 
 body.theme-duet:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
   background-color: var(--duet-bg);
   background-image:
-    radial-gradient(ellipse 85% 55% at 50% -10%, rgba(162, 34, 56, 0.42) 0%, transparent 62%),
-    radial-gradient(ellipse 68% 48% at 88% 88%, rgba(107, 17, 34, 0.48) 0%, transparent 58%),
-    radial-gradient(ellipse 52% 40% at 12% 72%, rgba(250, 245, 236, 0.06) 0%, transparent 55%),
-    linear-gradient(180deg, #3c0712 0%, #520b1a 48%, #34050e 100%);
+    radial-gradient(ellipse 85% 55% at 50% -10%, rgba(255, 252, 245, 0.92) 0%, transparent 62%),
+    radial-gradient(ellipse 68% 48% at 88% 88%, rgba(235, 219, 198, 0.55) 0%, transparent 58%),
+    radial-gradient(ellipse 52% 40% at 12% 72%, rgba(107, 17, 34, 0.05) 0%, transparent 55%),
+    linear-gradient(180deg, #fdf9f1 0%, #f6ede0 52%, #efe3d0 100%);
   background-attachment: fixed;
   color: var(--duet-ink);
   font-family: "IBM Plex Sans", "Noto Sans Devanagari", "Noto Sans Bengali",
@@ -50,10 +50,10 @@ body.theme-duet:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
   position: sticky;
   top: 0;
   z-index: 42;
-  background: rgba(54, 6, 16, 0.88);
+  background: rgba(250, 245, 236, 0.92);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(250, 245, 236, 0.16);
+  border-bottom: 1px solid rgba(78, 11, 24, 0.16);
 }
 .duet-nav-link {
   font-size: 13px;
@@ -119,7 +119,7 @@ body.theme-duet:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
 .duet-scroll-arrow {
   width: 2.75rem;
   height: 2.75rem;
-  border: 1px solid var(--duet-rule);
+  border: 1px solid var(--duet-rule-strong);
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
@@ -168,7 +168,7 @@ body.theme-duet:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
   padding: 1rem 1rem 0.95rem;
   overflow: hidden;
   text-align: left;
-  border: 1px solid rgba(250, 245, 236, 0.14);
+  border: 1px solid rgba(78, 11, 24, 0.14);
   cursor: pointer;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
   color: #111110;
@@ -177,14 +177,14 @@ body.theme-duet:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
 .duet-poster:hover,
 .duet-poster:focus-visible {
   transform: translateY(-6px);
-  box-shadow: 0 26px 52px -18px rgba(15, 2, 5, 0.72);
+  box-shadow: 0 24px 48px -20px rgba(70, 9, 21, 0.42);
   outline: none;
 }
 .duet-poster.is-active {
-  box-shadow: 0 0 0 2px #faf5ec, 0 24px 48px -20px rgba(15, 2, 5, 0.68);
+  box-shadow: 0 0 0 2px #4e0b18, 0 22px 46px -20px rgba(70, 9, 21, 0.38);
 }
 
-/* Signature bold poster hues popping off the deep crimson burgundy ground */
+/* Signature bold poster hues popping off the warm ivory cream ground */
 .duet-poster[data-poster="report"]  { background: #ff3e14; color: #121210; }
 .duet-poster[data-poster="tracker"] { background: #bcf21b; color: #121210; }
 .duet-poster[data-poster="feed"]    { background: #ffdf1a; color: #121210; }
@@ -252,10 +252,10 @@ body.theme-duet:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
 }
 .duet-caption-btn:hover {
   border-color: var(--duet-rule-strong);
-  background: rgba(250, 245, 236, 0.12);
+  background: rgba(78, 11, 24, 0.08);
 }
 
-/* Workspace container sits directly on the deep crimson burgundy background */
+/* Workspace container sits directly on the warm ivory cream background */
 .duet-workspace-wrap {
   scroll-margin-top: 58px;
   border-top: 1px solid var(--duet-rule);
@@ -276,225 +276,430 @@ body.in-workspace #duetGallerySection {
 }
 
 /* ------------------------------------------------------------------------- */
-/* Unify Workspace Theme: Deep Crimson Burgundy (#6b1122) & Warm Ivory Cream */
+/* Workspace Theme: Warm Ivory Cream Ground + Deep Crimson Burgundy Cards    */
 /* ------------------------------------------------------------------------- */
 body.theme-duet:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
   --ss-paper: #faf5ec;
   --ss-paper-deep: #f1e7d8;
-  --ss-surface: #fffaf2;
-  --ss-rule: #dfd1be;
-  --ss-rule-strong: #c8b39a;
-  --ss-ink: #2a0b12;
-  --ss-ink-soft: #431822;
-  --ss-muted: #6d4d53;
-  --ss-muted-dim: #88676d;
-  --ss-signal-blue: #6b1122;
-  --ss-signal-blue-hover: #4e0b18;
-  --ss-signal-blue-soft: #f3e1e4;
+  --ss-surface: #4e0b18;
+  --ss-rule: rgba(242, 216, 179, 0.24);
+  --ss-rule-strong: rgba(242, 216, 179, 0.42);
+  --ss-ink: #faf5ec;
+  --ss-ink-soft: #f0dfd7;
+  --ss-muted: #e5d2cb;
+  --ss-muted-dim: #cfb6ad;
+  --ss-signal-blue: #f2d8b3;
+  --ss-signal-blue-hover: #fffaf2;
+  --ss-signal-blue-soft: rgba(250, 245, 236, 0.14);
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) .tricolor-bar {
   height: 2px;
-  background: linear-gradient(90deg, #faf5ec 0%, #f2d8b3 38%, rgba(250, 245, 236, 0.35) 68%, #8a1c2e 100%);
+  background: linear-gradient(90deg, #3d0812 0%, #7a1428 42%, #e8d5b7 72%, #4e0b18 100%);
   border-bottom: none;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header {
-  background-color: rgba(54, 6, 16, 0.94) !important;
-  border-bottom: 1px solid rgba(250, 245, 236, 0.18) !important;
-  color: #faf5ec !important;
+  background-color: rgba(250, 245, 236, 0.96) !important;
+  border-bottom: 1px solid rgba(78, 11, 24, 0.18) !important;
+  color: #460915 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header h1 {
-  color: #faf5ec !important;
+  color: #460915 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header p {
-  color: #e5d2cb !important;
+  color: #76444e !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header nav {
-  background: rgba(250, 245, 236, 0.09) !important;
-  border-color: rgba(250, 245, 236, 0.18) !important;
+  background: rgba(78, 11, 24, 0.08) !important;
+  border-color: rgba(78, 11, 24, 0.16) !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header nav .tab-btn {
-  color: #ebd9d2 !important;
+  color: #6b2432 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header nav .tab-btn:hover {
-  color: #faf5ec !important;
+  color: #3d0812 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header nav #trackerCountBadge,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header nav #feedCountBadge {
-  background: rgba(250, 245, 236, 0.18) !important;
-  color: #faf5ec !important;
+  background: rgba(78, 11, 24, 0.14) !important;
+  color: #460915 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header > div.md\:hidden {
-  background-color: #34050e !important;
-  border-top-color: rgba(250, 245, 236, 0.16) !important;
+  background-color: #f3eadc !important;
+  border-top-color: rgba(78, 11, 24, 0.16) !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header .tab-btn-m {
-  color: #ebd9d2 !important;
+  color: #6b2432 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header .bg-gradient-to-br {
-  background: #7b1427 !important;
-  border: 1px solid rgba(250, 245, 236, 0.32) !important;
+  background: #5c0d1c !important;
+  border: none !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .tab-btn.bg-white {
-  background: #faf5ec !important;
-  color: #460915 !important;
-  border-bottom-color: #f2d8b3 !important;
+  background: #5c0d1c !important;
+  color: #faf5ec !important;
+  border-bottom-color: #3d0812 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .tab-btn.bg-white #trackerCountBadge,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .tab-btn.bg-white #feedCountBadge {
-  background: #ead9d1 !important;
-  color: #460915 !important;
-}
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .tab-btn-m.bg-white {
-  background: #faf5ec !important;
-  color: #460915 !important;
-  border-color: #faf5ec !important;
-}
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #authHeaderBtn {
-  background: #faf5ec !important;
-  border-color: #faf5ec !important;
-  color: #2a0b12 !important;
-}
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header button[onclick="openTutorial(true)"] {
-  background: rgba(250, 245, 236, 0.12) !important;
-  border-color: rgba(250, 245, 236, 0.28) !important;
+  background: rgba(250, 245, 236, 0.22) !important;
   color: #faf5ec !important;
 }
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header button[onclick="openTutorial(true)"] svg {
-  color: #f2d8b3 !important;
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .tab-btn-m.bg-white {
+  background: #5c0d1c !important;
+  color: #faf5ec !important;
+  border-color: #5c0d1c !important;
 }
-/* Direct-on-burgundy headings & controls in Tracker, Feed, Tools */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #authHeaderBtn {
+  background: #4e0b18 !important;
+  border-color: #4e0b18 !important;
+  color: #faf5ec !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header button[onclick="openTutorial(true)"] {
+  background: rgba(78, 11, 24, 0.08) !important;
+  border-color: rgba(78, 11, 24, 0.22) !important;
+  color: #460915 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header button[onclick="openTutorial(true)"] svg {
+  color: #6b1122 !important;
+}
+
+/* Direct-on-ivory headings & controls in Tracker, Feed, Tools */
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #panelTracker > div:first-child h2,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #panelFeed > div:first-child h2,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #panelTools > div:first-child h2 {
-  color: #faf5ec !important;
+  color: #460915 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #panelTracker > div:first-child p,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #panelFeed > div:first-child p,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #panelTools > div:first-child p {
-  color: #e5d2cb !important;
+  color: #76444e !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #panelTracker > div:first-child button[onclick="resetDemoData()"] {
-  background: rgba(250, 245, 236, 0.12) !important;
-  border-color: rgba(250, 245, 236, 0.28) !important;
+  background: #4e0b18 !important;
+  border-color: #4e0b18 !important;
   color: #faf5ec !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #panelTracker > div:first-child button[onclick="resetDemoData()"]:hover {
-  background: rgba(250, 245, 236, 0.22) !important;
+  background: #6b1122 !important;
 }
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-honesty-strip {
-  background: #fffaf2 !important;
-  border-color: #dfd1be !important;
-  color: #2a0b12 !important;
-}
-/* Warm Ivory Cream content sheets inside the Deep Crimson Burgundy background */
+
+/* Deep Crimson Burgundy content cards on the Warm Ivory Cream background */
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .ss-card,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #kpiStrip > div,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-spread-shell,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-ai-viz,
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-story-card {
-  background: #fffaf2 !important;
-  border-color: #dfd1be !important;
-  color: #2a0b12 !important;
-}
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-story-step {
-  background: #f5ecde !important;
-  border-color: #dfd1be !important;
-}
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-story-step.is-lit {
-  background: #fffaf2 !important;
-  border-color: #6b1122 !important;
-}
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip {
-  background: #f5ecde !important;
-  border-color: #c8b39a !important;
-}
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip > div:first-child {
-  background: #6b1122 !important;
-}
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-waveform-box {
-  background: #f5ecde !important;
-  border-color: #dfd1be !important;
-}
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .bg-civic-600,
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #submitReportBtn,
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callSendBtn {
-  background-color: #6b1122 !important;
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-story-card,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-honesty-strip,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #panelTracker details,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #panelTracker > div.bg-white,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #panelTools > div.bg-white,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #panelTools > .grid > div.bg-white,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #pipelineLoader,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #resultCard {
+  background: #4e0b18 !important;
+  border-color: rgba(242, 216, 179, 0.24) !important;
   color: #faf5ec !important;
 }
+
+/* Base text hierarchy inside burgundy cards (overridden cleanly on light boxes below) */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(.ss-card, #kpiStrip > div, article, .sm-spread-shell, .sm-ai-viz, .sm-story-card, .sm-honesty-strip, #panelTracker details, #panelTracker > div.bg-white, #panelTools > div.bg-white, #panelTools > .grid > div.bg-white, #pipelineLoader, #resultCard) :is(h2, h3, h4, strong, .text-slate-900, .text-slate-800, [class*="text-[#2a0b12]"]) {
+  color: #faf5ec;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(.ss-card, #kpiStrip > div, article, .sm-spread-shell, .sm-ai-viz, .sm-story-card, .sm-honesty-strip, #panelTracker details, #panelTracker > div.bg-white, #panelTools > div.bg-white, #panelTools > .grid > div.bg-white, #pipelineLoader, #resultCard) :is(p, label, summary, .text-slate-700, .text-slate-600, .text-slate-500, .text-slate-400, [class*="text-[#6d4d53]"], [class*="text-[#431822]"]) {
+  color: #e8d5cf;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(.ss-card, .sm-spread-shell, .sm-ai-viz, .sm-story-card, .sm-honesty-strip, #panelTracker, #panelFeed, #panelTools) :is([class*="text-[#6b1122]"], .text-civic-700, .text-civic-600) {
+  color: #f2d8b3;
+}
+/* Ensure Tracker inline "(simulated)" and secondary muted spans pop on burgundy */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .text-rose-700,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .text-red-700,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .text-red-600 {
+  color: #ffd4cc !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article :not(.bg-amber-50):not(.bg-amber-100):not(.bg-white) > span.text-amber-700,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article :not(.bg-amber-50):not(.bg-amber-100):not(.bg-white) > span.text-amber-600 {
+  color: #fde68a !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-honesty-strip > div:last-child {
+  background: #3d0712 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-honesty-strip [class*="text-[#146c43]"] {
+  color: #a7f3d0 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-honesty-strip [class*="text-[#9a5b00]"] {
+  color: #fde68a !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-spread-shell .border-\[\#dfd1be\],
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #panelTracker details .border-\[\#dfd1be\],
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #routingMatrixCard > div:first-child {
+  border-color: rgba(242, 216, 179, 0.22) !important;
+}
+
+/* Crisp warm-ivory inputs, selects & textareas inside burgundy cards */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(input, textarea, select):not([type="checkbox"]):not([type="radio"]) {
+  background: #faf5ec !important;
+  color: #2a0b12 !important;
+  border-color: #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell select option {
+  background: #faf5ec;
+  color: #2a0b12;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(input, textarea)::placeholder {
+  color: #7c565d !important;
+}
+
+/* Warm-ivory inner surfaces (buttons, pills, dropzone, matrix cards, transcript) ALWAYS use dark burgundy ink */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(.ss-card, .sm-spread-shell, article, #panelTracker details, #panelTracker > div.bg-white, #panelTools > div.bg-white, #panelTools > .grid > div.bg-white, #pipelineLoader, #resultCard) :is(button.bg-white, a.bg-white, span.bg-white, span.bg-slate-100, span.bg-slate-200, .bg-slate-50:not(#routingMatrixFooter), .bg-slate-100, .bg-slate-50\/70, .bg-indigo-100, .bg-indigo-50, .bg-emerald-50, .bg-amber-50, .bg-sky-50, .bg-red-50, .bg-violet-50, .bg-rose-50, #dropzone, #callQuickReplies button, #routingMatrixGrid > div, #routingMatrixGrid > button) {
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(.ss-card, .sm-spread-shell, article, #panelTracker details, #panelTracker > div.bg-white, #panelTools > div.bg-white, #panelTools > .grid > div.bg-white, #pipelineLoader, #resultCard) :is(button.bg-white, .bg-slate-50:not(#routingMatrixFooter), .bg-slate-100, .bg-slate-50\/70, #dropzone, #routingMatrixGrid > div, #routingMatrixGrid > button) :is(p, span, strong, small, code, h3, h4, svg, div) {
+  color: #2a0b12 !important;
+}
+/* Secondary muted lines on light inner surfaces */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(#dropzone, #routingMatrixGrid > div, #routingMatrixGrid > button, #langSelectorBlock button.bg-white) :is(.text-slate-500, .text-slate-600, .text-slate-400) {
+  color: #5e3840 !important;
+}
+/* Photo dropzone explicitly Warm Ivory Cream */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #dropzone {
+  background: #faf5ec !important;
+  border-color: #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #dropzone svg {
+  color: #6b1122 !important;
+}
+/* 4-Department Routing Matrix cards + footer strip */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #routingMatrixGrid > div,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #routingMatrixGrid > button {
+  background: #faf5ec !important;
+  border-color: #dfd1be !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #routingMatrixCard.ss-card > div:last-child.bg-slate-50 {
+  background: #3a0610 !important;
+  border-top-color: rgba(242, 216, 179, 0.22) !important;
+  color: #faf5ec !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #routingMatrixCard.ss-card > div:last-child.bg-slate-50 :is(span, code, p, strong) {
+  color: #faf5ec !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #routingMatrixCard > div:first-child > span {
+  background: #faf5ec !important;
+  color: #460915 !important;
+}
+/* GPS / secondary light buttons & language chips */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #langSelectorBlock button.bg-white,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .ss-card button.bg-white,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .ss-card button.bg-slate-50,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-spread-shell button.bg-white,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #panelTools button.bg-white,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article button.bg-white,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article button.bg-slate-50,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callQuickReplies button,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell :is(article, #panelTools, .ss-card) button.bg-indigo-50,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell button[onclick^="openWhyModal"],
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell button[onclick^="runRuleReplayPreview"] {
+  background: #faf5ec !important;
+  color: #2a0b12 !important;
+  border-color: #d6c3b2 !important;
+}
+/* Sample chips inside the hero spread */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-spread-shell button[onclick="loadSample('electricity')"] {
+  background: #fbf3e4 !important; color: #7c4a00 !important; border-color: #dfc38e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-spread-shell button[onclick="loadSample('pwd')"] {
+  background: #faf5ec !important; color: #2a0b12 !important; border-color: #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-spread-shell button[onclick="loadSample('municipal')"] {
+  background: #e6f2ec !important; color: #146c43 !important; border-color: #b4d6c4 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-spread-shell button[onclick="loadSample('traffic')"] {
+  background: #fbeaea !important; color: #9b1c1c !important; border-color: #e6baba !important;
+}
+/* Explicit status pill contrast (AI Agent, Drafted, Calm, Interactive Preview) */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .bg-indigo-100 {
+  background: #e0e7ff !important; color: #312e81 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #atmosphereBadge,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-ai-viz [data-wf-badge] {
+  background: #faf5ec !important;
+  color: #460915 !important;
+  border-color: #d6c3b2 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .bg-amber-50,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .bg-amber-100 { color: #7c4a00 !important; }
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .bg-emerald-50,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .bg-emerald-100 { color: #146c43 !important; }
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .bg-red-50,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article .bg-red-100 { color: #991b1b !important; }
+/* Live Call transcript chat box & bubbles */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callTranscript {
+  background: #faf5ec !important;
+  border-color: #d6c3b2 !important;
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callTranscript > div:not(.bg-civic-600):not(.justify-end) * {
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callTranscript > p {
+  color: #6d4d53 !important;
+}
+/* Dispatch Slip contrast plate inside the burgundy hero spread */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip {
+  background: #faf5ec !important;
+  border-color: #d6c3b2 !important;
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip > div:first-child {
+  background: #3a0610 !important;
+  color: #faf5ec !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip > div:first-child * {
+  color: #faf5ec !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip > div:last-child :is(p, span, strong) {
+  color: #2a0b12 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip > div:last-child .text-\[\#6b1122\] {
+  color: #6b1122 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip > div:last-child .text-\[\#b42318\] {
+  color: #b42318 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip > div:last-child .text-\[\#146c43\] {
+  color: #146c43 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip .sm-dispatch-stamp {
+  color: #7c4a00 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-story-step {
+  background: #3d0712 !important;
+  border-color: rgba(242, 216, 179, 0.2) !important;
+  color: #faf5ec !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-story-step.is-lit {
+  background: #5b0f1f !important;
+  border-color: #f2d8b3 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-waveform-box {
+  background: #3a0610 !important;
+  border-color: rgba(242, 216, 179, 0.24) !important;
+}
+/* Primary CTAs invert to Warm Ivory Cream on Deep Crimson Burgundy cards */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .bg-civic-600,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .bg-indigo-600,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #submitReportBtn,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callSendBtn {
+  background-color: #faf5ec !important;
+  color: #460915 !important;
+}
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .bg-civic-600:hover,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .bg-indigo-600:hover,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #submitReportBtn:hover,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callSendBtn:hover {
-  background-color: #4e0b18 !important;
+  background-color: #f2d8b3 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callOrbBtn {
-  background: #6b1122 !important;
-  border: 1.5px solid #3d0812 !important;
-  box-shadow: 0 12px 26px -14px rgba(61, 8, 18, 0.5) !important;
+  background: #faf5ec !important;
+  color: #460915 !important;
+  border: 1.5px solid #f2d8b3 !important;
+  box-shadow: 0 12px 26px -14px rgba(15, 2, 5, 0.6) !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callOrbBtn:hover {
-  background: #4e0b18 !important;
+  background: #f2d8b3 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #crewRouteSvg {
-  background-color: #f3eadc !important;
+  background-color: #faf5ec !important;
   background-image:
-    linear-gradient(to right, rgba(107, 17, 34, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(107, 17, 34, 0.08) 1px, transparent 1px) !important;
+    linear-gradient(to right, rgba(78, 11, 24, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(78, 11, 24, 0.08) 1px, transparent 1px) !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #crewRouteSvg polyline {
   stroke: #6b1122 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell footer {
-  background-color: rgba(45, 5, 13, 0.85) !important;
-  border-top-color: rgba(250, 245, 236, 0.18) !important;
-  color: #e5d2cb !important;
+  background-color: rgba(241, 231, 216, 0.85) !important;
+  border-top-color: rgba(78, 11, 24, 0.16) !important;
+  color: #76444e !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell footer strong,
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell footer code {
-  color: #faf5ec !important;
+  color: #460915 !important;
+}
+/* 5-Stage Routing Pipeline SVG contrast on burgundy */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-flow-line {
+  stroke: rgba(242, 216, 179, 0.35) !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-flow-pulse {
-  stroke: #6b1122 !important;
+  stroke: #f2d8b3 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-circle {
+  fill: #faf5ec !important;
+  stroke: rgba(242, 216, 179, 0.6) !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-group g[style] {
+  color: #6b1122 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-label {
+  fill: #faf5ec !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-group text:last-of-type {
+  fill: #e5d2cb !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-group.is-active .sm-node-circle {
-  fill: #f3e1e4 !important;
-  stroke: #6b1122 !important;
+  fill: #f2d8b3 !important;
+  stroke: #faf5ec !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-group.is-active g[style] {
+  color: #460915 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-group.is-active .sm-node-label,
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-group g[style],
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-ai-viz [data-wf-title] {
-  fill: #6b1122 !important;
-  color: #6b1122 !important;
+  fill: #f2d8b3 !important;
+  color: #f2d8b3 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-ai-viz .bg-cyan-400 {
-  background: #6b1122 !important;
+  background: #f2d8b3 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #smStorySpineFill {
-  stroke: #6b1122 !important;
+  stroke: #f2d8b3 !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-timeline-item {
-  border-left-color: #d9b9bf !important;
+  border-left-color: rgba(242, 216, 179, 0.38) !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-timeline-item::before {
-  background: #6b1122 !important;
+  background: #f2d8b3 !important;
 }
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-chapter-dot {
-  border-color: #6b1122 !important;
+/* Floating Section Pager (#smChapterRail) */
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #smChapterRail {
+  background: #4e0b18 !important;
+  border-color: rgba(242, 216, 179, 0.3) !important;
+  color: #faf5ec !important;
 }
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-chapter-dot.is-active {
-  background: #6b1122 !important;
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #smChapterRail .sm-rail-btn {
+  background: transparent !important;
+  border-color: rgba(242, 216, 179, 0.4) !important;
+  color: #faf5ec !important;
 }
-body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-rail-btn:hover {
-  background: #6b1122 !important;
-  border-color: #6b1122 !important;
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #smChapterRail .sm-rail-btn:hover {
+  background: #faf5ec !important;
+  border-color: #faf5ec !important;
+  color: #460915 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #smChapterRail .sm-chapter-dot {
+  border-color: #f2d8b3 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #smChapterRail .sm-chapter-dot.is-active {
+  background: #faf5ec !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #devConsoleToggle {
-  background: #fffaf2 !important;
-  border-color: #c8b39a !important;
-  color: #2a0b12 !important;
+  background: #4e0b18 !important;
+  border-color: #7a1428 !important;
+  color: #faf5ec !important;
 }
 body.theme-duet:not(.aparichit-2):not(.aparichit-3) #devConsoleToggle span:first-child {
-  color: #6b1122 !important;
+  color: #f2d8b3 !important;
 }
 body.aparichit-2 .duet-topbar,
 body.aparichit-3 .duet-topbar,
@@ -508,7 +713,7 @@ body.aparichit-3 .duet-gallery-section {
   opacity: 0.28;
 }
 
-/* Clean info modals (Docs · Credits · Contact) */
+/* Clean info modals (Docs · Credits · Contact) — Deep Crimson Burgundy cards */
 .duet-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -524,15 +729,39 @@ body.aparichit-3 .duet-gallery-section {
 .duet-modal-card {
   width: 100%;
   max-width: 36rem;
-  background: #fffaf2;
-  border: 1px solid #dfd1be;
+  background: #4e0b18;
+  border: 1px solid rgba(242, 216, 179, 0.28);
   border-radius: 0.75rem;
-  color: #2a0b12;
+  color: #faf5ec;
   overflow: hidden;
   box-shadow: 0 24px 60px -24px rgba(15, 2, 5, 0.65);
 }
+.duet-modal-card :is(h3, h4, strong, .text-\[\#2a0b12\]) {
+  color: #faf5ec !important;
+}
+.duet-modal-card :is(p, li, .text-\[\#431822\], .text-\[\#5a3a41\], .text-\[\#6d4d53\]) {
+  color: #ead9d1 !important;
+}
+.duet-modal-card .text-\[\#6b1122\] {
+  color: #f2d8b3 !important;
+}
+.duet-modal-card .border-\[\#dfd1be\] {
+  border-color: rgba(242, 216, 179, 0.22) !important;
+}
+.duet-modal-card button#creditsRollToggle {
+  background: #faf5ec !important;
+  color: #460915 !important;
+  border-color: #faf5ec !important;
+}
+.duet-modal-card .bg-\[\#f1e7d8\] {
+  background: #3a0610 !important;
+  border-color: rgba(242, 216, 179, 0.24) !important;
+}
+.duet-modal-card .text-\[\#b42318\] {
+  color: #ffb4ab !important;
+}
 
-/* Warm editorial rolling credits (ported from parivx branch, pause on hover) */
+/* Editorial rolling credits (ported from parivx branch, pause on hover) */
 @keyframes duetCreditsRoll {
   0% { transform: translateY(8%); }
   100% { transform: translateY(-62%); }
@@ -542,7 +771,7 @@ body.aparichit-3 .duet-gallery-section {
   max-height: min(68vh, 30rem);
   overflow-y: auto;
   padding: 1.5rem 1.5rem 2rem;
-  background: #fffaf2;
+  background: #4e0b18;
 }
 .duet-credits-viewport::before,
 .duet-credits-viewport::after {
@@ -558,12 +787,12 @@ body.aparichit-3 .duet-gallery-section {
 .duet-credits-viewport::before {
   top: 0;
   margin-bottom: -18px;
-  background: linear-gradient(180deg, #fffaf2 0%, transparent 100%);
+  background: linear-gradient(180deg, #4e0b18 0%, transparent 100%);
 }
 .duet-credits-viewport::after {
   bottom: 0;
   margin-top: -18px;
-  background: linear-gradient(0deg, #fffaf2 0%, transparent 100%);
+  background: linear-gradient(0deg, #4e0b18 0%, transparent 100%);
 }
 .duet-credits-roll.is-rolling {
   animation: duetCreditsRoll 38s linear infinite;
@@ -578,8 +807,9 @@ body.aparichit-3 .duet-gallery-section {
 
 /* Hide old heavy floating chrome while on cover; keep clean inline nav inside workspace */
 #smChapterRail {
-  background: #ffffff;
-  border-color: var(--duet-rule);
+  background: #4e0b18;
+  border-color: rgba(242, 216, 179, 0.28);
+  color: #faf5ec;
 }
 
 /* Respect reduced motion */
