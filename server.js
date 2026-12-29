@@ -79,19 +79,25 @@ app.use((_req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('X-Frame-Options', 'DENY');
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.set('Cross-Origin-Resource-Policy', 'same-site');
+  res.set('X-DNS-Prefetch-Control', 'off');
   res.set('Permissions-Policy', 'geolocation=(self), microphone=(self), camera=(self)');
+  if (process.env.NODE_ENV === 'production') {
+    res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
   next();
 });
 const allowedCorsOrigins = new Set(
   String(process.env.ALLOWED_ORIGINS || '')
     .split(',')
-    .map((s) => s.trim())
+    .map((s) => s.trim().replace(/\/$/, ''))
     .filter(Boolean)
 );
 app.use(cors({
   origin: (origin, cb) => {
-    // Allow same-origin / non-browser requests or explicitly allowlisted origins
-    if (!origin || allowedCorsOrigins.has(origin)) return cb(null, true);
+    if (!origin) return cb(null, true); // same-origin / curl / server-to-server
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return cb(null, true);
+    if (allowedCorsOrigins.has(origin.replace(/\/$/, ''))) return cb(null, true);
     return cb(null, false);
   },
   credentials: true
@@ -647,6 +653,7 @@ app.get('/api/health', (req, res) => {
     ok: true,
     service: 'SankatSaathi API',
     sarvam_key_configured: hasApiKey(),
+    supabase_configured: isSupabaseConfigured(),
     models: {
       stt: SARVAM_STT_MODEL,
       llm: SARVAM_LLM_MODEL,
@@ -1658,7 +1665,8 @@ function classifyReplyDeterministically(text) {
   };
 }
 
-app.post('/api/reply/classify', aiLimiter, async (req, res) => {
+const replyClassifyLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 30, name: 'reply-classify' });
+app.post('/api/reply/classify', replyClassifyLimiter, aiLimiter, async (req, res) => {
   try {
     if (typeof req.body?.reply_text !== 'string') {
       return res.status(400).json({ error: 'reply_text must be a string.' });
