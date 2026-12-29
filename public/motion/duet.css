@@ -440,6 +440,50 @@ body.aparichit-3 .duet-gallery-section {
   box-shadow: 0 24px 60px -24px rgba(18, 18, 16, 0.45);
 }
 
+/* Warm editorial rolling credits (ported from parivx branch, pause on hover) */
+@keyframes duetCreditsRoll {
+  0% { transform: translateY(8%); }
+  100% { transform: translateY(-62%); }
+}
+.duet-credits-viewport {
+  position: relative;
+  max-height: min(68vh, 30rem);
+  overflow-y: auto;
+  padding: 1.5rem 1.5rem 2rem;
+  background: #fbf9f4;
+}
+.duet-credits-viewport::before,
+.duet-credits-viewport::after {
+  content: "";
+  position: sticky;
+  display: block;
+  left: 0;
+  right: 0;
+  height: 18px;
+  pointer-events: none;
+  z-index: 2;
+}
+.duet-credits-viewport::before {
+  top: 0;
+  margin-bottom: -18px;
+  background: linear-gradient(180deg, #fbf9f4 0%, transparent 100%);
+}
+.duet-credits-viewport::after {
+  bottom: 0;
+  margin-top: -18px;
+  background: linear-gradient(0deg, #fbf9f4 0%, transparent 100%);
+}
+.duet-credits-roll.is-rolling {
+  animation: duetCreditsRoll 38s linear infinite;
+}
+.duet-credits-viewport:hover .duet-credits-roll.is-rolling,
+.duet-credits-roll.is-rolling:focus-within {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .duet-credits-roll.is-rolling { animation: none !important; }
+}
+
 /* Hide old heavy floating chrome while on cover; keep clean inline nav inside workspace */
 #smChapterRail {
   background: #ffffff;

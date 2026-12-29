@@ -1386,7 +1386,7 @@
 
   <footer class="border-t border-slate-200/80 bg-white/70 pt-4 pb-8 mt-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 sm:pl-36 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p><strong class="text-[#151b23]">SankatSaathi</strong> · Built by Pariwesh &amp; Team · Updated Dec 2026 · Draft-only prototype</p>
+      <p><strong class="text-[#121210]">SankatSaathi</strong> · Made by <strong>Neural Nomads</strong> (Pariwesh · Vivek · Sudhanshu) · Dec 2026 · Draft-only prototype</p>
       <p>Speech &amp; routing: <code class="font-mono text-[#163a70]">saaras:v3</code> · <code class="font-mono text-[#163a70]">sarvam-105b</code> · <code class="font-mono text-[#163a70]">bulbul:v3</code></p>
     </div>
   </footer>
@@ -1412,16 +1412,97 @@
   </div>
 
   <div id="duetCreditsModal" class="duet-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Credits">
-    <div class="duet-modal-card">
-      <div class="px-5 py-4 border-b border-[#ded8cb] flex items-center justify-between">
-        <h3 class="duet-serif text-xl">Credits</h3>
-        <button type="button" onclick="closeDuetModal('duetCreditsModal')" class="w-8 h-8 rounded-full hover:bg-black/5 text-lg leading-none">&times;</button>
+    <div class="duet-modal-card" style="max-width: 40rem;">
+      <div class="px-5 py-4 border-b border-[#ded8cb] flex items-center justify-between gap-3">
+        <div>
+          <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-[#8f321e]">Made by Neural Nomads</p>
+          <h3 class="duet-serif text-2xl text-[#121210] leading-tight">Credits</h3>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="creditsRollToggle" onclick="const r = document.getElementById('duetCreditsRollTrack'); const on = r.classList.toggle('is-rolling'); this.textContent = on ? 'Pause roll' : 'Auto-roll';" class="px-2.5 py-1 rounded border border-[#ded8cb] bg-[#f4efe4] hover:border-[#8f321e] font-mono text-[10px] uppercase tracking-wider text-[#2e2b26] transition">Pause roll</button>
+          <button type="button" onclick="closeDuetModal('duetCreditsModal')" class="w-8 h-8 rounded-full hover:bg-black/5 text-lg leading-none" aria-label="Close credits">&times;</button>
+        </div>
       </div>
-      <div class="p-5 space-y-2.5 text-xs text-[#3f3c35] leading-relaxed">
-        <p><strong class="text-[#121210]">Creator &amp; Team:</strong> Built by Pariwesh &amp; Team (Dec 2026).</p>
-        <p><strong class="text-[#121210]">Speech &amp; Language:</strong> Sarvam AI (<code class="font-mono">saaras:v3</code> STT, <code class="font-mono">sarvam-105b-conversations</code> LLM, <code class="font-mono">bulbul:v3</code> TTS).</p>
-        <p><strong class="text-[#121210]">Graphics &amp; Motion:</strong> Three.js (3D WebGL geometry), GSAP + ScrollTrigger, HTML5 2D Canvas, Web Audio API FFT.</p>
-        <p><strong class="text-[#121210]">Typography:</strong> Newsreader, IBM Plex Sans, IBM Plex Mono, Google Noto Sans Indic scripts.</p>
+
+      <div class="duet-credits-viewport">
+        <div id="duetCreditsRollTrack" class="duet-credits-roll is-rolling space-y-8 text-left">
+          <div class="space-y-2 pb-6 border-b border-[#e6dfd2]">
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Team · Neural Nomads</p>
+            <h4 class="duet-serif text-xl text-[#121210]">Creators</h4>
+            <ul class="text-sm text-[#121210] space-y-1.5 pt-1">
+              <li class="flex items-baseline justify-between gap-2"><span>Pariwesh Kumar</span><span class="font-mono text-xs text-[#8f321e]">(parivx)</span></li>
+              <li class="flex items-baseline justify-between gap-2"><span>Vivek Jha</span><span class="font-mono text-xs text-[#8f321e]">(v07)</span></li>
+              <li class="flex items-baseline justify-between gap-2"><span>Sudhanshu Jha</span><span class="font-mono text-xs text-[#8f321e]">(billu)</span></li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Made with Sarvam AI</p>
+            <h4 class="duet-serif text-xl text-[#121210]">Sovereign Voice &amp; AI Stack</h4>
+            <ul class="font-mono text-[11px] text-[#4b4740] space-y-1.5 pt-1 leading-relaxed">
+              <li><strong class="text-[#121210]">Sarvam Saaras (saaras:v3)</strong> — Multilingual STT across 23 Indian languages</li>
+              <li><strong class="text-[#121210]">Sarvam LLM (sarvam-105b-conversations)</strong> — Chat, drafting &amp; intent routing</li>
+              <li><strong class="text-[#121210]">Sarvam Bulbul (bulbul:v3)</strong> — Natural regional TTS confirmation &amp; cache</li>
+              <li><strong class="text-[#121210]">Sarvam Instant Voice Cloning</strong> — Optional persona synthesis</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Backend Engine &amp; APIs</p>
+            <h4 class="duet-serif text-xl text-[#121210]">Node.js + Express Core</h4>
+            <ul class="font-mono text-[11px] text-[#4b4740] space-y-1.5 pt-1 leading-relaxed">
+              <li><span class="text-[#8f321e] font-semibold">POST /api/report</span> — STT → rules → safety check → draft + TTS</li>
+              <li><span class="text-[#8f321e] font-semibold">POST /api/reports</span> — Atomic category-locked merge &amp; AI-outage queue</li>
+              <li><span class="text-[#8f321e] font-semibold">POST /api/chat</span> — 3-mode intent gate (CHAT · DRAFT · TASK)</li>
+              <li><span class="text-[#8f321e] font-semibold">POST /api/cases/:id/replies</span> — Injection-resistant reply reader</li>
+              <li><span class="text-[#8f321e] font-semibold">GET /api/audit/verify</span> — SHA-256 hash-chain tamper verification</li>
+              <li><span class="text-[#8f321e] font-semibold">GET /api/supabase/status</span> — Optional Postgres &amp; private Storage sync</li>
+              <li><span class="text-[#8f321e] font-semibold">/api/auth/*</span> — Scrypt password auth, HttpOnly sessions &amp; roles</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Zero-AI Safety &amp; Reliability</p>
+            <h4 class="duet-serif text-xl text-[#121210]">Deterministic Core Modules</h4>
+            <ul class="font-mono text-[11px] text-[#4b4740] space-y-1.5 pt-1 leading-relaxed">
+              <li><strong class="text-[#121210]">lib/hazard.js</strong> — Multilingual 112/1912 safety override (no LLM)</li>
+              <li><strong class="text-[#121210]">lib/photo_security.js</strong> — Fail-closed EXIF/GPS metadata stripper</li>
+              <li><strong class="text-[#121210]">lib/reply_reader.js</strong> — Prompt-injection &amp; negation guard</li>
+              <li><strong class="text-[#121210]">lib/scheduler.js</strong> — Crash-safe escalation jobs &amp; idempotency keys</li>
+              <li><strong class="text-[#121210]">lib/state_machine.js</strong> — Enforced civic case lifecycle transitions</li>
+              <li><strong class="text-[#121210]">lib/supabase_sync.js</strong> — Non-blocking REST &amp; private bucket mirror</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Field &amp; Research Lab</p>
+            <h4 class="duet-serif text-xl text-[#121210]">5 Advanced Modules</h4>
+            <ul class="font-mono text-[11px] text-[#4b4740] space-y-1.5 pt-1 leading-relaxed">
+              <li><strong class="text-[#121210]">3D Damage Scan</strong> — Mesh volume/depth compare &amp; COLMAP GPU queue</li>
+              <li><strong class="text-[#121210]">Ghost Camera</strong> — Overlay capture &amp; OpenCV ORB/RANSAC spot check</li>
+              <li><strong class="text-[#121210]">ESP32 Drain Sensor</strong> — Ultrasonic noise filter &amp; silent-fault alert</li>
+              <li><strong class="text-[#121210]">Anonymous "Me Too"</strong> — Zero-IP Semaphore-compatible support</li>
+              <li><strong class="text-[#121210]">Repair Crew Brain</strong> — Hazard-weighted OR-Tools / 2-opt route solver</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Graphics, Audio &amp; Security</p>
+            <h4 class="duet-serif text-xl text-[#121210]">Interface &amp; Hardening</h4>
+            <ul class="font-mono text-[11px] text-[#4b4740] space-y-1.5 pt-1 leading-relaxed">
+              <li><strong class="text-[#121210]">Three.js (WebGL)</strong> · <strong class="text-[#121210]">GSAP + ScrollTrigger</strong> · HTML5 2D Canvas</li>
+              <li><strong class="text-[#121210]">Web Audio API</strong> — Real microphone FFT waveform visualization</li>
+              <li>Salted <strong class="text-[#121210]">crypto.scryptSync</strong> + Supabase RLS policies &amp; security headers</li>
+              <li>Typography: Newsreader · IBM Plex Sans · IBM Plex Mono · Noto Sans Indic</li>
+              <li>4 Departments: Municipality · DISCOM · PWD/NHAI · Traffic Police</li>
+            </ul>
+          </div>
+
+          <div class="pt-6 border-t border-[#e6dfd2] text-center space-y-1">
+            <p class="duet-serif text-2xl tracking-tight text-[#121210]">SankatSaathi</p>
+            <p class="font-mono text-[11px] text-[#57534a]">Every carelessness leaves a paper trail.</p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
