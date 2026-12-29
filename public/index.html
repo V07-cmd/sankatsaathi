@@ -423,7 +423,7 @@
   <!-- Full Aparichit Takeover Banner (matches origin/parivx crimson protocol, visible at Level 3) -->
   <div id="aparichitTakeoverBar" class="items-center justify-between px-4 py-1.5 text-[10px] font-extrabold uppercase text-[#ff1e27] z-50 relative">
     <span>⟁ APARICHIT PROTOCOL AWAKENED</span>
-    <button type="button" onclick="setAparichitLevel(0)" class="px-2 py-0.5 rounded border border-[#dc2626] text-[#f2ece1] hover:bg-[#dc2626] transition tracking-widest">RESTORE</button>
+    <button type="button" onclick="setAparichitLevel(0)" class="px-2 py-0.5 rounded border border-[#dc2626] text-[#f1e7d8] hover:bg-[#dc2626] transition tracking-widest">RESTORE</button>
   </div>
 
   <!-- ===================================================================== -->
@@ -432,10 +432,10 @@
   <div class="duet-topbar">
     <div class="max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
       <a href="#duetCover" onclick="if (document.body.classList.contains('in-workspace')) { document.body.classList.remove('in-workspace'); document.getElementById('workspaceShell')?.classList.add('is-closed'); }" class="flex items-center gap-2.5 shrink-0">
-        <span class="inline-flex w-6 h-6 rounded-sm bg-[#121210] items-center justify-center" aria-hidden="true">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#f6f2ea]"></span>
+        <span class="inline-flex w-6 h-6 rounded-sm bg-[#2a0b12] items-center justify-center" aria-hidden="true">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#faf5ec]"></span>
         </span>
-        <span class="text-xs font-medium tracking-tight text-[#121210] whitespace-nowrap">Civic complaint router · India</span>
+        <span class="text-xs font-medium tracking-tight text-[#2a0b12] whitespace-nowrap">Civic complaint router · India</span>
       </a>
       <div class="flex items-center gap-4 sm:gap-6">
         <button type="button" onclick="openDuetModal('duetDocsModal')" class="duet-nav-link hidden sm:inline">Docs</button>
@@ -463,19 +463,19 @@
           <button type="button" onclick="scrollToGallery()" class="duet-scroll-arrow" aria-label="Scroll to section gallery" title="Scroll to explore sections">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg>
           </button>
-          <button type="button" onclick="scrollToGallery()" class="text-xs font-mono uppercase tracking-[0.12em] text-[#57534a] hover:text-[#121210] transition">
+          <button type="button" onclick="scrollToGallery()" class="text-xs font-mono uppercase tracking-[0.12em] text-[#6d4d53] hover:text-[#2a0b12] transition">
             Click a section below to open
           </button>
         </div>
       </div>
     </div>
 
-    <div class="pt-6 border-t border-[#ded8cb] flex flex-wrap items-center justify-between gap-4 text-xs text-[#57534a]">
+    <div class="pt-6 border-t border-[#dfd1be] flex flex-wrap items-center justify-between gap-4 text-xs text-[#6d4d53]">
       <div class="flex flex-wrap items-center gap-5">
-        <button type="button" onclick="openDuetModal('duetDocsModal')" class="hover:text-[#121210] font-medium transition">Docs</button>
-        <button type="button" onclick="openDuetModal('duetCreditsModal')" class="hover:text-[#121210] font-medium transition">Credits</button>
-        <button type="button" onclick="openDuetModal('duetContactModal')" class="hover:text-[#121210] font-medium transition">Contact</button>
-        <button type="button" onclick="openTutorial(true)" class="hover:text-[#121210] font-medium transition">Voice Guide</button>
+        <button type="button" onclick="openDuetModal('duetDocsModal')" class="hover:text-[#2a0b12] font-medium transition">Docs</button>
+        <button type="button" onclick="openDuetModal('duetCreditsModal')" class="hover:text-[#2a0b12] font-medium transition">Credits</button>
+        <button type="button" onclick="openDuetModal('duetContactModal')" class="hover:text-[#2a0b12] font-medium transition">Contact</button>
+        <button type="button" onclick="openTutorial(true)" class="hover:text-[#2a0b12] font-medium transition">Voice Guide</button>
       </div>
       <div class="flex flex-wrap items-center gap-4 font-mono text-[10.5px] uppercase tracking-[0.08em]">
         <span>23 Indian Languages</span>
@@ -552,10 +552,10 @@
     </div>
 
     <div class="duet-caption-bar">
-      <h2 id="duetCaptionTitle" class="duet-serif text-xl sm:text-2xl text-[#121210]">Report</h2>
-      <p id="duetCaptionDesc" class="text-xs sm:text-sm text-[#57534a] flex-1 text-left sm:text-center">Voice &amp; photo complaint composer for 23 Indian languages.</p>
+      <h2 id="duetCaptionTitle" class="duet-serif text-xl sm:text-2xl text-[#2a0b12]">Report</h2>
+      <p id="duetCaptionDesc" class="text-xs sm:text-sm text-[#6d4d53] flex-1 text-left sm:text-center">Voice &amp; photo complaint composer for 23 Indian languages.</p>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="duetCaptionCounter" class="font-mono text-xs text-[#57534a] mr-1">01 / 05</span>
+        <span id="duetCaptionCounter" class="font-mono text-xs text-[#6d4d53] mr-1">01 / 05</span>
         <button type="button" id="duetCaptionPrev" class="duet-caption-btn" aria-label="Previous poster">←</button>
         <button type="button" id="duetCaptionNext" class="duet-caption-btn" aria-label="Next poster">→</button>
       </div>
@@ -566,8 +566,8 @@
   <!-- INTERACTIVE WORKSPACE SHELL (All 5 live modules intact below)         -->
   <!-- ===================================================================== -->
   <div id="workspaceShell" class="duet-workspace-wrap is-closed">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex items-center justify-between text-xs text-[#57534a]">
-    <button type="button" onclick="scrollToGallery()" class="hover:text-[#121210] font-medium transition inline-flex items-center gap-1.5">← Back to 5-section gallery</button>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex items-center justify-between text-xs text-[#6d4d53]">
+    <button type="button" onclick="scrollToGallery()" class="hover:text-[#2a0b12] font-medium transition inline-flex items-center gap-1.5">← Back to 5-section gallery</button>
     <span class="font-mono text-[10px] uppercase tracking-[0.12em]">Live Workspace</span>
   </div>
   <!-- Sticky Top Navigation -->
@@ -746,7 +746,7 @@
         <div class="sm-spread-deck grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
           <div class="lg:col-span-7 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#4b5665]">
+              <p class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6d4d53]">
                 23 Indian Languages · 4 Authorities · Draft-Only
               </p>
               <div class="sm-chapter-dots" role="tablist" aria-label="Switch section">
@@ -762,10 +762,10 @@
               data-sm-heading
               data-sm-text="Say what broke in your language. Get the exact DISCOM, PWD, or civic notice."
               data-sm-accent="exact"
-              class="text-2xl sm:text-[2.35rem] lg:text-[2.6rem] font-bold tracking-[-0.025em] leading-[1.12] text-[#151b23]"
+              class="text-2xl sm:text-[2.35rem] lg:text-[2.6rem] font-bold tracking-[-0.025em] leading-[1.12] text-[#2a0b12]"
             >Say what broke in your language. Get the exact DISCOM, PWD, or civic notice.</h2>
 
-            <p class="text-sm sm:text-[15px] text-[#4b5665] leading-relaxed max-w-2xl">
+            <p class="text-sm sm:text-[15px] text-[#6d4d53] leading-relaxed max-w-2xl">
               Speak a complaint in Hindi, Bengali, Tamil, or 20 other languages and attach a photo. SankatSaathi checks safety words before any API call, picks the owning office, and drafts a copy-ready English notice with its SLA deadline.
             </p>
 
@@ -774,16 +774,16 @@
                 <span>Draft a complaint notice</span>
                 <span aria-hidden="true">↓</span>
               </button>
-              <button type="button" onclick="switchTab('tracker')" class="sm-btn px-3.5 py-2.5 rounded-md border border-[#9fb0c3] bg-white hover:border-[#163a70] text-[#151b23] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
+              <button type="button" onclick="switchTab('tracker')" class="sm-btn px-3.5 py-2.5 rounded-md border border-[#c8b39a] bg-white hover:border-[#6b1122] text-[#2a0b12] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
                 <span>Open Tracker</span>
                 <span aria-hidden="true">→</span>
               </button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#e3e8ee]">
-              <span class="font-mono text-[10px] uppercase tracking-wider text-[#667384] mr-1">Load sample:</span>
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#dfd1be]">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-[#6d4d53] mr-1">Load sample:</span>
               <button type="button" onclick="loadSample('electricity')" class="sm-btn px-2 py-1 rounded text-[11px] font-medium bg-[#fbf3e4] hover:bg-[#f5e6c8] text-[#7c4a00] border border-[#dfc38e]">Live Wire (HI)</button>
-              <button type="button" onclick="loadSample('pwd')" class="sm-btn px-2 py-1 rounded text-[11px] font-medium bg-[#f6f8fa] hover:bg-[#e8eef7] text-[#151b23] border border-[#cfd6de]">Pothole (BN)</button>
+              <button type="button" onclick="loadSample('pwd')" class="sm-btn px-2 py-1 rounded text-[11px] font-medium bg-[#faf5ec] hover:bg-[#f3e1e4] text-[#2a0b12] border border-[#dfd1be]">Pothole (BN)</button>
               <button type="button" onclick="loadSample('municipal')" class="sm-btn px-2 py-1 rounded text-[11px] font-medium bg-[#e6f2ec] hover:bg-[#d3e8dd] text-[#146c43] border border-[#b4d6c4]">Drain Leak (TA)</button>
               <button type="button" onclick="loadSample('traffic')" class="sm-btn px-2 py-1 rounded text-[11px] font-medium bg-[#fbeaea] hover:bg-[#f6d6d6] text-[#9b1c1c] border border-[#e6baba]">Dead Signal (EN)</button>
             </div>
@@ -792,36 +792,36 @@
           <!-- Show the real product: readable Dispatch Slip preview -->
           <div class="lg:col-span-5">
             <button type="button" onclick="loadSample('electricity')" class="sm-dispatch-slip w-full block cursor-pointer" title="Click to load this real sample into the form">
-              <div class="px-4 py-2.5 bg-[#163a70] text-white flex items-center justify-between gap-2">
+              <div class="px-4 py-2.5 bg-[#6b1122] text-white flex items-center justify-between gap-2">
                 <span class="font-mono text-[11px] font-semibold tracking-wide">SS-2026-4182</span>
                 <span class="font-mono text-[10px] uppercase tracking-wider text-blue-100">Example Slip</span>
               </div>
               <div class="p-4 space-y-3 text-xs">
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <p class="font-mono text-[10px] uppercase tracking-wider text-[#667384]">Owning Authority</p>
-                    <p class="text-sm font-bold text-[#151b23] mt-0.5">Electricity Board / DISCOM</p>
+                    <p class="font-mono text-[10px] uppercase tracking-wider text-[#6d4d53]">Owning Authority</p>
+                    <p class="text-sm font-bold text-[#2a0b12] mt-0.5">Electricity Board / DISCOM</p>
                   </div>
                   <span class="sm-dispatch-stamp shrink-0">Draft · Not Sent</span>
                 </div>
-                <p class="text-[#2e3846] leading-snug border-l-2 border-[#b42318] pl-2.5 bg-[#fbeaea]/60 py-1.5 pr-2 rounded-r">
+                <p class="text-[#431822] leading-snug border-l-2 border-[#b42318] pl-2.5 bg-[#fbeaea]/60 py-1.5 pr-2 rounded-r">
                   “Transformer sparking near Sector V gate” → <strong>Show 112 / 1912 before any AI call.</strong>
                 </p>
-                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#e3e8ee] font-mono text-[10.5px]">
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#dfd1be] font-mono text-[10.5px]">
                   <div>
-                    <span class="block text-[#667384] text-[9.5px] uppercase">SLA</span>
-                    <strong class="text-[#151b23]">24 hrs</strong>
+                    <span class="block text-[#6d4d53] text-[9.5px] uppercase">SLA</span>
+                    <strong class="text-[#2a0b12]">24 hrs</strong>
                   </div>
                   <div>
-                    <span class="block text-[#667384] text-[9.5px] uppercase">Helpline</span>
+                    <span class="block text-[#6d4d53] text-[9.5px] uppercase">Helpline</span>
                     <strong class="text-[#b42318]">1912</strong>
                   </div>
                   <div>
-                    <span class="block text-[#667384] text-[9.5px] uppercase">EXIF/GPS</span>
+                    <span class="block text-[#6d4d53] text-[9.5px] uppercase">EXIF/GPS</span>
                     <strong class="text-[#146c43]">Stripped</strong>
                   </div>
                 </div>
-                <p class="text-[11px] font-semibold text-[#163a70] pt-1">Click to load this example into the composer →</p>
+                <p class="text-[11px] font-semibold text-[#6b1122] pt-1">Click to load this example into the composer →</p>
               </div>
             </button>
           </div>
@@ -1050,9 +1050,9 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 text-xs text-[#4b5665]">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1 pt-1 text-xs text-[#6d4d53]">
         <span>Drafts are prepared locally — SankatSaathi never auto-submits to government portals. Live-wire hazards show <strong>112 / 1912</strong> first.</span>
-        <button type="button" onclick="switchTab('tools')" class="font-semibold text-[#163a70] hover:underline whitespace-nowrap">How routing works &amp; Ops Tools →</button>
+        <button type="button" onclick="switchTab('tools')" class="font-semibold text-[#6b1122] hover:underline whitespace-nowrap">How routing works &amp; Ops Tools →</button>
       </div>
     </section>
 
@@ -1073,12 +1073,12 @@
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpiStrip"></div>
 
-      <details class="rounded-lg border border-[#cfd6de] bg-white">
-        <summary class="px-4 py-2.5 cursor-pointer text-xs font-semibold text-[#151b23] flex items-center justify-between select-none">
+      <details class="rounded-lg border border-[#dfd1be] bg-white">
+        <summary class="px-4 py-2.5 cursor-pointer text-xs font-semibold text-[#2a0b12] flex items-center justify-between select-none">
           <span>Hazard Shield &amp; Saved Areas</span>
-          <span class="font-mono text-[10px] uppercase tracking-wider text-[#4b5665]">Toggle</span>
+          <span class="font-mono text-[10px] uppercase tracking-wider text-[#6d4d53]">Toggle</span>
         </summary>
-        <div class="px-4 pb-4 pt-1 border-t border-[#e3e8ee]">
+        <div class="px-4 pb-4 pt-1 border-t border-[#dfd1be]">
 <div class="space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -1228,9 +1228,9 @@
     <section id="panelTools" class="hidden sm-section-slide space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <p class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#4b5665] mb-1">System Internals &amp; Field Lab</p>
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#151b23]">How Routing Works &amp; Ops Tools</h2>
-          <p class="mt-1 text-sm text-[#4b5665]">Pipeline architecture, crew routing, IoT drain sensors, time machine, and rule replay.</p>
+          <p class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6d4d53] mb-1">System Internals &amp; Field Lab</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#2a0b12]">How Routing Works &amp; Ops Tools</h2>
+          <p class="mt-1 text-sm text-[#6d4d53]">Pipeline architecture, crew routing, IoT drain sensors, time machine, and rule replay.</p>
         </div>
       </div>
 
@@ -1238,13 +1238,13 @@
       <div class="sm-honesty-strip">
         <div class="p-4 sm:p-5">
           <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#146c43] font-semibold mb-1.5">One thing this actually solves</p>
-          <p class="text-sm text-[#151b23] leading-relaxed">
+          <p class="text-sm text-[#2a0b12] leading-relaxed">
             Most civic complaints stall because a pothole goes to the Municipality instead of PWD, or a sparking wire gets buried behind a form. Every submission runs zero-AI safety rules first, strips photo GPS/EXIF on disk, and ties the draft to a real <span class="font-mono text-xs font-semibold">24h–120h</span> escalation clock.
           </p>
         </div>
-        <div class="p-4 sm:p-5 bg-[#f8f9fb]">
+        <div class="p-4 sm:p-5 bg-[#faf5ec]">
           <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9a5b00] font-semibold mb-1.5">What it does not do</p>
-          <p class="text-xs sm:text-[13px] text-[#4b5665] leading-relaxed">
+          <p class="text-xs sm:text-[13px] text-[#6d4d53] leading-relaxed">
             SankatSaathi prepares drafts and tracks deadlines — it does <strong>not</strong> auto-submit to government portals. Department replies and escalation emails in this demo are labeled <strong>Simulated</strong>.
           </p>
         </div>
@@ -1252,8 +1252,8 @@
 
       <div class="ss-card p-5 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-[#151b23]">5-Stage Routing Pipeline</h3>
-          <span class="font-mono text-[10px] uppercase tracking-wider text-[#4b5665]">Hover or click a stage</span>
+          <h3 class="text-sm font-bold text-[#2a0b12]">5-Stage Routing Pipeline</h3>
+          <span class="font-mono text-[10px] uppercase tracking-wider text-[#6d4d53]">Hover or click a stage</span>
         </div>
         <div id="heroAiWorkflowHost"></div>
       </div>
@@ -1289,7 +1289,7 @@
           </div>
           <div class="rounded-xl border border-slate-200 bg-slate-950 overflow-hidden">
             <svg id="crewRouteSvg" viewBox="0 0 600 220" class="w-full h-44 block" role="img" aria-label="Optimized repair crew route map">
-              <text x="300" y="115" text-anchor="middle" fill="#64748b" font-size="12" font-family="monospace">Click "Plan / Replan Route" to compute hazard-weighted stops</text>
+              <text x="300" y="115" text-anchor="middle" fill="#6d4d53" font-size="12" font-family="monospace">Click "Plan / Replan Route" to compute hazard-weighted stops</text>
             </svg>
           </div>
           <div id="crewRouteStops" class="flex flex-wrap gap-1.5 text-[11px]"></div>
@@ -1324,7 +1324,7 @@
         <div class="relative pl-9 sm:pl-12">
           <svg class="absolute left-2 sm:left-3 top-2 bottom-2 w-4 h-[calc(100%-16px)] overflow-visible" viewBox="0 0 16 400" preserveAspectRatio="none" aria-hidden="true">
             <line x1="8" y1="0" x2="8" y2="400" stroke="rgba(148,163,184,0.22)" stroke-width="2" />
-            <path id="smStorySpineFill" d="M 8 0 L 8 400" stroke="#22d3ee" stroke-width="2.2" fill="none" stroke-linecap="round" />
+            <path id="smStorySpineFill" d="M 8 0 L 8 400" stroke="#6b1122" stroke-width="2.2" fill="none" stroke-linecap="round" />
           </svg>
 
           <div class="grid grid-cols-1 gap-3.5">
@@ -1386,8 +1386,8 @@
 
   <footer class="border-t border-slate-200/80 bg-white/70 pt-4 pb-8 mt-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 sm:pl-36 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <p><strong class="text-[#121210]">SankatSaathi</strong> · Made by <strong>Neural Nomads</strong> (Pariwesh · Vivek · Sudhanshu) · Dec 2026 · Draft-only prototype</p>
-      <p>Speech &amp; routing: <code class="font-mono text-[#163a70]">saaras:v3</code> · <code class="font-mono text-[#163a70]">sarvam-105b</code> · <code class="font-mono text-[#163a70]">bulbul:v3</code></p>
+      <p><strong class="text-[#2a0b12]">SankatSaathi</strong> · Made by <strong>Neural Nomads</strong> (Pariwesh · Vivek · Sudhanshu) · Dec 2026 · Draft-only prototype</p>
+      <p>Speech &amp; routing: <code class="font-mono text-[#6b1122]">saaras:v3</code> · <code class="font-mono text-[#6b1122]">sarvam-105b</code> · <code class="font-mono text-[#6b1122]">bulbul:v3</code></p>
     </div>
   </footer>
   </div><!-- /#workspaceShell -->
@@ -1395,11 +1395,11 @@
   <!-- Minimalist Cover Modals: Docs · Credits · Contact -->
   <div id="duetDocsModal" class="duet-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Documentation">
     <div class="duet-modal-card">
-      <div class="px-5 py-4 border-b border-[#ded8cb] flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-[#dfd1be] flex items-center justify-between">
         <h3 class="duet-serif text-xl">Documentation</h3>
         <button type="button" onclick="closeDuetModal('duetDocsModal')" class="w-8 h-8 rounded-full hover:bg-black/5 text-lg leading-none">&times;</button>
       </div>
-      <div class="p-5 space-y-3 text-sm text-[#3f3c35] leading-relaxed">
+      <div class="p-5 space-y-3 text-sm text-[#431822] leading-relaxed">
         <p><strong>SankatSaathi</strong> turns voice notes, typed reports, and photos in 23 Indian languages into structured complaint drafts routed to Municipality, DISCOM, PWD/NHAI, or Traffic Police.</p>
         <ul class="list-disc pl-5 space-y-1.5 text-xs">
           <li><strong>Zero-AI safety first:</strong> live wires, fire, and open manholes trigger <strong>112 / 1912</strong> immediately without waiting on any model.</li>
@@ -1413,94 +1413,94 @@
 
   <div id="duetCreditsModal" class="duet-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Credits">
     <div class="duet-modal-card" style="max-width: 40rem;">
-      <div class="px-5 py-4 border-b border-[#ded8cb] flex items-center justify-between gap-3">
+      <div class="px-5 py-4 border-b border-[#dfd1be] flex items-center justify-between gap-3">
         <div>
-          <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-[#8f321e]">Made by Neural Nomads</p>
-          <h3 class="duet-serif text-2xl text-[#121210] leading-tight">Credits</h3>
+          <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-[#6b1122]">Made by Neural Nomads</p>
+          <h3 class="duet-serif text-2xl text-[#2a0b12] leading-tight">Credits</h3>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" id="creditsRollToggle" onclick="const r = document.getElementById('duetCreditsRollTrack'); const on = r.classList.toggle('is-rolling'); this.textContent = on ? 'Pause roll' : 'Auto-roll';" class="px-2.5 py-1 rounded border border-[#ded8cb] bg-[#f4efe4] hover:border-[#8f321e] font-mono text-[10px] uppercase tracking-wider text-[#2e2b26] transition">Pause roll</button>
+          <button type="button" id="creditsRollToggle" onclick="const r = document.getElementById('duetCreditsRollTrack'); const on = r.classList.toggle('is-rolling'); this.textContent = on ? 'Pause roll' : 'Auto-roll';" class="px-2.5 py-1 rounded border border-[#dfd1be] bg-[#f1e7d8] hover:border-[#6b1122] font-mono text-[10px] uppercase tracking-wider text-[#431822] transition">Pause roll</button>
           <button type="button" onclick="closeDuetModal('duetCreditsModal')" class="w-8 h-8 rounded-full hover:bg-black/5 text-lg leading-none" aria-label="Close credits">&times;</button>
         </div>
       </div>
 
       <div class="duet-credits-viewport">
         <div id="duetCreditsRollTrack" class="duet-credits-roll is-rolling space-y-8 text-left">
-          <div class="space-y-2 pb-6 border-b border-[#e6dfd2]">
-            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Team · Neural Nomads</p>
-            <h4 class="duet-serif text-xl text-[#121210]">Creators</h4>
-            <ul class="text-sm text-[#121210] space-y-1.5 pt-1">
-              <li class="flex items-baseline justify-between gap-2"><span>Pariwesh Kumar</span><span class="font-mono text-xs text-[#8f321e]">(parivx)</span></li>
-              <li class="flex items-baseline justify-between gap-2"><span>Vivek Jha</span><span class="font-mono text-xs text-[#8f321e]">(v07)</span></li>
-              <li class="flex items-baseline justify-between gap-2"><span>Sudhanshu Jha</span><span class="font-mono text-xs text-[#8f321e]">(billu)</span></li>
+          <div class="space-y-2 pb-6 border-b border-[#dfd1be]">
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#6b1122] uppercase">Team · Neural Nomads</p>
+            <h4 class="duet-serif text-xl text-[#2a0b12]">Creators</h4>
+            <ul class="text-sm text-[#2a0b12] space-y-1.5 pt-1">
+              <li class="flex items-baseline justify-between gap-2"><span>Pariwesh Kumar</span><span class="font-mono text-xs text-[#6b1122]">(parivx)</span></li>
+              <li class="flex items-baseline justify-between gap-2"><span>Vivek Jha</span><span class="font-mono text-xs text-[#6b1122]">(v07)</span></li>
+              <li class="flex items-baseline justify-between gap-2"><span>Sudhanshu Jha</span><span class="font-mono text-xs text-[#6b1122]">(billu)</span></li>
             </ul>
           </div>
 
           <div class="space-y-2">
-            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Made with Sarvam AI</p>
-            <h4 class="duet-serif text-xl text-[#121210]">Sovereign Voice &amp; AI Stack</h4>
-            <ul class="font-mono text-[11px] text-[#4b4740] space-y-1.5 pt-1 leading-relaxed">
-              <li><strong class="text-[#121210]">Sarvam Saaras (saaras:v3)</strong> — Multilingual STT across 23 Indian languages</li>
-              <li><strong class="text-[#121210]">Sarvam LLM (sarvam-105b-conversations)</strong> — Chat, drafting &amp; intent routing</li>
-              <li><strong class="text-[#121210]">Sarvam Bulbul (bulbul:v3)</strong> — Natural regional TTS confirmation &amp; cache</li>
-              <li><strong class="text-[#121210]">Sarvam Instant Voice Cloning</strong> — Optional persona synthesis</li>
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#6b1122] uppercase">Made with Sarvam AI</p>
+            <h4 class="duet-serif text-xl text-[#2a0b12]">Sovereign Voice &amp; AI Stack</h4>
+            <ul class="font-mono text-[11px] text-[#5a3a41] space-y-1.5 pt-1 leading-relaxed">
+              <li><strong class="text-[#2a0b12]">Sarvam Saaras (saaras:v3)</strong> — Multilingual STT across 23 Indian languages</li>
+              <li><strong class="text-[#2a0b12]">Sarvam LLM (sarvam-105b-conversations)</strong> — Chat, drafting &amp; intent routing</li>
+              <li><strong class="text-[#2a0b12]">Sarvam Bulbul (bulbul:v3)</strong> — Natural regional TTS confirmation &amp; cache</li>
+              <li><strong class="text-[#2a0b12]">Sarvam Instant Voice Cloning</strong> — Optional persona synthesis</li>
             </ul>
           </div>
 
           <div class="space-y-2">
-            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Backend Engine &amp; APIs</p>
-            <h4 class="duet-serif text-xl text-[#121210]">Node.js + Express Core</h4>
-            <ul class="font-mono text-[11px] text-[#4b4740] space-y-1.5 pt-1 leading-relaxed">
-              <li><span class="text-[#8f321e] font-semibold">POST /api/report</span> — STT → rules → safety check → draft + TTS</li>
-              <li><span class="text-[#8f321e] font-semibold">POST /api/reports</span> — Atomic category-locked merge &amp; AI-outage queue</li>
-              <li><span class="text-[#8f321e] font-semibold">POST /api/chat</span> — 3-mode intent gate (CHAT · DRAFT · TASK)</li>
-              <li><span class="text-[#8f321e] font-semibold">POST /api/cases/:id/replies</span> — Injection-resistant reply reader</li>
-              <li><span class="text-[#8f321e] font-semibold">GET /api/audit/verify</span> — SHA-256 hash-chain tamper verification</li>
-              <li><span class="text-[#8f321e] font-semibold">GET /api/supabase/status</span> — Optional Postgres &amp; private Storage sync</li>
-              <li><span class="text-[#8f321e] font-semibold">/api/auth/*</span> — Scrypt password auth, HttpOnly sessions &amp; roles</li>
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#6b1122] uppercase">Backend Engine &amp; APIs</p>
+            <h4 class="duet-serif text-xl text-[#2a0b12]">Node.js + Express Core</h4>
+            <ul class="font-mono text-[11px] text-[#5a3a41] space-y-1.5 pt-1 leading-relaxed">
+              <li><span class="text-[#6b1122] font-semibold">POST /api/report</span> — STT → rules → safety check → draft + TTS</li>
+              <li><span class="text-[#6b1122] font-semibold">POST /api/reports</span> — Atomic category-locked merge &amp; AI-outage queue</li>
+              <li><span class="text-[#6b1122] font-semibold">POST /api/chat</span> — 3-mode intent gate (CHAT · DRAFT · TASK)</li>
+              <li><span class="text-[#6b1122] font-semibold">POST /api/cases/:id/replies</span> — Injection-resistant reply reader</li>
+              <li><span class="text-[#6b1122] font-semibold">GET /api/audit/verify</span> — SHA-256 hash-chain tamper verification</li>
+              <li><span class="text-[#6b1122] font-semibold">GET /api/supabase/status</span> — Optional Postgres &amp; private Storage sync</li>
+              <li><span class="text-[#6b1122] font-semibold">/api/auth/*</span> — Scrypt password auth, HttpOnly sessions &amp; roles</li>
             </ul>
           </div>
 
           <div class="space-y-2">
-            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Zero-AI Safety &amp; Reliability</p>
-            <h4 class="duet-serif text-xl text-[#121210]">Deterministic Core Modules</h4>
-            <ul class="font-mono text-[11px] text-[#4b4740] space-y-1.5 pt-1 leading-relaxed">
-              <li><strong class="text-[#121210]">lib/hazard.js</strong> — Multilingual 112/1912 safety override (no LLM)</li>
-              <li><strong class="text-[#121210]">lib/photo_security.js</strong> — Fail-closed EXIF/GPS metadata stripper</li>
-              <li><strong class="text-[#121210]">lib/reply_reader.js</strong> — Prompt-injection &amp; negation guard</li>
-              <li><strong class="text-[#121210]">lib/scheduler.js</strong> — Crash-safe escalation jobs &amp; idempotency keys</li>
-              <li><strong class="text-[#121210]">lib/state_machine.js</strong> — Enforced civic case lifecycle transitions</li>
-              <li><strong class="text-[#121210]">lib/supabase_sync.js</strong> — Non-blocking REST &amp; private bucket mirror</li>
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#6b1122] uppercase">Zero-AI Safety &amp; Reliability</p>
+            <h4 class="duet-serif text-xl text-[#2a0b12]">Deterministic Core Modules</h4>
+            <ul class="font-mono text-[11px] text-[#5a3a41] space-y-1.5 pt-1 leading-relaxed">
+              <li><strong class="text-[#2a0b12]">lib/hazard.js</strong> — Multilingual 112/1912 safety override (no LLM)</li>
+              <li><strong class="text-[#2a0b12]">lib/photo_security.js</strong> — Fail-closed EXIF/GPS metadata stripper</li>
+              <li><strong class="text-[#2a0b12]">lib/reply_reader.js</strong> — Prompt-injection &amp; negation guard</li>
+              <li><strong class="text-[#2a0b12]">lib/scheduler.js</strong> — Crash-safe escalation jobs &amp; idempotency keys</li>
+              <li><strong class="text-[#2a0b12]">lib/state_machine.js</strong> — Enforced civic case lifecycle transitions</li>
+              <li><strong class="text-[#2a0b12]">lib/supabase_sync.js</strong> — Non-blocking REST &amp; private bucket mirror</li>
             </ul>
           </div>
 
           <div class="space-y-2">
-            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Field &amp; Research Lab</p>
-            <h4 class="duet-serif text-xl text-[#121210]">5 Advanced Modules</h4>
-            <ul class="font-mono text-[11px] text-[#4b4740] space-y-1.5 pt-1 leading-relaxed">
-              <li><strong class="text-[#121210]">3D Damage Scan</strong> — Mesh volume/depth compare &amp; COLMAP GPU queue</li>
-              <li><strong class="text-[#121210]">Ghost Camera</strong> — Overlay capture &amp; OpenCV ORB/RANSAC spot check</li>
-              <li><strong class="text-[#121210]">ESP32 Drain Sensor</strong> — Ultrasonic noise filter &amp; silent-fault alert</li>
-              <li><strong class="text-[#121210]">Anonymous "Me Too"</strong> — Zero-IP Semaphore-compatible support</li>
-              <li><strong class="text-[#121210]">Repair Crew Brain</strong> — Hazard-weighted OR-Tools / 2-opt route solver</li>
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#6b1122] uppercase">Field &amp; Research Lab</p>
+            <h4 class="duet-serif text-xl text-[#2a0b12]">5 Advanced Modules</h4>
+            <ul class="font-mono text-[11px] text-[#5a3a41] space-y-1.5 pt-1 leading-relaxed">
+              <li><strong class="text-[#2a0b12]">3D Damage Scan</strong> — Mesh volume/depth compare &amp; COLMAP GPU queue</li>
+              <li><strong class="text-[#2a0b12]">Ghost Camera</strong> — Overlay capture &amp; OpenCV ORB/RANSAC spot check</li>
+              <li><strong class="text-[#2a0b12]">ESP32 Drain Sensor</strong> — Ultrasonic noise filter &amp; silent-fault alert</li>
+              <li><strong class="text-[#2a0b12]">Anonymous "Me Too"</strong> — Zero-IP Semaphore-compatible support</li>
+              <li><strong class="text-[#2a0b12]">Repair Crew Brain</strong> — Hazard-weighted OR-Tools / 2-opt route solver</li>
             </ul>
           </div>
 
           <div class="space-y-2">
-            <p class="font-mono text-[10px] tracking-[0.26em] text-[#8f321e] uppercase">Graphics, Audio &amp; Security</p>
-            <h4 class="duet-serif text-xl text-[#121210]">Interface &amp; Hardening</h4>
-            <ul class="font-mono text-[11px] text-[#4b4740] space-y-1.5 pt-1 leading-relaxed">
-              <li><strong class="text-[#121210]">Three.js (WebGL)</strong> · <strong class="text-[#121210]">GSAP + ScrollTrigger</strong> · HTML5 2D Canvas</li>
-              <li><strong class="text-[#121210]">Web Audio API</strong> — Real microphone FFT waveform visualization</li>
-              <li>Salted <strong class="text-[#121210]">crypto.scryptSync</strong> + Supabase RLS policies &amp; security headers</li>
+            <p class="font-mono text-[10px] tracking-[0.26em] text-[#6b1122] uppercase">Graphics, Audio &amp; Security</p>
+            <h4 class="duet-serif text-xl text-[#2a0b12]">Interface &amp; Hardening</h4>
+            <ul class="font-mono text-[11px] text-[#5a3a41] space-y-1.5 pt-1 leading-relaxed">
+              <li><strong class="text-[#2a0b12]">Three.js (WebGL)</strong> · <strong class="text-[#2a0b12]">GSAP + ScrollTrigger</strong> · HTML5 2D Canvas</li>
+              <li><strong class="text-[#2a0b12]">Web Audio API</strong> — Real microphone FFT waveform visualization</li>
+              <li>Salted <strong class="text-[#2a0b12]">crypto.scryptSync</strong> + Supabase RLS policies &amp; security headers</li>
               <li>Typography: Newsreader · IBM Plex Sans · IBM Plex Mono · Noto Sans Indic</li>
               <li>4 Departments: Municipality · DISCOM · PWD/NHAI · Traffic Police</li>
             </ul>
           </div>
 
-          <div class="pt-6 border-t border-[#e6dfd2] text-center space-y-1">
-            <p class="duet-serif text-2xl tracking-tight text-[#121210]">SankatSaathi</p>
-            <p class="font-mono text-[11px] text-[#57534a]">Every carelessness leaves a paper trail.</p>
+          <div class="pt-6 border-t border-[#dfd1be] text-center space-y-1">
+            <p class="duet-serif text-2xl tracking-tight text-[#2a0b12]">SankatSaathi</p>
+            <p class="font-mono text-[11px] text-[#6d4d53]">Every carelessness leaves a paper trail.</p>
           </div>
         </div>
       </div>
@@ -1509,13 +1509,13 @@
 
   <div id="duetContactModal" class="duet-modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Contact">
     <div class="duet-modal-card">
-      <div class="px-5 py-4 border-b border-[#ded8cb] flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-[#dfd1be] flex items-center justify-between">
         <h3 class="duet-serif text-xl">Contact</h3>
         <button type="button" onclick="closeDuetModal('duetContactModal')" class="w-8 h-8 rounded-full hover:bg-black/5 text-lg leading-none">&times;</button>
       </div>
-      <div class="p-5 space-y-3 text-xs text-[#3f3c35] leading-relaxed">
+      <div class="p-5 space-y-3 text-xs text-[#431822] leading-relaxed">
         <p>For bug reports, civic routing rule updates, or contributor access, reach the repository team on GitHub or open an issue on <code class="font-mono">sankatsaathi</code>.</p>
-        <p class="p-3 rounded border border-[#ded8cb] bg-[#f4f0e7]"><strong class="text-[#b42318]">Emergency?</strong> Do not use this app for active danger. Call <a href="tel:112" class="underline font-bold">112</a> (National Emergency) or <a href="tel:1912" class="underline font-bold">1912</a> (Power Faults).</p>
+        <p class="p-3 rounded border border-[#dfd1be] bg-[#f1e7d8]"><strong class="text-[#b42318]">Emergency?</strong> Do not use this app for active danger. Call <a href="tel:112" class="underline font-bold">112</a> (National Emergency) or <a href="tel:1912" class="underline font-bold">1912</a> (Power Faults).</p>
       </div>
     </div>
   </div>
