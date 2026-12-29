@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Oriya:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Oriya:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -22,7 +22,8 @@
               '"Noto Sans Malayalam"', '"Noto Sans Gujarati"', '"Noto Sans Gurmukhi"',
               '"Noto Sans Oriya"', '"Noto Nastaliq Urdu"', 'system-ui', 'sans-serif'
             ],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+            serif: ['"Newsreader"', 'Georgia', '"Times New Roman"', 'serif']
           },
           colors: {
             civic: {
@@ -411,368 +412,311 @@
     body.aparichit-3 #aparichitEyeWatermark { opacity: 0.16; }
 
     /* ===================================================================== */
-    /* CHROMA CURRENT — Base Dark Dot-Matrix Theme & Glass Motion System     */
+    /* EDITORIAL BROADSHEET — Minimalist Warm Paper Base Theme (Feather-Light) */
     /* ===================================================================== */
-    #chromaCurrentCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    body.theme-chroma #chromaCurrentCanvas {
-      opacity: 1;
-    }
-    body.theme-chroma.aparichit-1 #chromaCurrentCanvas { opacity: 0.32; }
-    body.theme-chroma.aparichit-2 #chromaCurrentCanvas { opacity: 0.08; }
-    body.theme-chroma.aparichit-3 #chromaCurrentCanvas { opacity: 0; }
-
-    @keyframes chromaShimmer {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
-    }
     @keyframes tabPanelReveal {
-      from { opacity: 0; transform: translateY(8px) scale(0.995); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    @keyframes softPulseDot {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
-      50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
     }
     .tab-panel-reveal {
-      animation: tabPanelReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: tabPanelReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    body.theme-chroma:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
-      --ss-bg: #0a0a0a;
-      --ss-surface: rgba(14, 15, 22, 0.72);
-      --ss-surface-elev: rgba(20, 22, 32, 0.84);
-      --ss-border: rgba(255, 255, 255, 0.09);
-      --ss-border-strong: rgba(147, 197, 253, 0.28);
-      --ss-ink: #f4f6fb;
-      --ss-muted: #9aa4b8;
-      --ss-accent: #3b82f6;
-      --ss-accent-glow: rgba(59, 130, 246, 0.28);
-      background-color: #0a0a0a;
-      background-image:
-        radial-gradient(58rem 34rem at -5% -8%, rgba(255, 153, 51, 0.08) 0%, transparent 60%),
-        radial-gradient(62rem 36rem at 52% -12%, rgba(29, 78, 216, 0.16) 0%, transparent 62%),
-        radial-gradient(52rem 34rem at 105% 108%, rgba(19, 136, 8, 0.11) 0%, transparent 60%);
-      background-attachment: fixed;
+    body.theme-editorial:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
+      --ss-paper: #f7f5f0;
+      --ss-surface: #ffffff;
+      --ss-surface-soft: #f1eee7;
+      --ss-rule: #ded9cf;
+      --ss-rule-strong: #c2bbb0;
+      --ss-ink: #171512;
+      --ss-muted: #5e584f;
+      --ss-accent: #b83b28;
+      --ss-accent-hover: #992e1e;
+      --ss-accent-soft: #f5ebe8;
+      background-color: var(--ss-paper);
+      background-image: none;
       color: var(--ss-ink);
     }
 
-    /* Animated tricolor energy hairline */
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .tricolor-bar {
+    /* Delicate civic hairline rule */
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tricolor-bar {
       height: 2px;
-      background: linear-gradient(90deg, #ff9933 0%, #fbbf24 18%, #e2e8f0 36%, #60a5fa 50%, #e2e8f0 64%, #22c55e 82%, #138808 100%);
-      background-size: 200% 100%;
-      animation: chromaShimmer 9s linear infinite;
-      box-shadow: 0 1px 14px rgba(96, 165, 250, 0.35);
+      background: linear-gradient(90deg, #b83b28 0%, #c87434 38%, #ebe6dc 52%, #2e6b4e 100%);
+      opacity: 0.92;
     }
 
-    /* Frosted obsidian top navigation & mobile bar */
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) header {
-      background-color: rgba(10, 10, 14, 0.72) !important;
-      backdrop-filter: blur(20px) saturate(145%) !important;
-      -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
-      border-bottom-color: rgba(255, 255, 255, 0.09) !important;
-      box-shadow: 0 10px 36px -20px rgba(0, 0, 0, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
+    /* Crisp flat archival header */
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header {
+      background-color: rgba(247, 245, 240, 0.96) !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border-bottom: 1px solid #ded9cf !important;
+      box-shadow: none !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) header > div.md\:hidden {
-      background-color: rgba(10, 10, 14, 0.82) !important;
-      border-top-color: rgba(255, 255, 255, 0.08) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header h1 {
+      font-family: "Newsreader", Georgia, serif;
+      font-weight: 600;
+      font-size: 1.45rem;
+      letter-spacing: -0.025em;
+      color: #171512 !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) header nav,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) header > div.md\:hidden > div {
-      background-color: rgba(255, 255, 255, 0.05) !important;
-      border-color: rgba(255, 255, 255, 0.09) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header > div.md\:hidden {
+      background-color: #f7f5f0 !important;
+      border-top-color: #ded9cf !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .tab-btn.bg-white,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .tab-btn-m.bg-white {
-      background: linear-gradient(135deg, rgba(29, 78, 216, 0.34), rgba(59, 130, 246, 0.16)) !important;
-      color: #ffffff !important;
-      border: 1px solid rgba(147, 197, 253, 0.36) !important;
-      box-shadow: 0 0 18px rgba(59, 130, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header nav,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header > div.md\:hidden > div {
+      background-color: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+      gap: 0.25rem;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn {
+      border-radius: 0 !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      font-size: 11px !important;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #5e584f !important;
+      padding: 0.45rem 0.7rem !important;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.18s ease, border-color 0.18s ease;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn:hover {
+      color: #171512 !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn:focus:not(:focus-visible) {
+      outline: none;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn:focus-visible {
+      outline: 2px solid rgba(184, 59, 40, 0.35);
+      outline-offset: 2px;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn.bg-white {
+      color: #b83b28 !important;
+      border-bottom-color: #b83b28 !important;
+      font-weight: 700;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn-m {
+      border-radius: 0.375rem !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: #5e584f !important;
+      border-bottom: 1.5px solid transparent;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn-m.bg-white {
+      color: #b83b28 !important;
+      border-bottom-color: #b83b28 !important;
+      background: #f5ebe8 !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header .bg-gradient-to-br {
+      background: #171512 !important;
+      border-radius: 0.45rem !important;
     }
 
-    /* Elevated Glass Hero with dot-field peeking softly behind */
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .ss-hero-gradient {
-      background:
-        radial-gradient(36rem 18rem at 12% 0%, rgba(255, 153, 51, 0.12) 0%, transparent 65%),
-        radial-gradient(40rem 22rem at 88% 100%, rgba(19, 136, 8, 0.14) 0%, transparent 65%),
-        linear-gradient(135deg, rgba(13, 17, 28, 0.78) 0%, rgba(15, 29, 64, 0.62) 56%, rgba(10, 14, 24, 0.80) 100%) !important;
-      backdrop-filter: blur(18px) saturate(140%) !important;
-      -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
-      border: 1px solid rgba(147, 197, 253, 0.22) !important;
-      box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    /* Editorial minimalist dot ornament (subtle nod to Terminus spread) */
+    .ed-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .ss-hero-gradient h2 span {
-      background: linear-gradient(110deg, #93c5fd 0%, #ffffff 48%, #6ee7b7 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent !important;
+    .ed-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      border: 1.5px solid #b83b28;
+      display: inline-block;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .ss-hero-gradient .bg-emerald-400 {
-      animation: softPulseDot 2.4s ease-in-out infinite;
+    .ed-dots span.is-filled {
+      background: #b83b28;
     }
 
-    /* Glass Cards with subtle mouse-tracking spotlight border */
-    body.theme-chroma:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) .ss-card {
+    /* Subtle warm dusk CSS plate strip (zero external image, zero GPU load) */
+    .ed-plate-strip {
       position: relative;
-      background: rgba(14, 15, 22, 0.70);
-      backdrop-filter: blur(16px) saturate(135%);
-      -webkit-backdrop-filter: blur(16px) saturate(135%);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), 0 18px 44px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+      height: 36px;
+      border-top: 1px solid #ded9cf;
+      border-bottom: 1px solid #ded9cf;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(23, 21, 18, 0.58) 0px,
+          rgba(23, 21, 18, 0.58) 2px,
+          transparent 2px,
+          transparent 96px
+        ),
+        linear-gradient(90deg, #27130e 0%, #5e2618 18%, #b36b32 38%, #d7a66a 50%, #8a3a22 70%, #3a1a13 88%, #22100c 100%);
       overflow: hidden;
     }
-    body.theme-chroma:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) .ss-card::before {
+    .ed-plate-strip::after {
       content: "";
       position: absolute;
       inset: 0;
+      background: linear-gradient(180deg, rgba(247, 245, 240, 0.08) 0%, rgba(23, 21, 18, 0.18) 100%);
       pointer-events: none;
-      border-radius: inherit;
-      opacity: var(--spot-o, 0);
-      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(96, 165, 250, 0.11), transparent 62%);
-      transition: opacity 0.28s ease;
-    }
-    body.theme-chroma:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) .ss-card:hover {
-      border-color: rgba(147, 197, 253, 0.24);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), 0 22px 52px -22px rgba(29, 78, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.10);
     }
 
-    /* Neutral light surfaces -> Obsidian glass */
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-white,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-white\/90,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-white\/85,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-white\/70 {
-      background-color: rgba(16, 18, 26, 0.80) !important;
-      border-color: rgba(255, 255, 255, 0.10);
+    /* Clean serif headings across all tabs */
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-weight: 500;
+      letter-spacing: -0.025em;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-50,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/60,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/70,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/80 {
-      background-color: rgba(22, 24, 34, 0.68) !important;
-    }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-200,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-200\/70,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-200\/80,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-300 {
-      background-color: rgba(255, 255, 255, 0.08) !important;
-    }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) #kpiStrip > div,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) article,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) footer {
-      background-color: rgba(14, 15, 22, 0.72) !important;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-color: rgba(255, 255, 255, 0.09) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) h3 {
+      letter-spacing: -0.015em;
     }
 
-    /* Soft tinted callout/badge surfaces -> Translucent neon tints (incl. dynamic /60 opacity) */
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-50,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-50\/40,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-50\/60,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-50\/70,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-civic-50/"] {
-      background-color: rgba(37, 99, 235, 0.16) !important;
+    /* Flat architectural paper cards (no heavy shadow, no blur) */
+    body.theme-editorial:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) .ss-card,
+    body.theme-editorial:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) #kpiStrip > div,
+    body.theme-editorial:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) article {
+      background: #ffffff !important;
+      border: 1px solid #ded9cf !important;
+      border-radius: 0.75rem !important;
+      box-shadow: 0 1px 0 rgba(23, 21, 18, 0.03) !important;
+      backdrop-filter: none !important;
+      transition: border-color 0.2s ease !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-indigo-50,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-indigo-50\/60,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-indigo-50\/70,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-indigo-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-indigo-50/"] {
-      background-color: rgba(99, 102, 241, 0.16) !important;
-    }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-sky-50,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-sky-50\/60,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-sky-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-sky-50/"] {
-      background-color: rgba(14, 165, 233, 0.15) !important;
-    }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-emerald-50,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-emerald-50\/60,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-emerald-50\/70,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-emerald-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-emerald-200,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-emerald-50/"] {
-      background-color: rgba(19, 136, 8, 0.22) !important;
-    }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-50,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-50\/60,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-50\/70,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-200,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-amber-50/"] {
-      background-color: rgba(245, 158, 11, 0.16) !important;
-    }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-orange-50,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-orange-50\/60,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-orange-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-orange-50/"] {
-      background-color: rgba(255, 153, 51, 0.16) !important;
-    }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-rose-50,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-rose-50\/60,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-rose-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-red-50,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-rose-50/"] {
-      background-color: rgba(225, 29, 72, 0.16) !important;
-    }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-purple-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-purple-200 {
-      background-color: rgba(147, 51, 234, 0.20) !important;
+    body.theme-editorial:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) .ss-card:hover {
+      border-color: #c2bbb0 !important;
     }
 
-    /* Hairline dark borders */
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-slate-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-slate-200,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-slate-200\/70,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-slate-200\/80,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-slate-300 {
-      border-color: rgba(255, 255, 255, 0.10) !important;
+    /* Warm editorial palette mapping for crisp minimalism */
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-50,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/60,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/70,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/80 {
+      background-color: #f3f0e9 !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-civic-100,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-civic-200,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-indigo-200,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-sky-200 {
-      border-color: rgba(96, 165, 250, 0.30) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-100,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-200,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-200\/70,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-200\/80 {
+      background-color: #eae5db !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-emerald-200 {
-      border-color: rgba(52, 211, 153, 0.32) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-slate-100,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-slate-200,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-slate-200\/70,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-slate-200\/80,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-slate-300 {
+      border-color: #ded9cf !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-amber-200,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-amber-300,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-amber-400 {
-      border-color: rgba(251, 191, 36, 0.34) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-900,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-800 { color: #171512 !important; }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-700 { color: #2f2b25 !important; }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-600 { color: #544e46 !important; }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-500 { color: #6b645a !important; }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-400 { color: #847c71 !important; }
+
+    /* Terracotta/espresso primary CTAs (replacing electric blue for editorial harmony) */
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-civic-600,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #submitReportBtn,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #callSendBtn {
+      background-color: #171512 !important;
+      color: #f7f5f0 !important;
+      box-shadow: none !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-rose-200,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-red-200 {
-      border-color: rgba(251, 113, 133, 0.34) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-civic-600:hover,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #submitReportBtn:hover,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #callSendBtn:hover {
+      background-color: #b83b28 !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-indigo-600 {
+      background-color: #2b2722 !important;
+      color: #f7f5f0 !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-indigo-600:hover {
+      background-color: #b83b28 !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-civic-600,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-civic-700,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-civic-800 {
+      color: #b83b28 !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-civic-50,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-indigo-50,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-indigo-100 {
+      background-color: #f5ebe8 !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-civic-100,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-indigo-200 {
+      border-color: #e4ccc6 !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-indigo-800,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-indigo-600 {
+      color: #8f2d1e !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #callOrbBtn {
+      background: #171512 !important;
+      border: 1px solid #b83b28 !important;
+      box-shadow: 0 12px 32px -18px rgba(184, 59, 40, 0.45) !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #callOrbBtn:hover {
+      background: #b83b28 !important;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #trackerCountBadge,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #feedCountBadge {
+      background-color: #eae5db !important;
+      color: #544e46 !important;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px !important;
     }
 
-    /* High-contrast typography mapping on dark obsidian */
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-900,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-800 { color: #f4f6fb !important; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-700 { color: #dbe2ef !important; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-600 { color: #aeb8cc !important; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-500 { color: #94a3b8 !important; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-400 { color: #7c8aa3 !important; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-civic-600,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-civic-700,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-civic-800,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-civic-900,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-sky-700,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-sky-800 { color: #93c5fd !important; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-indigo-600,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-indigo-800,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-indigo-900 { color: #c7d2fe !important; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-emerald-600,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-emerald-700,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-emerald-800,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-emerald-900 { color: #6ee7b7 !important; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-amber-700,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-amber-800,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-amber-900,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-amber-950 { color: #fde68a !important; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-orange-700,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-orange-800,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-orange-900 { color: #fdba74 !important; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-rose-500,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-rose-600,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-rose-700,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-rose-800,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-rose-900,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-red-600,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-red-700,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-red-900 { color: #fda4af !important; }
-
-    /* Keep bright emergency buttons ultra-legible */
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) #emergencySafetyBanner a.bg-white {
+    /* Warm understated inputs */
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) textarea,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) select {
       background-color: #ffffff !important;
-      color: #b91c1c !important;
+      border-color: #d8d2c6 !important;
+      color: #171512 !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) #emergencySafetyBanner a.bg-amber-300,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-300 {
-      color: #0f172a !important;
-    }
-
-    /* Dark obsidian form inputs & focus glow */
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) textarea,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) select {
-      background-color: rgba(11, 13, 19, 0.86) !important;
-      border-color: rgba(255, 255, 255, 0.13) !important;
-      color: #f4f6fb !important;
-    }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) input::placeholder,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) textarea::placeholder {
-      color: #8492a6 !important;
-    }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) input:focus,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) textarea:focus,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) select:focus {
-      border-color: rgba(96, 165, 250, 0.72) !important;
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) input:focus,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) textarea:focus,
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) select:focus {
+      border-color: #b83b28 !important;
+      box-shadow: 0 0 0 3px rgba(184, 59, 40, 0.11) !important;
       outline: none;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .dropzone-active {
-      border-color: #60a5fa !important;
-      background-color: rgba(29, 78, 216, 0.18) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .dropzone-active {
+      border-color: #b83b28 !important;
+      background-color: #f5ebe8 !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .hover\:bg-slate-50:hover,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .hover\:bg-slate-100:hover,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .hover\:bg-indigo-100:hover,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .hover\:bg-emerald-100:hover,
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .hover\:bg-amber-200:hover {
-      background-color: rgba(255, 255, 255, 0.12) !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #crewRouteSvg {
+      background-color: #efece4;
+      background-image:
+        linear-gradient(to right, rgba(23, 21, 18, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(23, 21, 18, 0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-600 {
-      background-color: #2563eb !important;
-      box-shadow: 0 0 22px -6px rgba(59, 130, 246, 0.7);
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #crewRouteSvg text[fill="#64748b"],
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #crewRouteSvg text[fill="#94a3b8"] {
+      fill: #5e584f;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-600:hover {
-      background-color: #1d4ed8 !important;
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #crewRouteSvg polyline {
+      stroke: #b83b28;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) #toast {
-      background: rgba(12, 15, 24, 0.92) !important;
-      border: 1px solid rgba(147, 197, 253, 0.28);
-      backdrop-filter: blur(14px);
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) footer {
+      background-color: #f2efe8 !important;
+      border-top: 1px solid #ded9cf !important;
     }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-track { background: #0a0a0a; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-thumb { background: #262936; }
-    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #toast {
+      background: #171512 !important;
+      color: #f7f5f0 !important;
+      border: 1px solid #b83b28;
+    }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-track { background: #f2efe8; }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-thumb { background: #cdc6b9; }
+    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-thumb:hover { background: #b83b28; }
 
-    /* Respect reduced motion preference */
+    /* Respect reduced motion */
     @media (prefers-reduced-motion: reduce) {
-      .tricolor-bar,
-      .tab-panel-reveal,
-      .animate-in,
-      .ss-hero-gradient .bg-emerald-400 {
-        animation: none !important;
-      }
+      .tab-panel-reveal, .animate-in { animation: none !important; }
       .ss-card { transition: none !important; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col theme-chroma">
-  <script>
-    try {
-      if (localStorage.getItem('ss_theme') === 'light') {
-        document.body.classList.remove('theme-chroma');
-      }
-    } catch {}
-  </script>
-  <!-- Chroma Current: original interactive tricolor dot-matrix canvas -->
-  <canvas id="chromaCurrentCanvas" aria-hidden="true"></canvas>
+<body class="min-h-screen flex flex-col theme-editorial">
 
   <!-- Full Aparichit Takeover Banner (matches origin/parivx crimson protocol, visible at Level 3) -->
   <div id="aparichitTakeoverBar" class="items-center justify-between px-4 py-1.5 text-[10px] font-extrabold uppercase text-[#ff1e27] z-50 relative">
@@ -837,16 +781,6 @@
           title="Instant emergency safety warning (requires NO AI or API key)"
         >
           <span>⚠</span><span class="hidden sm:inline">112 Danger</span>
-        </button>
-        <button
-          type="button"
-          id="themeToggleBtn"
-          onclick="toggleThemeMode()"
-          class="flex items-center justify-center w-8 h-8 min-w-[2rem] rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm transition shrink-0"
-          title="Switch between Chroma Current (dark) and Light theme"
-          aria-label="Toggle theme"
-        >
-          <span id="themeToggleIcon">◐</span>
         </button>
         <button
           type="button"
@@ -958,36 +892,37 @@
     <!-- ===================================================================== -->
     <section id="panelReport" class="space-y-6">
 
-      <!-- Elevated Hero Strip -->
-      <div class="ss-hero-gradient rounded-3xl p-5 sm:p-7 text-white shadow-lift relative overflow-hidden">
-        <div class="pointer-events-none absolute -right-12 -top-12 w-56 h-56 rounded-full bg-sky-400/15 blur-2xl"></div>
-        <div class="pointer-events-none absolute right-24 -bottom-16 w-48 h-48 rounded-full bg-emerald-400/15 blur-2xl"></div>
-
-        <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div class="max-w-2xl">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold tracking-wide text-sky-200 mb-3">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              22 Scheduled Languages + English · Instant Voice Cache
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-              Speak or snap a civic issue.
-              <span class="text-sky-300">We route it right.</span>
-            </h2>
-            <p class="mt-2 text-sm text-slate-200/90 leading-relaxed">
-              Transcribed with Sarvam Saaras STT, classified by SLA-backed routing rules, and confirmed aloud with cached Bulbul v3 voice playback.
+      <!-- Editorial Asymmetric Opening Spread (inspired by Terminus) -->
+      <div class="rounded-xl border border-[#ded9cf] bg-[#fcfbf8] overflow-hidden">
+        <div class="px-6 sm:px-9 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+          <div class="lg:col-span-7">
+            <p class="flex items-center gap-2.5 text-[10px] font-mono uppercase tracking-[0.18em] text-[#5e584f] mb-3">
+              <span class="inline-block w-5 h-px bg-[#b83b28]"></span>
+              Civic Dispatch · 23 Scheduled Languages
             </p>
+            <h2 class="font-serif text-[2.45rem] sm:text-[3.25rem] leading-[0.98] tracking-[-0.03em] text-[#171512]">
+              Speak or snap<br />
+              a civic <em class="italic font-normal text-[#b83b28]">complaint.</em>
+            </h2>
           </div>
 
-          <div class="flex flex-col gap-2 shrink-0 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5">
-            <span class="text-[10px] font-bold uppercase tracking-widest text-sky-200">Quick demo scenarios</span>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button type="button" onclick="loadSample('electricity')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-amber-400/25 text-amber-100 border border-amber-300/30 transition text-left">⚡ Live Wire (HI)</button>
-              <button type="button" onclick="loadSample('pwd')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-orange-400/25 text-orange-100 border border-orange-300/30 transition text-left">🛣️ Pothole (BN)</button>
-              <button type="button" onclick="loadSample('municipal')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-emerald-400/25 text-emerald-100 border border-emerald-300/30 transition text-left">🚰 Drain Leak (TA)</button>
-              <button type="button" onclick="loadSample('traffic')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-rose-400/25 text-rose-100 border border-rose-300/30 transition text-left">🚦 Dead Signal (EN)</button>
+          <div class="lg:col-span-5 lg:pb-1 space-y-3.5">
+            <div class="ed-dots" aria-hidden="true">
+              <span class="is-filled"></span><span></span><span></span><span class="is-filled"></span><span class="is-filled"></span><span></span><span class="is-filled"></span>
+            </div>
+            <p class="font-serif text-[15px] sm:text-base leading-relaxed text-[#3a352f]">
+              Speak naturally in any Indian language. SankatSaathi transcribes with Saaras, routes by SLA rules, and confirms aloud with cached Bulbul v3 voice.
+            </p>
+            <div class="pt-1 border-t border-[#e7e2d8] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium">
+              <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6b645a]">Try:</span>
+              <button type="button" onclick="loadSample('electricity')" class="text-[#171512] hover:text-[#b83b28] underline decoration-[#d6cfc3] underline-offset-4 hover:decoration-[#b83b28] transition">Live Wire (HI) →</button>
+              <button type="button" onclick="loadSample('pwd')" class="text-[#171512] hover:text-[#b83b28] underline decoration-[#d6cfc3] underline-offset-4 hover:decoration-[#b83b28] transition">Pothole (BN) →</button>
+              <button type="button" onclick="loadSample('municipal')" class="text-[#171512] hover:text-[#b83b28] underline decoration-[#d6cfc3] underline-offset-4 hover:decoration-[#b83b28] transition">Drain Leak (TA) →</button>
+              <button type="button" onclick="loadSample('traffic')" class="text-[#171512] hover:text-[#b83b28] underline decoration-[#d6cfc3] underline-offset-4 hover:decoration-[#b83b28] transition">Dead Signal (EN) →</button>
             </div>
           </div>
         </div>
+        <div class="ed-plate-strip" aria-hidden="true"></div>
       </div>
 
       <!-- Site Summary Intro Card -->
@@ -2875,6 +2810,7 @@ Concerned Citizen
       if (tab === 'tracker') renderTracker();
       if (tab === 'feed') renderFeed();
       if (tab === 'call' && !callSessionId && USE_LIVE_API) initCallGreeting();
+      if (window.scrollY > 120) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function updateTabBadges() {
@@ -6480,179 +6416,6 @@ Concerned Citizen
       }
     }
 
-    // ---------------------------------------------------------------------
-    // Chroma Current Theme Toggle + Dot-Matrix Flow Canvas + Card Spotlight
-    // ---------------------------------------------------------------------
-    function updateThemeToggleUi() {
-      const icon = document.getElementById('themeToggleIcon');
-      const btn = document.getElementById('themeToggleBtn');
-      const isChroma = document.body.classList.contains('theme-chroma');
-      if (icon) icon.textContent = isChroma ? '◐' : '☀';
-      if (btn) btn.title = isChroma ? 'Chroma Current (Dark) active — click for Light mode' : 'Light mode active — click for Chroma Current (Dark)';
-    }
-
-    function toggleThemeMode() {
-      const nextChroma = !document.body.classList.contains('theme-chroma');
-      document.body.classList.toggle('theme-chroma', nextChroma);
-      try { localStorage.setItem('ss_theme', nextChroma ? 'chroma' : 'light'); } catch {}
-      updateThemeToggleUi();
-      if (nextChroma && window.__chromaCurrentDraw) window.__chromaCurrentDraw();
-    }
-
-    (function initChromaCurrent() {
-      updateThemeToggleUi();
-      const canvas = document.getElementById('chromaCurrentCanvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const state = { w: 0, h: 0, dpr: 1, spacing: 26, cols: 0, rows: 0, mx: -9999, my: -9999, tx: -9999, ty: -9999, active: false };
-      let rafId = null;
-
-      // Tricolor + civic blue current palette (saffron, sky blue, white, india emerald)
-      const PALETTE = [
-        [255, 153, 51],   // Saffron
-        [59, 130, 246],   // Civic Blue
-        [147, 197, 253],  // Ice Sky Glow
-        [19, 136, 8],     // India Green
-        [52, 211, 153]    // Emerald Pulse
-      ];
-
-      function lerpColor(t) {
-        const clamped = ((t % 1) + 1) % 1;
-        const scaled = clamped * PALETTE.length;
-        const i0 = Math.floor(scaled) % PALETTE.length;
-        const i1 = (i0 + 1) % PALETTE.length;
-        const f = scaled - Math.floor(scaled);
-        return [
-          PALETTE[i0][0] + (PALETTE[i1][0] - PALETTE[i0][0]) * f,
-          PALETTE[i0][1] + (PALETTE[i1][1] - PALETTE[i0][1]) * f,
-          PALETTE[i0][2] + (PALETTE[i1][2] - PALETTE[i0][2]) * f
-        ];
-      }
-
-      function resize() {
-        state.w = window.innerWidth;
-        state.h = window.innerHeight;
-        state.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-        state.spacing = state.w < 640 ? 24 : 28;
-        canvas.width = Math.floor(state.w * state.dpr);
-        canvas.height = Math.floor(state.h * state.dpr);
-        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
-        state.cols = Math.ceil(state.w / state.spacing) + 1;
-        state.rows = Math.ceil(state.h / state.spacing) + 1;
-        draw(performance.now() * 0.001);
-      }
-
-      function draw(t) {
-        const { w, h, spacing, cols, rows } = state;
-        ctx.clearRect(0, 0, w, h);
-
-        // Smooth pointer tracking for current wake
-        if (state.tx > -1000) {
-          state.mx += (state.tx - state.mx) * 0.09;
-          state.my += (state.ty - state.my) * 0.09;
-        }
-        const halfW = w * 0.5;
-        const halfH = h * 0.5;
-        const invMaxR = 1 / Math.max(260, Math.hypot(halfW, halfH));
-        const pointerActive = state.mx > -500 && state.my > -500;
-
-        for (let row = 0; row < rows; row += 1) {
-          const y = row * spacing;
-          const ny = y / Math.max(1, h);
-          const dyEdge = y - halfH;
-          for (let col = 0; col < cols; col += 1) {
-            const x = col * spacing;
-            const nx = x / Math.max(1, w);
-
-            // Layered diagonal currents of light across the dot grid
-            const w1 = Math.sin(nx * 5.2 + ny * 3.1 - t * 0.85 + Math.cos(ny * 4.4 + t * 0.35) * 1.15);
-            const w2 = Math.cos(nx * 3.8 - ny * 4.7 + t * 0.62 + Math.sin(nx * 3.6 - t * 0.4) * 1.0);
-            const ribbon = Math.max(0, (w1 * 0.55 + w2 * 0.45 + 0.15) * 0.85);
-            const energy = Math.pow(Math.min(1, ribbon), 2.35);
-
-            // Pointer wake boost
-            let pBoost = 0;
-            if (pointerActive) {
-              const dist = Math.hypot(x - state.mx, y - state.my);
-              if (dist < 185) {
-                const wave = Math.cos((dist * 0.045) - t * 3.2) * 0.5 + 0.5;
-                pBoost = Math.pow(1 - dist / 185, 1.7) * (0.55 + 0.45 * wave);
-              }
-            }
-
-            // Soft vignette falloff so center text stays calm and edges breathe
-            const dxEdge = x - halfW;
-            const vig = Math.max(0.28, 1 - Math.hypot(dxEdge, dyEdge) * invMaxR * 0.68);
-            const level = Math.min(1, energy + pBoost * 0.9);
-            const radius = 1.05 + level * 1.95;
-
-            if (level < 0.07) {
-              ctx.fillStyle = `rgba(148,163,184,${(0.11 * vig).toFixed(3)})`;
-            } else {
-              const phase = nx * 0.65 + ny * 0.38 - t * 0.06 + (pBoost > 0.1 ? 0.18 : 0);
-              const [r, g, b] = lerpColor(phase);
-              const alpha = Math.min(0.92, (0.14 + level * 0.72) * vig);
-              ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${alpha.toFixed(3)})`;
-            }
-
-            ctx.beginPath();
-            ctx.arc(x, y, radius, 0, Math.PI * 2);
-            ctx.fill();
-          }
-        }
-      }
-
-      window.__chromaCurrentDraw = () => draw(performance.now() * 0.001);
-
-      function tick(now) {
-        rafId = null;
-        if (document.hidden || !document.body.classList.contains('theme-chroma') || document.body.classList.contains('aparichit-3')) {
-          return;
-        }
-        draw(now * 0.001);
-        if (!reducedMotion) rafId = requestAnimationFrame(tick);
-      }
-
-      function ensureRunning() {
-        if (reducedMotion || rafId !== null || document.hidden) return;
-        if (document.body.classList.contains('theme-chroma') && !document.body.classList.contains('aparichit-3')) {
-          rafId = requestAnimationFrame(tick);
-        }
-      }
-
-      window.addEventListener('resize', resize, { passive: true });
-      window.addEventListener('pointermove', (e) => {
-        state.tx = e.clientX;
-        state.ty = e.clientY;
-        if (state.mx < -1000) { state.mx = e.clientX; state.my = e.clientY; }
-        // Card cursor spotlight (zero layout thrash)
-        const card = e.target && e.target.closest ? e.target.closest('.ss-card') : null;
-        if (card) {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
-          card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
-          card.style.setProperty('--spot-o', '1');
-        }
-      }, { passive: true });
-      document.addEventListener('pointerout', (e) => {
-        const card = e.target && e.target.closest ? e.target.closest('.ss-card') : null;
-        if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
-          card.style.setProperty('--spot-o', '0');
-        }
-      }, { passive: true });
-      window.addEventListener('pointerleave', () => { state.tx = -9999; state.ty = -9999; }, { passive: true });
-      document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureRunning(); });
-
-      // Restart cleanly when toggling theme or exiting Aparichit mode
-      const observer = new MutationObserver(() => ensureRunning());
-      observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-
-      resize();
-      if (!reducedMotion) ensureRunning();
-    })();
   </script>
 </body>
 </html>
