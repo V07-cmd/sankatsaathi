@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Oriya:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Oriya:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -21,7 +21,8 @@
               '"Noto Sans Tamil"', '"Noto Sans Telugu"', '"Noto Sans Kannada"',
               '"Noto Sans Malayalam"', '"Noto Sans Gujarati"', '"Noto Sans Gurmukhi"',
               '"Noto Sans Oriya"', '"Noto Nastaliq Urdu"', 'system-ui', 'sans-serif'
-            ]
+            ],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace']
           },
           colors: {
             civic: {
@@ -408,9 +409,370 @@
     }
     body.aparichit-3 #aparichitTakeoverBar { display: flex; }
     body.aparichit-3 #aparichitEyeWatermark { opacity: 0.16; }
+
+    /* ===================================================================== */
+    /* CHROMA CURRENT — Base Dark Dot-Matrix Theme & Glass Motion System     */
+    /* ===================================================================== */
+    #chromaCurrentCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.theme-chroma #chromaCurrentCanvas {
+      opacity: 1;
+    }
+    body.theme-chroma.aparichit-1 #chromaCurrentCanvas { opacity: 0.32; }
+    body.theme-chroma.aparichit-2 #chromaCurrentCanvas { opacity: 0.08; }
+    body.theme-chroma.aparichit-3 #chromaCurrentCanvas { opacity: 0; }
+
+    @keyframes chromaShimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes tabPanelReveal {
+      from { opacity: 0; transform: translateY(8px) scale(0.995); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes softPulseDot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+    }
+    .tab-panel-reveal {
+      animation: tabPanelReveal 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body.theme-chroma:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
+      --ss-bg: #0a0a0a;
+      --ss-surface: rgba(14, 15, 22, 0.72);
+      --ss-surface-elev: rgba(20, 22, 32, 0.84);
+      --ss-border: rgba(255, 255, 255, 0.09);
+      --ss-border-strong: rgba(147, 197, 253, 0.28);
+      --ss-ink: #f4f6fb;
+      --ss-muted: #9aa4b8;
+      --ss-accent: #3b82f6;
+      --ss-accent-glow: rgba(59, 130, 246, 0.28);
+      background-color: #0a0a0a;
+      background-image:
+        radial-gradient(58rem 34rem at -5% -8%, rgba(255, 153, 51, 0.08) 0%, transparent 60%),
+        radial-gradient(62rem 36rem at 52% -12%, rgba(29, 78, 216, 0.16) 0%, transparent 62%),
+        radial-gradient(52rem 34rem at 105% 108%, rgba(19, 136, 8, 0.11) 0%, transparent 60%);
+      background-attachment: fixed;
+      color: var(--ss-ink);
+    }
+
+    /* Animated tricolor energy hairline */
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .tricolor-bar {
+      height: 2px;
+      background: linear-gradient(90deg, #ff9933 0%, #fbbf24 18%, #e2e8f0 36%, #60a5fa 50%, #e2e8f0 64%, #22c55e 82%, #138808 100%);
+      background-size: 200% 100%;
+      animation: chromaShimmer 9s linear infinite;
+      box-shadow: 0 1px 14px rgba(96, 165, 250, 0.35);
+    }
+
+    /* Frosted obsidian top navigation & mobile bar */
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) header {
+      background-color: rgba(10, 10, 14, 0.72) !important;
+      backdrop-filter: blur(20px) saturate(145%) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(145%) !important;
+      border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+      box-shadow: 0 10px 36px -20px rgba(0, 0, 0, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.04) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) header > div.md\:hidden {
+      background-color: rgba(10, 10, 14, 0.82) !important;
+      border-top-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) header nav,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) header > div.md\:hidden > div {
+      background-color: rgba(255, 255, 255, 0.05) !important;
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .tab-btn.bg-white,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .tab-btn-m.bg-white {
+      background: linear-gradient(135deg, rgba(29, 78, 216, 0.34), rgba(59, 130, 246, 0.16)) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(147, 197, 253, 0.36) !important;
+      box-shadow: 0 0 18px rgba(59, 130, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    }
+
+    /* Elevated Glass Hero with dot-field peeking softly behind */
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .ss-hero-gradient {
+      background:
+        radial-gradient(36rem 18rem at 12% 0%, rgba(255, 153, 51, 0.12) 0%, transparent 65%),
+        radial-gradient(40rem 22rem at 88% 100%, rgba(19, 136, 8, 0.14) 0%, transparent 65%),
+        linear-gradient(135deg, rgba(13, 17, 28, 0.78) 0%, rgba(15, 29, 64, 0.62) 56%, rgba(10, 14, 24, 0.80) 100%) !important;
+      backdrop-filter: blur(18px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+      border: 1px solid rgba(147, 197, 253, 0.22) !important;
+      box-shadow: 0 24px 60px -28px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .ss-hero-gradient h2 span {
+      background: linear-gradient(110deg, #93c5fd 0%, #ffffff 48%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .ss-hero-gradient .bg-emerald-400 {
+      animation: softPulseDot 2.4s ease-in-out infinite;
+    }
+
+    /* Glass Cards with subtle mouse-tracking spotlight border */
+    body.theme-chroma:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) .ss-card {
+      position: relative;
+      background: rgba(14, 15, 22, 0.70);
+      backdrop-filter: blur(16px) saturate(135%);
+      -webkit-backdrop-filter: blur(16px) saturate(135%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), 0 18px 44px -22px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+      overflow: hidden;
+    }
+    body.theme-chroma:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) .ss-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: var(--spot-o, 0);
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(96, 165, 250, 0.11), transparent 62%);
+      transition: opacity 0.28s ease;
+    }
+    body.theme-chroma:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) .ss-card:hover {
+      border-color: rgba(147, 197, 253, 0.24);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55), 0 22px 52px -22px rgba(29, 78, 216, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    }
+
+    /* Neutral light surfaces -> Obsidian glass */
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-white,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-white\/90,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-white\/85,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-white\/70 {
+      background-color: rgba(16, 18, 26, 0.80) !important;
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-50,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/60,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/70,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/80 {
+      background-color: rgba(22, 24, 34, 0.68) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-200,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-200\/70,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-200\/80,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-slate-300 {
+      background-color: rgba(255, 255, 255, 0.08) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) #kpiStrip > div,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) article,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) footer {
+      background-color: rgba(14, 15, 22, 0.72) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-color: rgba(255, 255, 255, 0.09) !important;
+    }
+
+    /* Soft tinted callout/badge surfaces -> Translucent neon tints (incl. dynamic /60 opacity) */
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-50,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-50\/40,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-50\/60,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-50\/70,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-civic-50/"] {
+      background-color: rgba(37, 99, 235, 0.16) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-indigo-50,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-indigo-50\/60,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-indigo-50\/70,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-indigo-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-indigo-50/"] {
+      background-color: rgba(99, 102, 241, 0.16) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-sky-50,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-sky-50\/60,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-sky-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-sky-50/"] {
+      background-color: rgba(14, 165, 233, 0.15) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-emerald-50,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-emerald-50\/60,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-emerald-50\/70,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-emerald-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-emerald-200,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-emerald-50/"] {
+      background-color: rgba(19, 136, 8, 0.22) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-50,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-50\/60,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-50\/70,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-200,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-amber-50/"] {
+      background-color: rgba(245, 158, 11, 0.16) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-orange-50,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-orange-50\/60,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-orange-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-orange-50/"] {
+      background-color: rgba(255, 153, 51, 0.16) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-rose-50,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-rose-50\/60,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-rose-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-red-50,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) [class*="bg-rose-50/"] {
+      background-color: rgba(225, 29, 72, 0.16) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-purple-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-purple-200 {
+      background-color: rgba(147, 51, 234, 0.20) !important;
+    }
+
+    /* Hairline dark borders */
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-slate-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-slate-200,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-slate-200\/70,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-slate-200\/80,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-slate-300 {
+      border-color: rgba(255, 255, 255, 0.10) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-civic-100,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-civic-200,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-indigo-200,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-sky-200 {
+      border-color: rgba(96, 165, 250, 0.30) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-emerald-200 {
+      border-color: rgba(52, 211, 153, 0.32) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-amber-200,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-amber-300,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-amber-400 {
+      border-color: rgba(251, 191, 36, 0.34) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-rose-200,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .border-red-200 {
+      border-color: rgba(251, 113, 133, 0.34) !important;
+    }
+
+    /* High-contrast typography mapping on dark obsidian */
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-900,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-800 { color: #f4f6fb !important; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-700 { color: #dbe2ef !important; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-600 { color: #aeb8cc !important; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-500 { color: #94a3b8 !important; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-slate-400 { color: #7c8aa3 !important; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-civic-600,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-civic-700,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-civic-800,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-civic-900,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-sky-700,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-sky-800 { color: #93c5fd !important; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-indigo-600,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-indigo-800,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-indigo-900 { color: #c7d2fe !important; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-emerald-600,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-emerald-700,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-emerald-800,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-emerald-900 { color: #6ee7b7 !important; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-amber-700,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-amber-800,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-amber-900,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-amber-950 { color: #fde68a !important; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-orange-700,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-orange-800,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-orange-900 { color: #fdba74 !important; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-rose-500,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-rose-600,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-rose-700,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-rose-800,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-rose-900,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-red-600,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-red-700,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .text-red-900 { color: #fda4af !important; }
+
+    /* Keep bright emergency buttons ultra-legible */
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) #emergencySafetyBanner a.bg-white {
+      background-color: #ffffff !important;
+      color: #b91c1c !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) #emergencySafetyBanner a.bg-amber-300,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-amber-300 {
+      color: #0f172a !important;
+    }
+
+    /* Dark obsidian form inputs & focus glow */
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) textarea,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) select {
+      background-color: rgba(11, 13, 19, 0.86) !important;
+      border-color: rgba(255, 255, 255, 0.13) !important;
+      color: #f4f6fb !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) input::placeholder,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) textarea::placeholder {
+      color: #8492a6 !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) input:focus,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) textarea:focus,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) select:focus {
+      border-color: rgba(96, 165, 250, 0.72) !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22) !important;
+      outline: none;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .dropzone-active {
+      border-color: #60a5fa !important;
+      background-color: rgba(29, 78, 216, 0.18) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .hover\:bg-slate-50:hover,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .hover\:bg-slate-100:hover,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .hover\:bg-indigo-100:hover,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .hover\:bg-emerald-100:hover,
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .hover\:bg-amber-200:hover {
+      background-color: rgba(255, 255, 255, 0.12) !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-600 {
+      background-color: #2563eb !important;
+      box-shadow: 0 0 22px -6px rgba(59, 130, 246, 0.7);
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) .bg-civic-600:hover {
+      background-color: #1d4ed8 !important;
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) #toast {
+      background: rgba(12, 15, 24, 0.92) !important;
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      backdrop-filter: blur(14px);
+    }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-track { background: #0a0a0a; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-thumb { background: #262936; }
+    body.theme-chroma:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+    /* Respect reduced motion preference */
+    @media (prefers-reduced-motion: reduce) {
+      .tricolor-bar,
+      .tab-panel-reveal,
+      .animate-in,
+      .ss-hero-gradient .bg-emerald-400 {
+        animation: none !important;
+      }
+      .ss-card { transition: none !important; }
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col theme-chroma">
+  <script>
+    try {
+      if (localStorage.getItem('ss_theme') === 'light') {
+        document.body.classList.remove('theme-chroma');
+      }
+    } catch {}
+  </script>
+  <!-- Chroma Current: original interactive tricolor dot-matrix canvas -->
+  <canvas id="chromaCurrentCanvas" aria-hidden="true"></canvas>
 
   <!-- Full Aparichit Takeover Banner (matches origin/parivx crimson protocol, visible at Level 3) -->
   <div id="aparichitTakeoverBar" class="items-center justify-between px-4 py-1.5 text-[10px] font-extrabold uppercase text-[#ff1e27] z-50 relative">
@@ -421,66 +783,76 @@
   <!-- Sticky Top Navigation -->
   <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_1px_12px_-6px_rgba(15,23,42,0.12)]">
     <div class="tricolor-bar w-full"></div>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2">
 
       <!-- Brand -->
-      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-civic-900 to-civic-600 text-white flex items-center justify-center shadow-sm shrink-0">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-civic-900 to-civic-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             <path d="M9.5 11.5v1"/><path d="M12 9.5v5"/><path d="M14.5 11v2"/>
           </svg>
         </div>
-        <div class="min-w-0">
+        <div class="shrink-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">SankatSaathi</h1>
-            <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-civic-50 text-civic-700 border border-civic-100">
+            <h1 class="text-base sm:text-[17px] font-extrabold tracking-tight text-slate-900 whitespace-nowrap">SankatSaathi</h1>
+            <span class="hidden 2xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-civic-50 text-civic-700 border border-civic-100 whitespace-nowrap">
               23 Languages
             </span>
           </div>
-          <p class="hidden sm:block text-[11px] font-medium text-slate-500 truncate">
-            Powered by Sarvam AI · Saaras · Bulbul v3
+          <p class="hidden 2xl:block text-[10px] font-medium text-slate-500 whitespace-nowrap">
+            Sarvam AI · Saaras · Bulbul v3
           </p>
         </div>
       </div>
 
       <!-- Desktop Tab Switcher -->
-      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80" aria-label="Primary">
-        <button id="tabBtnReport" onclick="switchTab('report')" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+      <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0" aria-label="Primary">
+        <button id="tabBtnReport" onclick="switchTab('report')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
           Report Issue
         </button>
-        <button id="tabBtnTracker" onclick="switchTab('tracker')" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-          Tracker Dashboard
+        <button id="tabBtnTracker" onclick="switchTab('tracker')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Tracker<span class="hidden 2xl:inline"> Dashboard</span></span>
           <span id="trackerCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">2</span>
         </button>
-        <button id="tabBtnFeed" onclick="switchTab('feed')" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <button id="tabBtnFeed" onclick="switchTab('feed')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           Civic Feed
           <span id="feedCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">3</span>
         </button>
-        <button id="tabBtnCall" onclick="switchTab('call')" class="tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <button id="tabBtnCall" onclick="switchTab('call')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           Voice Call
         </button>
       </nav>
 
-      <!-- Right Controls: Danger + Auth + Voice Guide + Mode Toggle -->
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- Right Controls: Danger + Theme + Auth + Voice Guide + Mode Toggle -->
+      <div class="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
           onclick="updateSafetyBanner({ is_electrical: true, message: 'Stay away. Call 112 (Emergency) or 1912 (Power Faults) immediately.' }); window.scrollTo({ top: 0, behavior: 'smooth' });"
-          class="flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-red-300 bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition"
+          class="whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-red-300 bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition"
           title="Instant emergency safety warning (requires NO AI or API key)"
         >
           <span>⚠</span><span class="hidden sm:inline">112 Danger</span>
         </button>
         <button
           type="button"
+          id="themeToggleBtn"
+          onclick="toggleThemeMode()"
+          class="flex items-center justify-center w-8 h-8 min-w-[2rem] rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm transition shrink-0"
+          title="Switch between Chroma Current (dark) and Light theme"
+          aria-label="Toggle theme"
+        >
+          <span id="themeToggleIcon">◐</span>
+        </button>
+        <button
+          type="button"
           id="authHeaderBtn"
           onclick="openAuthModal()"
-          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition"
+          class="whitespace-nowrap flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition"
           title="Sign in to save private cases on the server"
         >
           <span id="authHeaderLabel">Sign In</span>
@@ -488,24 +860,24 @@
         <button
           type="button"
           onclick="openTutorial(true)"
-          class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition"
+          class="whitespace-nowrap flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition"
           title="Launch interactive voice-guided navigation tutorial"
         >
-          <svg class="w-3.5 h-3.5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <span class="hidden sm:inline">Voice Guide</span>
+          <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span class="hidden 2xl:inline">Voice Guide</span>
         </button>
 
         <button
           id="apiModeToggle"
           type="button"
           onclick="toggleApiMode()"
-          class="group flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full border text-xs font-semibold transition-all bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100"
+          class="whitespace-nowrap group flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border text-xs font-semibold transition-all bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100"
           title="Toggle between Mock Mode and live Express + Sarvam AI backend"
         >
-          <span id="apiModeDot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="apiModeDot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
           <span id="apiModeLabel" class="hidden sm:inline">Mock Mode</span>
           <span id="apiModeLabelShort" class="sm:hidden">Mock</span>
-          <span class="relative inline-flex h-4 w-7 items-center rounded-full bg-amber-200 transition-colors" id="apiModeSwitchTrack">
+          <span class="relative inline-flex h-4 w-7 items-center rounded-full bg-amber-200 transition-colors shrink-0" id="apiModeSwitchTrack">
             <span class="inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform translate-x-0.5" id="apiModeSwitchThumb"></span>
           </span>
         </button>
@@ -530,7 +902,7 @@
   </header>
 
   <!-- Main Workspace -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-20">
 
     <!-- Status Banner -->
     <div id="modeAlertBanner" class="hidden mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 flex items-start justify-between gap-3 animate-in">
@@ -1049,8 +1421,8 @@
     <!-- ===================================================================== -->
     <!-- TAB 4: ONE-ON-ONE MULTILINGUAL AGENTIC VOICE CALL                     -->
     <!-- ===================================================================== -->
-    <section id="panelCall" class="hidden space-y-5 max-w-3xl mx-auto">
-      <div class="ss-card rounded-3xl p-5 sm:p-7 space-y-5">
+    <section id="panelCall" class="hidden space-y-4 max-w-3xl mx-auto">
+      <div class="ss-card rounded-3xl p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">1-on-1 Multilingual Voice Call</h2>
@@ -1064,12 +1436,12 @@
         </div>
 
         <!-- Call Orb & Status -->
-        <div class="flex flex-col items-center justify-center py-4 gap-3">
+        <div class="flex flex-col items-center justify-center py-2 gap-2.5">
           <button
             type="button"
             id="callOrbBtn"
             onclick="toggleVoiceCall()"
-            class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-civic-600 to-civic-900 text-white shadow-lift flex flex-col items-center justify-center gap-1 transition-all hover:scale-105 active:scale-95"
+            class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-civic-600 to-civic-900 text-white shadow-lift flex flex-col items-center justify-center gap-1 transition-all hover:scale-105 active:scale-95"
           >
             <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
             <span id="callOrbLabel" class="text-[11px] font-extrabold uppercase tracking-wider">Start Call</span>
@@ -1078,7 +1450,7 @@
         </div>
 
         <!-- Live Call Transcript -->
-        <div id="callTranscript" class="h-64 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 text-sm">
+        <div id="callTranscript" class="h-56 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5 text-sm">
           <p class="text-xs text-slate-400 italic text-center pt-20">Call transcript will appear here. Say hello or report a civic issue.</p>
         </div>
 
@@ -1351,7 +1723,7 @@
     id="devConsoleToggle"
     onclick="toggleDevConsole()"
     title="Open Developer Console (Ctrl+Shift+D)"
-    class="fixed bottom-5 left-5 z-40 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-900 text-emerald-400 border border-slate-700 font-mono text-xs font-bold shadow-lift flex items-center gap-2 transition"
+    class="fixed bottom-4 left-4 z-40 px-2.5 py-1.5 rounded-xl bg-slate-900/80 hover:bg-slate-900 text-emerald-400 border border-slate-700 font-mono text-[11px] font-bold shadow-lift flex items-center gap-1.5 opacity-80 hover:opacity-100 transition"
   >
     <span>&gt;_</span>
     <span class="hidden sm:inline text-slate-200">Console</span>
@@ -2479,15 +2851,23 @@ Concerned Citizen
     // -----------------------------------------------------------------------
     function switchTab(tab) {
       currentTab = tab;
-      document.getElementById('panelReport').classList.toggle('hidden', tab !== 'report');
-      document.getElementById('panelTracker').classList.toggle('hidden', tab !== 'tracker');
-      document.getElementById('panelFeed').classList.toggle('hidden', tab !== 'feed');
-      document.getElementById('panelCall').classList.toggle('hidden', tab !== 'call');
+      const activePanel = { report: 'panelReport', tracker: 'panelTracker', feed: 'panelFeed', call: 'panelCall' }[tab];
+      ['panelReport', 'panelTracker', 'panelFeed', 'panelCall'].forEach((pid) => {
+        const el = document.getElementById(pid);
+        if (!el) return;
+        const show = pid === activePanel;
+        el.classList.toggle('hidden', !show);
+        if (show) {
+          el.classList.remove('tab-panel-reveal');
+          void el.offsetWidth;
+          el.classList.add('tab-panel-reveal');
+        }
+      });
       const a = 'bg-white text-slate-900 shadow-sm', i = 'text-slate-600 hover:text-slate-900';
-      document.getElementById('tabBtnReport').className = `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'report' ? a : i}`;
-      document.getElementById('tabBtnTracker').className = `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'tracker' ? a : i}`;
-      document.getElementById('tabBtnFeed').className = `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'feed' ? a : i}`;
-      document.getElementById('tabBtnCall').className = `tab-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 ${tab === 'call' ? a : i}`;
+      document.getElementById('tabBtnReport').className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 ${tab === 'report' ? a : i}`;
+      document.getElementById('tabBtnTracker').className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 ${tab === 'tracker' ? a : i}`;
+      document.getElementById('tabBtnFeed').className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 ${tab === 'feed' ? a : i}`;
+      document.getElementById('tabBtnCall').className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 ${tab === 'call' ? a : i}`;
       document.getElementById('tabBtnReportMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all ${tab === 'report' ? a : i}`;
       document.getElementById('tabBtnTrackerMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${tab === 'tracker' ? a : i}`;
       document.getElementById('tabBtnFeedMobile').className = `tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${tab === 'feed' ? a : i}`;
@@ -6099,6 +6479,180 @@ Concerned Citizen
         meta.textContent = `Route error: ${err.message}`;
       }
     }
+
+    // ---------------------------------------------------------------------
+    // Chroma Current Theme Toggle + Dot-Matrix Flow Canvas + Card Spotlight
+    // ---------------------------------------------------------------------
+    function updateThemeToggleUi() {
+      const icon = document.getElementById('themeToggleIcon');
+      const btn = document.getElementById('themeToggleBtn');
+      const isChroma = document.body.classList.contains('theme-chroma');
+      if (icon) icon.textContent = isChroma ? '◐' : '☀';
+      if (btn) btn.title = isChroma ? 'Chroma Current (Dark) active — click for Light mode' : 'Light mode active — click for Chroma Current (Dark)';
+    }
+
+    function toggleThemeMode() {
+      const nextChroma = !document.body.classList.contains('theme-chroma');
+      document.body.classList.toggle('theme-chroma', nextChroma);
+      try { localStorage.setItem('ss_theme', nextChroma ? 'chroma' : 'light'); } catch {}
+      updateThemeToggleUi();
+      if (nextChroma && window.__chromaCurrentDraw) window.__chromaCurrentDraw();
+    }
+
+    (function initChromaCurrent() {
+      updateThemeToggleUi();
+      const canvas = document.getElementById('chromaCurrentCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const state = { w: 0, h: 0, dpr: 1, spacing: 26, cols: 0, rows: 0, mx: -9999, my: -9999, tx: -9999, ty: -9999, active: false };
+      let rafId = null;
+
+      // Tricolor + civic blue current palette (saffron, sky blue, white, india emerald)
+      const PALETTE = [
+        [255, 153, 51],   // Saffron
+        [59, 130, 246],   // Civic Blue
+        [147, 197, 253],  // Ice Sky Glow
+        [19, 136, 8],     // India Green
+        [52, 211, 153]    // Emerald Pulse
+      ];
+
+      function lerpColor(t) {
+        const clamped = ((t % 1) + 1) % 1;
+        const scaled = clamped * PALETTE.length;
+        const i0 = Math.floor(scaled) % PALETTE.length;
+        const i1 = (i0 + 1) % PALETTE.length;
+        const f = scaled - Math.floor(scaled);
+        return [
+          PALETTE[i0][0] + (PALETTE[i1][0] - PALETTE[i0][0]) * f,
+          PALETTE[i0][1] + (PALETTE[i1][1] - PALETTE[i0][1]) * f,
+          PALETTE[i0][2] + (PALETTE[i1][2] - PALETTE[i0][2]) * f
+        ];
+      }
+
+      function resize() {
+        state.w = window.innerWidth;
+        state.h = window.innerHeight;
+        state.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        state.spacing = state.w < 640 ? 24 : 28;
+        canvas.width = Math.floor(state.w * state.dpr);
+        canvas.height = Math.floor(state.h * state.dpr);
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+        state.cols = Math.ceil(state.w / state.spacing) + 1;
+        state.rows = Math.ceil(state.h / state.spacing) + 1;
+        draw(performance.now() * 0.001);
+      }
+
+      function draw(t) {
+        const { w, h, spacing, cols, rows } = state;
+        ctx.clearRect(0, 0, w, h);
+
+        // Smooth pointer tracking for current wake
+        if (state.tx > -1000) {
+          state.mx += (state.tx - state.mx) * 0.09;
+          state.my += (state.ty - state.my) * 0.09;
+        }
+        const halfW = w * 0.5;
+        const halfH = h * 0.5;
+        const invMaxR = 1 / Math.max(260, Math.hypot(halfW, halfH));
+        const pointerActive = state.mx > -500 && state.my > -500;
+
+        for (let row = 0; row < rows; row += 1) {
+          const y = row * spacing;
+          const ny = y / Math.max(1, h);
+          const dyEdge = y - halfH;
+          for (let col = 0; col < cols; col += 1) {
+            const x = col * spacing;
+            const nx = x / Math.max(1, w);
+
+            // Layered diagonal currents of light across the dot grid
+            const w1 = Math.sin(nx * 5.2 + ny * 3.1 - t * 0.85 + Math.cos(ny * 4.4 + t * 0.35) * 1.15);
+            const w2 = Math.cos(nx * 3.8 - ny * 4.7 + t * 0.62 + Math.sin(nx * 3.6 - t * 0.4) * 1.0);
+            const ribbon = Math.max(0, (w1 * 0.55 + w2 * 0.45 + 0.15) * 0.85);
+            const energy = Math.pow(Math.min(1, ribbon), 2.35);
+
+            // Pointer wake boost
+            let pBoost = 0;
+            if (pointerActive) {
+              const dist = Math.hypot(x - state.mx, y - state.my);
+              if (dist < 185) {
+                const wave = Math.cos((dist * 0.045) - t * 3.2) * 0.5 + 0.5;
+                pBoost = Math.pow(1 - dist / 185, 1.7) * (0.55 + 0.45 * wave);
+              }
+            }
+
+            // Soft vignette falloff so center text stays calm and edges breathe
+            const dxEdge = x - halfW;
+            const vig = Math.max(0.28, 1 - Math.hypot(dxEdge, dyEdge) * invMaxR * 0.68);
+            const level = Math.min(1, energy + pBoost * 0.9);
+            const radius = 1.05 + level * 1.95;
+
+            if (level < 0.07) {
+              ctx.fillStyle = `rgba(148,163,184,${(0.11 * vig).toFixed(3)})`;
+            } else {
+              const phase = nx * 0.65 + ny * 0.38 - t * 0.06 + (pBoost > 0.1 ? 0.18 : 0);
+              const [r, g, b] = lerpColor(phase);
+              const alpha = Math.min(0.92, (0.14 + level * 0.72) * vig);
+              ctx.fillStyle = `rgba(${r | 0},${g | 0},${b | 0},${alpha.toFixed(3)})`;
+            }
+
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      window.__chromaCurrentDraw = () => draw(performance.now() * 0.001);
+
+      function tick(now) {
+        rafId = null;
+        if (document.hidden || !document.body.classList.contains('theme-chroma') || document.body.classList.contains('aparichit-3')) {
+          return;
+        }
+        draw(now * 0.001);
+        if (!reducedMotion) rafId = requestAnimationFrame(tick);
+      }
+
+      function ensureRunning() {
+        if (reducedMotion || rafId !== null || document.hidden) return;
+        if (document.body.classList.contains('theme-chroma') && !document.body.classList.contains('aparichit-3')) {
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+
+      window.addEventListener('resize', resize, { passive: true });
+      window.addEventListener('pointermove', (e) => {
+        state.tx = e.clientX;
+        state.ty = e.clientY;
+        if (state.mx < -1000) { state.mx = e.clientX; state.my = e.clientY; }
+        // Card cursor spotlight (zero layout thrash)
+        const card = e.target && e.target.closest ? e.target.closest('.ss-card') : null;
+        if (card) {
+          const rect = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
+          card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
+          card.style.setProperty('--spot-o', '1');
+        }
+      }, { passive: true });
+      document.addEventListener('pointerout', (e) => {
+        const card = e.target && e.target.closest ? e.target.closest('.ss-card') : null;
+        if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
+          card.style.setProperty('--spot-o', '0');
+        }
+      }, { passive: true });
+      window.addEventListener('pointerleave', () => { state.tx = -9999; state.ty = -9999; }, { passive: true });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) ensureRunning(); });
+
+      // Restart cleanly when toggling theme or exiting Aparichit mode
+      const observer = new MutationObserver(() => ensureRunning());
+      observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+      resize();
+      if (!reducedMotion) ensureRunning();
+    })();
   </script>
 </body>
 </html>
