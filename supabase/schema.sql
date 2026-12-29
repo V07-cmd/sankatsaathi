@@ -67,8 +67,11 @@ stable
 security definer
 set search_path = public
 as $$
-  select role from public.profiles where id = auth.uid();
+  select role from public.profiles where id = (select auth.uid());
 $$;
+revoke execute on function public.current_user_role() from public, anon;
+grant execute on function public.current_user_role() to authenticated;
+revoke execute on function public.handle_new_auth_user() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- 2. Cases (exact status enum from team contract)
@@ -206,71 +209,99 @@ alter table case_events enable row level security;
 alter table email_outbox enable row level security;
 
 -- profiles
+drop policy if exists "profiles_select_own_or_admin" on profiles;
 create policy "profiles_select_own_or_admin" on profiles
-  for select using (id = auth.uid() or current_user_role() = 'admin');
+  for select to authenticated
+  using (id = (select auth.uid()) or current_user_role() = 'admin');
+drop policy if exists "profiles_update_own_name" on profiles;
 create policy "profiles_update_own_name" on profiles
-  for update using (id = auth.uid()) with check (id = auth.uid());
+  for update to authenticated
+  using (id = (select auth.uid()))
+  with check (id = (select auth.uid()));
 
 -- cases: citizens see only their own cases (or cases they reported); officers/admins see all
+drop policy if exists "cases_select_owner_or_staff" on cases;
 create policy "cases_select_owner_or_staff" on cases
-  for select using (
-    owner_id = auth.uid()
-    or exists (select 1 from reports r where r.case_id = cases.id and r.user_id = auth.uid())
+  for select to authenticated
+  using (
+    owner_id = (select auth.uid())
+    or exists (select 1 from reports r where r.case_id = cases.id and r.user_id = (select auth.uid()))
     or current_user_role() in ('officer', 'admin')
   );
+drop policy if exists "cases_insert_authenticated" on cases;
 create policy "cases_insert_authenticated" on cases
-  for insert with check (auth.uid() is not null and owner_id = auth.uid());
+  for insert to authenticated
+  with check ((select auth.uid()) is not null and owner_id = (select auth.uid()));
+drop policy if exists "cases_update_staff_or_owner_limited" on cases;
 create policy "cases_update_staff_or_owner_limited" on cases
-  for update using (owner_id = auth.uid() or current_user_role() in ('officer', 'admin'));
+  for update to authenticated
+  using (owner_id = (select auth.uid()) or current_user_role() in ('officer', 'admin'))
+  with check (owner_id = (select auth.uid()) or current_user_role() in ('officer', 'admin'));
 
 -- reports: citizens see only their own; staff see all
+drop policy if exists "reports_select_own_or_staff" on reports;
 create policy "reports_select_own_or_staff" on reports
-  for select using (user_id = auth.uid() or current_user_role() in ('officer', 'admin'));
+  for select to authenticated
+  using (user_id = (select auth.uid()) or current_user_role() in ('officer', 'admin'));
+drop policy if exists "reports_insert_own" on reports;
 create policy "reports_insert_own" on reports
-  for insert with check (user_id = auth.uid());
+  for insert to authenticated
+  with check (user_id = (select auth.uid()));
 
 -- department_replies: visible to case owner/reporter or staff; insert only by officer/admin
+drop policy if exists "replies_select_case_party" on department_replies;
 create policy "replies_select_case_party" on department_replies
-  for select using (
+  for select to authenticated
+  using (
     current_user_role() in ('officer', 'admin')
-    or exists (select 1 from cases c where c.id = case_id and c.owner_id = auth.uid())
-    or exists (select 1 from reports r where r.case_id = case_id and r.user_id = auth.uid())
+    or exists (select 1 from cases c where c.id = case_id and c.owner_id = (select auth.uid()))
+    or exists (select 1 from reports r where r.case_id = case_id and r.user_id = (select auth.uid()))
   );
+drop policy if exists "replies_insert_staff" on department_replies;
 create policy "replies_insert_staff" on department_replies
-  for insert with check (current_user_role() in ('officer', 'admin'));
+  for insert to authenticated
+  with check (current_user_role() in ('officer', 'admin'));
 
 -- evidence_photos: visible to case owner/reporter or staff
+drop policy if exists "evidence_select_case_party" on evidence_photos;
 create policy "evidence_select_case_party" on evidence_photos
-  for select using (
-    uploaded_by = auth.uid()
+  for select to authenticated
+  using (
+    uploaded_by = (select auth.uid())
     or current_user_role() in ('officer', 'admin')
-    or exists (select 1 from cases c where c.id = case_id and c.owner_id = auth.uid())
-    or exists (select 1 from reports r where r.case_id = case_id and r.user_id = auth.uid())
+    or exists (select 1 from cases c where c.id = case_id and c.owner_id = (select auth.uid()))
+    or exists (select 1 from reports r where r.case_id = case_id and r.user_id = (select auth.uid()))
   );
+drop policy if exists "evidence_insert_party" on evidence_photos;
 create policy "evidence_insert_party" on evidence_photos
-  for insert with check (
-    uploaded_by = auth.uid()
+  for insert to authenticated
+  with check (
+    uploaded_by = (select auth.uid())
     and (
       current_user_role() in ('officer', 'admin')
-      or exists (select 1 from cases c where c.id = case_id and c.owner_id = auth.uid())
-      or exists (select 1 from reports r where r.case_id = case_id and r.user_id = auth.uid())
+      or exists (select 1 from cases c where c.id = case_id and c.owner_id = (select auth.uid()))
+      or exists (select 1 from reports r where r.case_id = case_id and r.user_id = (select auth.uid()))
     )
   );
 
 -- case_events: visible to case owner/reporter or staff; immutable (no update/delete policies)
+drop policy if exists "events_select_case_party" on case_events;
 create policy "events_select_case_party" on case_events
-  for select using (
+  for select to authenticated
+  using (
     current_user_role() in ('officer', 'admin')
-    or exists (select 1 from cases c where c.id = case_id and c.owner_id = auth.uid())
-    or exists (select 1 from reports r where r.case_id = case_id and r.user_id = auth.uid())
+    or exists (select 1 from cases c where c.id = case_id and c.owner_id = (select auth.uid()))
+    or exists (select 1 from reports r where r.case_id = case_id and r.user_id = (select auth.uid()))
   );
 
 -- email_outbox: admin only
+drop policy if exists "outbox_admin_only" on email_outbox;
 create policy "outbox_admin_only" on email_outbox
-  for select using (current_user_role() = 'admin');
+  for select to authenticated
+  using (current_user_role() = 'admin');
 
--- Public-safe hazards view (no owner PII, coarse rounded location only!)
-create or replace view public_hazards as
+-- Public-safe hazards view (security_invoker = true so RLS is never bypassed!)
+create or replace view public_hazards with (security_invoker = true) as
 select
   id,
   ticket_code,
@@ -288,7 +319,7 @@ from cases
 where is_hazard = true
   and status <> 'verified_fixed';
 
--- Private Storage bucket (run once in Supabase SQL Editor / Dashboard)
--- insert into storage.buckets (id, name, public)
--- values ('case-evidence', 'case-evidence', false)
--- on conflict (id) do nothing;
+-- Private Storage bucket (idempotent; public = false)
+insert into storage.buckets (id, name, public)
+values ('case-evidence', 'case-evidence', false)
+on conflict (id) do nothing;

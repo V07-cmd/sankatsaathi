@@ -65,10 +65,29 @@ app.use((_req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('X-Frame-Options', 'DENY');
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.set('Cross-Origin-Resource-Policy', 'same-site');
+  res.set('X-DNS-Prefetch-Control', 'off');
   res.set('Permissions-Policy', 'geolocation=(self), microphone=(self), camera=(self)');
+  if (process.env.NODE_ENV === 'production') {
+    res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
   next();
 });
-app.use(cors());
+const allowedOrigins = new Set(
+  String(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim().replace(/\/$/, ''))
+    .filter(Boolean)
+);
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin) return cb(null, true); // same-origin / curl / server-to-server
+    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return cb(null, true);
+    if (allowedOrigins.has(origin.replace(/\/$/, ''))) return cb(null, true);
+    return cb(null, false);
+  },
+  credentials: true
+}));
 app.use(express.json({ limit: '4mb' }));
 app.use(express.urlencoded({ extended: true, limit: '4mb' }));
 app.use('/api', createRateLimiter({ windowMs: 60 * 1000, max: 180, name: 'api' }));
@@ -569,6 +588,7 @@ app.get('/api/health', (req, res) => {
     ok: true,
     service: 'SankatSaathi API',
     sarvam_key_configured: hasApiKey(),
+    supabase_configured: isSupabaseConfigured(),
     models: {
       stt: SARVAM_STT_MODEL,
       llm: SARVAM_LLM_MODEL,
@@ -1491,7 +1511,7 @@ function classifyReplyDeterministically(text) {
   };
 }
 
-app.post('/api/reply/classify', async (req, res) => {
+app.post('/api/reply/classify', createRateLimiter({ windowMs: 60 * 1000, max: 30, name: 'reply-classify' }), async (req, res) => {
   try {
     const replyText = String(req.body?.reply_text || '').trim();
     if (!replyText || replyText.length < 3) {

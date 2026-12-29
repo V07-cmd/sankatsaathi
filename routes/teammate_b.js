@@ -36,6 +36,13 @@ const {
 } = require('../lib/photo_security');
 const { REPLY_TO_STATUS, getAllowedNextStatuses } = require('../lib/state_machine');
 const { createRateLimiter } = require('../lib/rate_limit');
+const {
+  verifySupabaseConnection,
+  syncCaseToSupabase,
+  syncReportToSupabase,
+  syncReplyToSupabase,
+  uploadEvidenceToSupabase
+} = require('../lib/supabase_sync');
 const { readOutbox, queueTestEmail } = require('../lib/email');
 const { runEscalationSweep } = require('../lib/scheduler');
 
@@ -226,6 +233,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
           metadata_stripped: sanitized.metadataStripped,
           created_at: new Date().toISOString()
         };
+        photoRecord._buffer = sanitized.buffer;
       }
 
       let caseRow = null;
@@ -308,7 +316,11 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
 
       if (photoRecord) {
         photoRecord.case_id = caseRow.id;
-        store.evidence_photos.push(photoRecord);
+        const { _buffer, ...persistedPhoto } = photoRecord;
+        store.evidence_photos.push(persistedPhoto);
+        if (isSupabaseConfigured() && _buffer) {
+          photoRecord._syncPromise = () => uploadEvidenceToSupabase(persistedPhoto, _buffer);
+        }
       }
 
       appendCaseEvent(store, {
@@ -325,6 +337,14 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       });
 
       saveStore(store);
+
+      // Mirror to Supabase Postgres + Private Storage when configured (non-blocking)
+      if (isSupabaseConfigured()) {
+        syncCaseToSupabase(caseRow)
+          .then(() => syncReportToSupabase(report))
+          .then(() => (photoRecord?._syncPromise ? photoRecord._syncPromise() : null))
+          .catch(() => {});
+      }
 
       return res.status(201).json({
         ok: true,
@@ -467,6 +487,11 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       }
 
       saveStore(store);
+      if (isSupabaseConfigured()) {
+        syncCaseToSupabase(caseRow)
+          .then(() => syncReplyToSupabase(reply))
+          .catch(() => {});
+      }
       return res.status(201).json({ ok: true, reply, case: sanitizeCaseForResponse(store, caseRow) });
     } catch (err) {
       return handleRouteError(res, err, 'POST /api/cases/:id/replies');
@@ -539,6 +564,11 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       }
 
       saveStore(store);
+      if (isSupabaseConfigured()) {
+        syncCaseToSupabase(caseRow)
+          .then(() => uploadEvidenceToSupabase(photoRecord, sanitized.buffer))
+          .catch(() => {});
+      }
       return res.status(201).json({
         ok: true,
         evidence: {
@@ -611,6 +641,21 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   // Agreed API #5: GET /api/hazards
   // Public-safe open dangerous reports in an area (NO private PII, coarse coords)
   // -------------------------------------------------------------------------
+  router.get('/supabase/status', async (_req, res) => {
+    if (!isSupabaseConfigured()) {
+      return res.json({ configured: false, connected: false, mode: 'local_json_store' });
+    }
+    const status = await verifySupabaseConnection();
+    return res.json({
+      configured: true,
+      connected: status.connected,
+      schema_ready: status.schema_ready,
+      bucket_exists: status.bucket_exists,
+      bucket_is_private: status.bucket_is_private,
+      mode: status.mode
+    });
+  });
+
   router.get('/hazards', (req, res) => {
     const store = loadStore();
     const area = String(req.query.area || '').trim().toLowerCase();
