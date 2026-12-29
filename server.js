@@ -10,6 +10,11 @@ const multer = require('multer');
 const { geocodePlace, fetchNearbyAuthorityOffices, fetchRealNicDirectory } = require('./lib/geo_lookup');
 const { bootstrapAdminIfConfigured } = require('./lib/auth');
 const { createRateLimiter } = require('./lib/rate_limit');
+const {
+  securityShieldMiddleware,
+  detectPromptInjection,
+  recordSecurityEvent
+} = require('./lib/security_shield');
 const { startEscalationScheduler } = require('./lib/scheduler');
 const { isSupabaseConfigured } = require('./lib/db');
 const { createTeammateBRouter } = require('./routes/teammate_b');
@@ -61,6 +66,7 @@ try {
 // Middleware (Security: serve ONLY public/, never the repo root!)
 // ---------------------------------------------------------------------------
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 app.use((_req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('X-Frame-Options', 'DENY');
@@ -68,6 +74,10 @@ app.use((_req, res, next) => {
   res.set('Cross-Origin-Resource-Policy', 'same-site');
   res.set('X-DNS-Prefetch-Control', 'off');
   res.set('Permissions-Policy', 'geolocation=(self), microphone=(self), camera=(self)');
+  res.set(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob:; connect-src 'self' https://api.sarvam.ai https://*.supabase.co; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+  );
   if (process.env.NODE_ENV === 'production') {
     res.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   }
@@ -90,7 +100,16 @@ app.use(cors({
 }));
 app.use(express.json({ limit: '4mb' }));
 app.use(express.urlencoded({ extended: true, limit: '4mb' }));
+// Anti-hack & WAF request shield (path traversal, scanner honeypot, XSS/SQLi, prototype pollution, temp IP bans)
+app.use(securityShieldMiddleware);
 app.use('/api', createRateLimiter({ windowMs: 60 * 1000, max: 180, name: 'api' }));
+// Tiered AI-credit protection rate limiters
+const aiEndpointLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 25, name: 'ai' });
+const ttsEndpointLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 45, name: 'tts' });
+const prefetchEndpointLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 6, name: 'tts-prefetch' });
+app.use(['/api/report', '/api/escalate', '/api/chat', '/api/call/turn', '/api/aparichit/awaken'], aiEndpointLimiter);
+app.use('/api/tts/prefetch', prefetchEndpointLimiter);
+app.use('/api/tts', ttsEndpointLimiter);
 app.use(express.static(path.join(__dirname, 'public')));
 
 const upload = multer({
@@ -1516,6 +1535,22 @@ app.post('/api/reply/classify', createRateLimiter({ windowMs: 60 * 1000, max: 30
     const replyText = String(req.body?.reply_text || '').trim();
     if (!replyText || replyText.length < 3) {
       return res.status(400).json({ error: 'reply_text must be at least 3 characters.' });
+    }
+
+    // Prompt injection anti-cheat check: NEVER let crafted replies trick the LLM!
+    const injectionCheck = detectPromptInjection(replyText);
+    if (injectionCheck.flagged) {
+      recordSecurityEvent('prompt_injection_flagged', req, { matched: injectionCheck.matched });
+      return res.json({
+        ok: true,
+        label: 'needs_info',
+        confidence: 0.99,
+        summary: 'Suspicious instruction-override / prompt-injection text detected. Blocked from automated LLM classification.',
+        drafted_action: 'Route directly to a human reviewer before recording any status change.',
+        used_llm: false,
+        security_flagged: true,
+        requires_human_approval: true
+      });
     }
 
     const validLabels = new Set(['acknowledged', 'transferred', 'needs_info', 'claimed_fixed']);
