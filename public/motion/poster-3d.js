@@ -67,7 +67,7 @@ function drawTracker2d(canvas, t, hover) {
   ctx.lineCap = 'round';
   const speed = 0.5 + hover * 0.8;
   for (let i = 0; i < 4; i += 1) {
-    const r = baseR - i * 16;
+    const r = Math.max(4, baseR - i * 16);
     const start = t * speed * (i % 2 === 0 ? 1 : -0.7) + i * 1.1;
     ctx.lineWidth = i === 0 ? 3.5 : 2;
     ctx.globalAlpha = 0.92 - i * 0.14;
@@ -226,8 +226,21 @@ function initDuetGallery() {
 
   function openSection(id) {
     const ws = document.getElementById('workspaceShell');
+    document.body.classList.add('in-workspace');
+    if (ws) ws.classList.remove('is-closed');
     if (typeof window.switchTab === 'function') window.switchTab(id);
-    if (ws) ws.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }
+
+  function closeWorkspaceToGallery() {
+    const ws = document.getElementById('workspaceShell');
+    document.body.classList.remove('in-workspace');
+    if (ws) ws.classList.add('is-closed');
+    const gal = document.getElementById('duetGallerySection');
+    if (gal) gal.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'instant', block: 'start' });
+    // Resume poster canvases cleanly now that gallery is visible again
+    isVisible = true;
+    ensure();
   }
 
   posters.forEach((btn, idx) => {
@@ -262,6 +275,7 @@ function initDuetGallery() {
   let raf = null;
   function renderFrame(ms) {
     raf = null;
+    if (document.body.classList.contains('in-workspace')) return;
     const t = ms * 0.001;
     if (report2dCanvas) drawReport2d(report2dCanvas, t, hoverState.report);
     if (tracker2dCanvas) drawTracker2d(tracker2dCanvas, t, hoverState.tracker);
@@ -309,6 +323,9 @@ function initDuetGallery() {
   setCaption(0);
   renderFrame(performance.now());
   ensure();
+
+  window.__duetOpenSection = openSection;
+  window.__duetCloseWorkspace = closeWorkspaceToGallery;
 }
 
 window.openDuetModal = (id) => {
@@ -320,13 +337,26 @@ window.closeDuetModal = (id) => {
   if (el) el.classList.add('hidden');
 };
 window.scrollToGallery = () => {
-  const el = document.getElementById('duetGallerySection');
-  if (el) el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  if (window.__duetCloseWorkspace) {
+    window.__duetCloseWorkspace();
+  } else {
+    document.body.classList.remove('in-workspace');
+    const ws = document.getElementById('workspaceShell');
+    if (ws) ws.classList.add('is-closed');
+    const el = document.getElementById('duetGallerySection');
+    if (el) el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  }
 };
 window.scrollToWorkspace = (tab) => {
-  if (tab && typeof window.switchTab === 'function') window.switchTab(tab);
-  const el = document.getElementById('workspaceShell');
-  if (el) el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  if (window.__duetOpenSection) {
+    window.__duetOpenSection(tab || 'report');
+  } else {
+    document.body.classList.add('in-workspace');
+    const ws = document.getElementById('workspaceShell');
+    if (ws) ws.classList.remove('is-closed');
+    if (tab && typeof window.switchTab === 'function') window.switchTab(tab);
+    window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }
 };
 
 if (document.readyState === 'loading') {

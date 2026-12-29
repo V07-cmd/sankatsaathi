@@ -431,7 +431,7 @@
   <!-- ===================================================================== -->
   <div class="duet-topbar">
     <div class="max-w-[1440px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between gap-4">
-      <a href="#duetCover" class="flex items-center gap-2.5 shrink-0">
+      <a href="#duetCover" onclick="if (document.body.classList.contains('in-workspace')) { document.body.classList.remove('in-workspace'); document.getElementById('workspaceShell')?.classList.add('is-closed'); }" class="flex items-center gap-2.5 shrink-0">
         <span class="inline-flex w-6 h-6 rounded-sm bg-[#121210] items-center justify-center" aria-hidden="true">
           <span class="w-2.5 h-2.5 rounded-full bg-[#f6f2ea]"></span>
         </span>
@@ -464,7 +464,7 @@
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg>
           </button>
           <button type="button" onclick="scrollToGallery()" class="text-xs font-mono uppercase tracking-[0.12em] text-[#57534a] hover:text-[#121210] transition">
-            Scroll to open 5 sections
+            Click a section below to open
           </button>
         </div>
       </div>
@@ -565,7 +565,7 @@
   <!-- ===================================================================== -->
   <!-- INTERACTIVE WORKSPACE SHELL (All 5 live modules intact below)         -->
   <!-- ===================================================================== -->
-  <div id="workspaceShell" class="duet-workspace-wrap">
+  <div id="workspaceShell" class="duet-workspace-wrap is-closed">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex items-center justify-between text-xs text-[#57534a]">
     <button type="button" onclick="scrollToGallery()" class="hover:text-[#121210] font-medium transition inline-flex items-center gap-1.5">← Back to 5-section gallery</button>
     <span class="font-mono text-[10px] uppercase tracking-[0.12em]">Live Workspace</span>

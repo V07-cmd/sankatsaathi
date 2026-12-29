@@ -239,16 +239,170 @@ body.theme-duet:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
   background: rgba(18, 18, 16, 0.06);
 }
 
-/* Workspace container revealed below posters when a user picks a section */
+/* Workspace container is hidden until a user clicks a section rectangle */
 .duet-workspace-wrap {
   scroll-margin-top: 58px;
   border-top: 1px solid var(--duet-rule);
-  background: #f9f7f2;
-  padding-top: 1rem;
+  background: var(--duet-paper);
+  padding-top: 0.75rem;
+  min-height: calc(100svh - 56px);
+}
+.duet-workspace-wrap.is-closed {
+  display: none;
+}
+body.in-workspace #duetCover,
+body.in-workspace #duetGallerySection {
+  display: none;
 }
 /* Give cover footer left clearance for the fixed bottom-left Console button */
 @media (min-width: 640px) {
   .duet-cover > div:last-child { padding-left: 6.5rem; }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Unify Workspace Theme with Duet Warm Paper (#f6f2ea / #121210 / #8f321e)  */
+/* ------------------------------------------------------------------------- */
+body.theme-duet:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
+  --ss-paper: #f6f2ea;
+  --ss-paper-deep: #ece6da;
+  --ss-surface: #fbf9f4;
+  --ss-rule: #ded8cb;
+  --ss-rule-strong: #c2b9a8;
+  --ss-ink: #121210;
+  --ss-ink-soft: #2e2b26;
+  --ss-muted: #57534a;
+  --ss-muted-dim: #736e63;
+  --ss-signal-blue: #8f321e;
+  --ss-signal-blue-hover: #6f2414;
+  --ss-signal-blue-soft: #f3e6e1;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) .tricolor-bar {
+  height: 2px;
+  background: linear-gradient(90deg, #ff3e14 0%, #8f321e 35%, #e6dfd2 55%, #121210 100%);
+  border-bottom: none;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header {
+  background-color: #f6f2ea !important;
+  border-bottom: 1px solid #ded8cb !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header > div.md\:hidden {
+  background-color: #f1ece1 !important;
+  border-top-color: #ded8cb !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell header .bg-gradient-to-br {
+  background: #121210 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .tab-btn.bg-white {
+  color: #8f321e !important;
+  border-bottom-color: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .tab-btn-m.bg-white {
+  background: #f3e6e1 !important;
+  color: #8f321e !important;
+  border-color: #dcc2b8 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .ss-card,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #kpiStrip > div,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell article,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-spread-shell,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-ai-viz,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-story-card {
+  background: #fbf9f4 !important;
+  border-color: #ded8cb !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-story-step {
+  background: #f4efe4 !important;
+  border-color: #ded8cb !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-story-step.is-lit {
+  background: #fbf9f4 !important;
+  border-color: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip {
+  background: #f4efe4 !important;
+  border-color: #c2b9a8 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-dispatch-slip > div:first-child {
+  background: #121210 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-waveform-box {
+  background: #f4efe4 !important;
+  border-color: #ded8cb !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .bg-civic-600,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #submitReportBtn,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callSendBtn {
+  background-color: #121210 !important;
+  color: #f6f2ea !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .bg-civic-600:hover,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #submitReportBtn:hover,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callSendBtn:hover {
+  background-color: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callOrbBtn {
+  background: #121210 !important;
+  border: 1.5px solid #8f321e !important;
+  box-shadow: 0 12px 26px -14px rgba(18, 18, 16, 0.45) !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #callOrbBtn:hover {
+  background: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #crewRouteSvg {
+  background-color: #f2ede2 !important;
+  background-image:
+    linear-gradient(to right, rgba(18, 18, 16, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(18, 18, 16, 0.06) 1px, transparent 1px) !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #crewRouteSvg polyline {
+  stroke: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell footer {
+  background-color: #ece6da !important;
+  border-top-color: #ded8cb !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-flow-pulse {
+  stroke: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-group.is-active .sm-node-circle {
+  fill: #f3e6e1 !important;
+  stroke: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-group.is-active .sm-node-label,
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-node-group g[style],
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-ai-viz [data-wf-title] {
+  fill: #8f321e !important;
+  color: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-ai-viz .bg-cyan-400 {
+  background: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell #smStorySpineFill {
+  stroke: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-timeline-item {
+  border-left-color: #dcc2b8 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-timeline-item::before {
+  background: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-chapter-dot {
+  border-color: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-chapter-dot.is-active {
+  background: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #workspaceShell .sm-rail-btn:hover {
+  background: #8f321e !important;
+  border-color: #8f321e !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #devConsoleToggle {
+  background: #fbf9f4 !important;
+  border-color: #c2b9a8 !important;
+  color: #121210 !important;
+}
+body.theme-duet:not(.aparichit-2):not(.aparichit-3) #devConsoleToggle span:first-child {
+  color: #8f321e !important;
 }
 body.aparichit-2 .duet-topbar,
 body.aparichit-3 .duet-topbar,
