@@ -36,6 +36,7 @@ function startServer(extraEnv = {}) {
       BOOTSTRAP_ADMIN_PASSWORD: 'AdminProofPassword!9',
       TEST_EMAIL_ALLOWLIST: 'escalations@example.com',
       API_RATE_LIMIT_MAX: '1000',
+      DISABLE_REPORT_SPAM_GUARD: '1', // Allow 200-report race-proof merge test
       ESCALATION_JOB_INTERVAL_MS: '300000',
       ...extraEnv
     },

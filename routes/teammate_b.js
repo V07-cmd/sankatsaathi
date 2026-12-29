@@ -45,6 +45,13 @@ const {
 const { REPLY_TO_STATUS, VALID_STATUSES, getAllowedNextStatuses } = require('../lib/state_machine');
 const { createRateLimiter } = require('../lib/rate_limit');
 const {
+  checkLoginLockout,
+  recordLoginFailure,
+  clearLoginFailures,
+  checkDuplicateReportSpam,
+  getSecuritySnapshot
+} = require('../lib/security_shield');
+const {
   verifySupabaseConnection,
   syncCaseToSupabase,
   syncReportToSupabase,
@@ -201,13 +208,22 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   });
 
   router.post('/auth/login', authLimiter, (req, res) => {
+    const { email, password } = req.body || {};
+    const lock = checkLoginLockout(req, email);
+    if (lock.locked) {
+      res.set('Retry-After', String(lock.retrySec));
+      return res.status(429).json({
+        error: `Too many failed login attempts. Account temporarily locked for ${lock.retrySec}s.`
+      });
+    }
     try {
       if (!isPlainObject(req.body)) return res.status(400).json({ error: 'Invalid JSON body.' });
-      const { email, password } = req.body;
       const { user, token } = loginLocalUser({ email, password });
+      clearLoginFailures(lock.key);
       setSessionCookie(res, token, req);
       return res.json({ ok: true, user, token });
     } catch (err) {
+      recordLoginFailure(req, lock.key);
       return handleRouteError(res, err, 'POST /api/auth/login');
     }
   });
@@ -398,6 +414,11 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     }
   });
 
+  // Admin-only live security & anti-cheat dashboard snapshot (never exposes secrets)
+  router.get('/admin/security-status', requireRole('admin'), (_req, res) => {
+    return res.json(getSecuritySnapshot());
+  });
+
   // -------------------------------------------------------------------------
   // Agreed API #1: POST /api/reports
   // Race-proof merging (per-category lock + 250m nearby search) + AI-outage safe!
@@ -419,6 +440,13 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
 
       if (!hasAudio && (!descriptionRaw || descriptionRaw.length < 5)) {
         return res.status(400).json({ error: 'Provide a voice note or description of at least 5 characters.' });
+      }
+      const spamCheck = checkDuplicateReportSpam(req, req.user?.id, description, locationLabel);
+      if (spamCheck.isSpam) {
+        res.set('Retry-After', String(spamCheck.retrySec));
+        return res.status(429).json({
+          error: `Duplicate report detected. Please wait ${spamCheck.retrySec}s before resubmitting identical text.`
+        });
       }
       if (description.length > 4000) {
         return res.status(400).json({ error: 'description exceeds 4000 character limit.' });
