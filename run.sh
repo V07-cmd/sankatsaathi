@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")"
+cd -- "$(dirname -- "$0")"
 
 echo
 echo "Fetching all branches from origin..."
@@ -32,11 +32,11 @@ done
 echo
 
 read -r -p "Pick a branch (1-${#branches[@]}): " pick
-if ! [[ "$pick" =~ ^[0-9]+$ ]] || (( pick < 1 || pick > ${#branches[@]} )); then
+if ! [[ "$pick" =~ ^[0-9]+$ ]] || (( 10#$pick < 1 || 10#$pick > ${#branches[@]} )); then
   echo "Invalid choice."
   exit 1
 fi
-selected="${branches[$((pick - 1))]}"
+selected="${branches[$((10#$pick - 1))]}"
 
 # Stop if there are uncommitted changes
 if [[ -n "$(git status --porcelain)" ]]; then
@@ -46,24 +46,41 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 
-# Switch branch (local if present, otherwise track from origin)
+PREV_LOCK=""
+[[ -f package-lock.json ]] && PREV_LOCK="$(cksum package-lock.json | awk '{print $1":"$2}')"
+
+# Switch branch (local if present, otherwise track from origin) and fast-forward if tracking
 if git show-ref --verify --quiet "refs/heads/$selected"; then
   git checkout "$selected"
+  if git rev-parse --abbrev-ref --symbolic-full-name "@{u}" >/dev/null 2>&1; then
+    git merge --ff-only "@{u}" || echo "[WARN] Could not fast-forward $selected; running local version."
+  fi
 else
   git checkout --track "origin/$selected"
 fi
 
-# Ensure npm is on PATH (loads nvm when launched from a GUI/non-login shell)
+# Ensure npm is on PATH (nvm.sh isn't set -eu clean)
 if ! command -v npm >/dev/null 2>&1; then
   export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
-  [[ -s "$NVM_DIR/nvm.sh" ]] && source "$NVM_DIR/nvm.sh"
+  if [[ -s "$NVM_DIR/nvm.sh" ]]; then
+    set +euo pipefail
+    # shellcheck disable=SC1091
+    source "$NVM_DIR/nvm.sh"
+    set -euo pipefail
+  fi
 fi
 if ! command -v npm >/dev/null 2>&1; then
   echo "[ERROR] npm not found. Please install Node.js (https://nodejs.org) first."
   exit 1
 fi
 
-[[ -d node_modules ]] || npm install
+CUR_LOCK=""
+[[ -f package-lock.json ]] && CUR_LOCK="$(cksum package-lock.json | awk '{print $1":"$2}')"
+if [[ ! -d node_modules || "$PREV_LOCK" != "$CUR_LOCK" ]]; then
+  npm install
+fi
+
+APP_PORT="${PORT:-3000}"
 echo
-echo "Running on http://localhost:3000"
+echo "Running on http://localhost:${APP_PORT}"
 exec npm start
