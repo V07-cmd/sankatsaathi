@@ -551,6 +551,117 @@
   }
 
   // -------------------------------------------------------------------------
+  // 8. Sideways Horizontal Section Transitions (GSAP directional slide + dots)
+  // -------------------------------------------------------------------------
+  const SECTION_META = [
+    { id: 'report', num: '01', label: 'Report Issue' },
+    { id: 'tracker', num: '02', label: 'Tracker' },
+    { id: 'feed', num: '03', label: 'Civic Feed' },
+    { id: 'call', num: '04', label: 'Voice Call' }
+  ];
+
+  function updateChapterIndicators(tabId) {
+    const idx = Math.max(0, SECTION_META.findIndex((s) => s.id === tabId));
+    const meta = SECTION_META[idx];
+    document.querySelectorAll('[data-chapter-dot]').forEach((dot) => {
+      const active = dot.dataset.chapterDot === tabId;
+      dot.classList.toggle('is-active', active);
+      dot.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-chapter-label]').forEach((el) => {
+      el.textContent = `${meta.num} / 04 · ${meta.label}`;
+    });
+    document.querySelectorAll('[data-chapter-prev]').forEach((btn) => {
+      btn.disabled = idx === 0;
+    });
+    document.querySelectorAll('[data-chapter-next]').forEach((btn) => {
+      btn.disabled = idx === SECTION_META.length - 1;
+    });
+  }
+
+  function animateSectionSlide(panelEl, direction) {
+    if (!panelEl || reducedMotion()) return;
+    const dx = direction >= 0 ? 52 : -52;
+    if (hasGsap()) {
+      window.gsap.killTweensOf(panelEl);
+      window.gsap.fromTo(
+        panelEl,
+        { opacity: 0, x: dx },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 0.42,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          onComplete: () => {
+            if (window.ScrollTrigger && panelEl.id === 'panelReport') {
+              window.ScrollTrigger.refresh();
+            }
+          }
+        }
+      );
+    }
+  }
+
+  function initSidewaysControls() {
+    const stepBy = (delta) => {
+      if (typeof window.switchTab !== 'function') return;
+      const cur = typeof window.currentTab === 'string'
+        ? window.currentTab
+        : (SECTION_META.find((s) => !document.getElementById('panel' + s.id.charAt(0).toUpperCase() + s.id.slice(1))?.classList.contains('hidden'))?.id || 'report');
+      const curIdx = Math.max(0, SECTION_META.findIndex((s) => s.id === cur));
+      const nextIdx = Math.max(0, Math.min(SECTION_META.length - 1, curIdx + delta));
+      if (nextIdx !== curIdx) window.switchTab(SECTION_META[nextIdx].id);
+    };
+
+    document.querySelectorAll('[data-chapter-prev]').forEach((btn) =>
+      btn.addEventListener('click', () => stepBy(-1))
+    );
+    document.querySelectorAll('[data-chapter-next]').forEach((btn) =>
+      btn.addEventListener('click', () => stepBy(1))
+    );
+    document.querySelectorAll('[data-chapter-dot]').forEach((dot) =>
+      dot.addEventListener('click', () => {
+        if (typeof window.switchTab === 'function') window.switchTab(dot.dataset.chapterDot);
+      })
+    );
+
+    // Keyboard: Alt+Left / Alt+Right (never hijacks text input cursors!)
+    window.addEventListener('keydown', (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); stepBy(-1); }
+    });
+
+    // Touch horizontal swipe between sections on mobile
+    let sx = 0, sy = 0, tracking = false;
+    window.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      const el = e.target;
+      if (el && el.closest && el.closest('input, textarea, select, [role="dialog"], #devConsoleDrawer, #caseScreenModal, #ghostCameraModal, #scanModal')) {
+        tracking = false;
+        return;
+      }
+      sx = e.touches[0].clientX;
+      sy = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+      if (!tracking || !e.changedTouches.length) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - sx;
+      const dy = e.changedTouches[0].clientY - sy;
+      if (Math.abs(dx) > 78 && Math.abs(dy) < 48) {
+        stepBy(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    updateChapterIndicators('report');
+  }
+
+  // -------------------------------------------------------------------------
   // Boot
   // -------------------------------------------------------------------------
   function init() {
@@ -561,6 +672,7 @@
     VoiceWaveform.init();
     enhanceDepartmentCards();
     initScrollStory();
+    initSidewaysControls();
     startSlaTicker();
   }
 
@@ -573,6 +685,9 @@
     VoiceWaveform,
     revealTranscriptField,
     animateTrackerCards,
+    animateSectionSlide,
+    updateChapterIndicators,
+    SECTION_META,
     formatSlaCountdown
   };
 

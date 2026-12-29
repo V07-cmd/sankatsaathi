@@ -589,55 +589,78 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- SIDEWAYS SECTION VIEWPORT (01 Report · 02 Tracker · 03 Feed · 04 Call) -->
+    <!-- ===================================================================== -->
+    <div id="panelViewport">
     <!-- TAB 1: REPORT ISSUE                                                   -->
     <!-- ===================================================================== -->
-    <section id="panelReport" class="space-y-6">
+    <section id="panelReport" class="sm-section-slide space-y-6">
 
-      <!-- Cinematic AI Civic-Tech Hero -->
-      <div class="sm-hero-stage p-6 sm:p-8 lg:p-10">
+      <!-- Terminus-Inspired Asymmetric Opening Spread over Full-Bleed Nocturnal Plate -->
+      <div class="sm-spread-shell sm-hero-stage">
         <div class="sm-hero-grid" aria-hidden="true"></div>
         <div class="sm-hero-aura" aria-hidden="true"></div>
         <canvas id="smHeroParticles" aria-hidden="true"></canvas>
 
-        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
-          <div class="lg:col-span-6 space-y-5">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-[11px] font-mono font-medium tracking-wide text-cyan-200">
-              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-              AI + Citizens + Smart Governance · 23 Languages
-            </div>
+        <!-- Upper Asymmetric Editorial Spread -->
+        <div class="sm-spread-deck grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+          <div class="lg:col-span-7 space-y-3.5">
+            <p class="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-200/85">
+              <span class="inline-block w-6 h-px bg-cyan-400"></span>
+              Dispatch No. 01 · AI + Citizens + Smart Governance
+            </p>
 
             <h2
               data-sm-heading
               data-sm-text="Speak or snap a civic complaint."
               data-sm-accent="complaint"
-              class="text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-tight leading-[1.08] text-slate-50"
+              class="sm-spread-serif text-[2.5rem] sm:text-[3.4rem] lg:text-[3.9rem] leading-[0.98] text-slate-50"
             >Speak or snap a civic complaint.</h2>
+          </div>
 
-            <p class="text-sm sm:text-[15px] text-slate-300/90 leading-relaxed max-w-xl">
-              Speak naturally or attach a photo in any scheduled Indian language. SankatSaathi transcribes with Sarvam Saaras, classifies using SLA-backed routing rules, and drafts a department-ready notice with voice confirmation.
+          <div class="lg:col-span-5 lg:pb-1 space-y-4">
+            <!-- Chapter dot navigator (clickable sideways switcher) -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="sm-chapter-dots" role="tablist" aria-label="Switch section">
+                <button type="button" class="sm-chapter-dot is-active" data-chapter-dot="report" aria-label="Section 1: Report Issue"></button>
+                <button type="button" class="sm-chapter-dot" data-chapter-dot="tracker" aria-label="Section 2: Tracker Dashboard"></button>
+                <button type="button" class="sm-chapter-dot" data-chapter-dot="feed" aria-label="Section 3: Civic Feed"></button>
+                <button type="button" class="sm-chapter-dot" data-chapter-dot="call" aria-label="Section 4: Voice Call"></button>
+              </div>
+              <span data-chapter-label class="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-300">01 / 04 · Report Issue</span>
+            </div>
+
+            <p class="text-sm sm:text-[15px] text-slate-300/92 leading-relaxed">
+              Speak naturally or attach a photo in any of 23 Indian languages. SankatSaathi transcribes with Sarvam Saaras, classifies using SLA-backed routing rules, and drafts a department-ready notice aloud.
             </p>
 
             <div class="flex flex-wrap items-center gap-3 pt-1">
-              <button type="button" onclick="document.getElementById('reportForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('complaintText')?.focus({ preventScroll: true });" class="sm-btn px-5 py-2.5 rounded-xl bg-civic-600 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+              <button type="button" onclick="document.getElementById('reportForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('complaintText')?.focus({ preventScroll: true });" class="sm-btn px-4 py-2 rounded-xl bg-civic-600 text-white text-xs font-bold inline-flex items-center gap-1.5">
                 <span>Start a Report</span>
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
               </button>
-              <button type="button" onclick="switchTab('call')" class="sm-btn px-4 py-2.5 rounded-xl border border-slate-600/70 bg-slate-900/60 hover:border-cyan-400/50 text-slate-100 text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
-                <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-                <span>Open Voice Call</span>
+              <button type="button" onclick="switchTab('tracker')" class="sm-btn px-3.5 py-2 rounded-xl border border-slate-600/70 bg-slate-900/55 hover:border-cyan-400/55 text-slate-100 text-xs font-semibold inline-flex items-center gap-1.5">
+                <span>Next: Tracker</span>
+                <span aria-hidden="true">→</span>
               </button>
+              <button type="button" onclick="switchTab('call')" class="text-xs font-semibold text-cyan-200 hover:text-cyan-100 underline decoration-cyan-400/40 underline-offset-4 transition">Voice Call</button>
             </div>
 
-            <div class="flex flex-wrap items-center gap-1.5 pt-2">
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-700/50">
               <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mr-1">Demo:</span>
-              <button type="button" onclick="loadSample('electricity')" class="sm-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-400/25">⚡ Live Wire (HI)</button>
-              <button type="button" onclick="loadSample('pwd')" class="sm-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-500/10 hover:bg-orange-500/20 text-orange-200 border border-orange-400/25">🛣️ Pothole (BN)</button>
-              <button type="button" onclick="loadSample('municipal')" class="sm-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-400/25">🚰 Drain Leak (TA)</button>
-              <button type="button" onclick="loadSample('traffic')" class="sm-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 border border-rose-400/25">🚦 Dead Signal (EN)</button>
+              <button type="button" onclick="loadSample('electricity')" class="sm-btn px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-400/25">⚡ Live Wire (HI)</button>
+              <button type="button" onclick="loadSample('pwd')" class="sm-btn px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-orange-500/10 hover:bg-orange-500/20 text-orange-200 border border-orange-400/25">🛣️ Pothole (BN)</button>
+              <button type="button" onclick="loadSample('municipal')" class="sm-btn px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-400/25">🚰 Drain Leak (TA)</button>
+              <button type="button" onclick="loadSample('traffic')" class="sm-btn px-2 py-0.5 rounded-md text-[10.5px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 border border-rose-400/25">🚦 Dead Signal (EN)</button>
             </div>
           </div>
+        </div>
 
-          <div class="lg:col-span-6">
+        <!-- Full-Bleed Atmospheric Plate Strip with Sideways Chevrons + Live 5-Node AI Workflow -->
+        <div class="sm-spread-plate">
+          <button type="button" data-chapter-prev class="sm-spread-arrow sm-spread-arrow-prev hidden sm:inline-flex" aria-label="Previous section">‹</button>
+          <button type="button" data-chapter-next class="sm-spread-arrow sm-spread-arrow-next hidden sm:inline-flex" aria-label="Next section">›</button>
+          <div class="relative z-[2] max-w-4xl mx-auto">
             <div id="heroAiWorkflowHost"></div>
           </div>
         </div>
@@ -1179,10 +1202,24 @@
         <p id="callSessionMeta" class="text-[11px] font-mono text-slate-400">Session: not started · Endpoint: POST /api/chat (3-mode intent gate)</p>
       </div>
     </section>
+    </div><!-- /#panelViewport -->
   </main>
 
-  <footer class="border-t border-slate-200/80 bg-white/70 py-4 mt-10">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+  <!-- Floating Bottom-Center Sideways Section Navigator (safe from bottom-left Console) -->
+  <nav id="smChapterRail" class="sm-chapter-rail" aria-label="Section pager">
+    <button type="button" data-chapter-prev class="sm-rail-btn" aria-label="Previous section" title="Previous section (Alt+Left)">‹</button>
+    <div class="sm-chapter-dots">
+      <button type="button" class="sm-chapter-dot is-active" data-chapter-dot="report" aria-label="Report Issue"></button>
+      <button type="button" class="sm-chapter-dot" data-chapter-dot="tracker" aria-label="Tracker Dashboard"></button>
+      <button type="button" class="sm-chapter-dot" data-chapter-dot="feed" aria-label="Civic Feed"></button>
+      <button type="button" class="sm-chapter-dot" data-chapter-dot="call" aria-label="Voice Call"></button>
+    </div>
+    <span data-chapter-label class="sm-rail-label hidden sm:inline">01 / 04 · Report Issue</span>
+    <button type="button" data-chapter-next class="sm-rail-btn" aria-label="Next section" title="Next section (Alt+Right)">›</button>
+  </nav>
+
+  <footer class="border-t border-slate-200/80 bg-white/70 pt-4 pb-20 sm:pb-16 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 sm:pl-28 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <p><strong class="text-slate-700">SankatSaathi</strong> · 23-language civic grievance router for India</p>
       <p>Powered by <span class="font-semibold text-slate-700">Sarvam AI</span> (<code class="font-mono">saaras:v3</code> · <code class="font-mono">sarvam-105b</code> · <code class="font-mono">bulbul:v3</code>)</p>
     </div>
@@ -2563,19 +2600,31 @@ Concerned Citizen
     // UI Controls: Tabs, Language Selector, API Mode
     // -----------------------------------------------------------------------
     function switchTab(tab) {
+      const order = ['report', 'tracker', 'feed', 'call'];
+      const prevIdx = Math.max(0, order.indexOf(currentTab));
+      const nextIdx = Math.max(0, order.indexOf(tab));
+      const dir = nextIdx >= prevIdx ? 1 : -1;
+      const changed = tab !== currentTab;
       currentTab = tab;
       const activePanel = { report: 'panelReport', tracker: 'panelTracker', feed: 'panelFeed', call: 'panelCall' }[tab];
+      let activeEl = null;
       ['panelReport', 'panelTracker', 'panelFeed', 'panelCall'].forEach((pid) => {
         const el = document.getElementById(pid);
         if (!el) return;
         const show = pid === activePanel;
         el.classList.toggle('hidden', !show);
-        if (show) {
-          el.classList.remove('tab-panel-reveal');
-          void el.offsetWidth;
-          el.classList.add('tab-panel-reveal');
-        }
+        if (show) activeEl = el;
       });
+      if (activeEl) {
+        if (changed && window.SankatMotion?.animateSectionSlide) {
+          window.SankatMotion.animateSectionSlide(activeEl, dir);
+        } else {
+          activeEl.classList.remove('tab-panel-reveal');
+          void activeEl.offsetWidth;
+          activeEl.classList.add('tab-panel-reveal');
+        }
+      }
+      window.SankatMotion?.updateChapterIndicators?.(tab);
       const a = 'bg-white text-slate-900 shadow-sm', i = 'text-slate-600 hover:text-slate-900';
       document.getElementById('tabBtnReport').className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 ${tab === 'report' ? a : i}`;
       document.getElementById('tabBtnTracker').className = `tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5 ${tab === 'tracker' ? a : i}`;
