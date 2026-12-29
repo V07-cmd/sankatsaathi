@@ -8,7 +8,7 @@ def haversine_km(a, b):
     r = 6371.0
     lat1, lon1, lat2, lon2 = map(math.radians, [a["lat"], a["lng"], b["lat"], b["lng"]])
     dlat, dlon = lat2 - lat1, lon2 - lon1
-    h = math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2
+    h = min(1.0, max(0.0, math.sin(dlat / 2) ** 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2))
     return 2 * r * math.asin(math.sqrt(h))
 
 def main():
@@ -19,14 +19,16 @@ def main():
     nodes = [depot] + stops
     n = len(nodes)
 
-    # Raw distance matrix in integer meters + priority soft-upper-bound dimension
-    # so high-danger stops are visited earlier in the tour while keeping distance tight.
     dist_m = [[0] * n for _ in range(n)]
     for i in range(n):
         for j in range(n):
             if i == j:
                 continue
-            dist_m[i][j] = int(round(haversine_km(nodes[i], nodes[j]) * 1000))
+            # Open-path routing: returning to depot costs 0 so distance matches open crew path
+            if j == 0:
+                dist_m[i][j] = 0
+            else:
+                dist_m[i][j] = int(round(haversine_km(nodes[i], nodes[j]) * 1000))
 
     manager = pywrapcp.RoutingIndexManager(n, 1, 0)
     routing = pywrapcp.RoutingModel(manager)
@@ -37,12 +39,13 @@ def main():
     cb_idx = routing.RegisterTransitCallback(dist_cb)
     routing.SetArcCostEvaluatorOfAllVehicles(cb_idx)
 
-    routing.AddDimension(cb_idx, 0, 1000000, True, "Distance")
+    routing.AddDimension(cb_idx, 0, 5000000, True, "Distance")
     dist_dim = routing.GetDimensionOrDie("Distance")
     for idx_node in range(1, n):
         p = float(nodes[idx_node].get("priority_weight", 1.0))
         r_idx = manager.NodeToIndex(idx_node)
-        dist_dim.SetCumulVarSoftUpperBound(r_idx, 0, int(round(p * 100)))
+        # Mild soft upper bound keeps hazard ordering strong without completely ignoring distance
+        dist_dim.SetCumulVarSoftUpperBound(r_idx, 0, int(round(p * 2)))
 
     params = pywrapcp.DefaultRoutingSearchParameters()
     params.first_solution_strategy = routing_enums_pb2.FirstSolutionStrategy.PATH_CHEAPEST_ARC
@@ -50,15 +53,19 @@ def main():
     params.time_limit.seconds = 2
 
     sol = routing.SolveWithParameters(params)
+    if not sol:
+        print(json.dumps({"ok": False, "error": "no_solution"}))
+        return
+
     order = []
     idx = routing.Start(0)
     while not routing.IsEnd(idx):
         node = manager.IndexToNode(idx)
         if node > 0:
             order.append(stops[node - 1]["id"])
-        idx = sol.Value(routing.NextVar(idx)) if sol else routing.End(0)
+        idx = sol.Value(routing.NextVar(idx))
 
-    print(json.dumps({"ok": True, "solver": "google_ortools_vrp", "order": order}))
+    print(json.dumps({"ok": len(order) == len(stops), "solver": "google_ortools_vrp", "order": order}))
 
 if __name__ == "__main__":
     main()

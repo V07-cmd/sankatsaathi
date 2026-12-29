@@ -45,10 +45,15 @@ create trigger on_auth_user_created
 create or replace function prevent_self_role_change()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 begin
-  if new.role is distinct from old.role and coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role' then
-    raise exception 'Only an admin/service_role can change user roles.';
+  if new.role is distinct from old.role then
+    if current_user not in ('postgres', 'supabase_admin')
+       and coalesce(auth.role(), '') <> 'service_role'
+       and coalesce(current_user_role(), '') <> 'admin' then
+      raise exception 'Only an admin/service_role can change user roles.';
+    end if;
   end if;
   return new;
 end;
@@ -205,74 +210,109 @@ alter table evidence_photos enable row level security;
 alter table case_events enable row level security;
 alter table email_outbox enable row level security;
 
+-- Column-level restriction: authenticated users can only update their own name on profiles
+revoke update on public.profiles from authenticated;
+grant update (name) on public.profiles to authenticated;
+
 -- profiles
+drop policy if exists "profiles_select_own_or_admin" on profiles;
 create policy "profiles_select_own_or_admin" on profiles
   for select using (id = auth.uid() or current_user_role() = 'admin');
+drop policy if exists "profiles_update_own_name" on profiles;
 create policy "profiles_update_own_name" on profiles
   for update using (id = auth.uid()) with check (id = auth.uid());
 
 -- cases: citizens see only their own cases (or cases they reported); officers/admins see all
+drop policy if exists "cases_select_owner_or_staff" on cases;
 create policy "cases_select_owner_or_staff" on cases
   for select using (
     owner_id = auth.uid()
     or exists (select 1 from reports r where r.case_id = cases.id and r.user_id = auth.uid())
     or current_user_role() in ('officer', 'admin')
   );
+drop policy if exists "cases_insert_authenticated" on cases;
 create policy "cases_insert_authenticated" on cases
-  for insert with check (auth.uid() is not null and owner_id = auth.uid());
+  for insert with check (
+    auth.uid() is not null
+    and owner_id = auth.uid()
+    and status = 'drafted'
+    and is_simulated = true
+    and auto_escalated_at is null
+  );
+drop policy if exists "cases_update_staff_or_owner_limited" on cases;
 create policy "cases_update_staff_or_owner_limited" on cases
-  for update using (owner_id = auth.uid() or current_user_role() in ('officer', 'admin'));
+  for update
+  using (owner_id = auth.uid() or current_user_role() in ('officer', 'admin'))
+  with check (owner_id = auth.uid() or current_user_role() in ('officer', 'admin'));
 
--- reports: citizens see only their own; staff see all
+-- reports: citizens see only their own; can only insert onto cases they own (or staff)
+drop policy if exists "reports_select_own_or_staff" on reports;
 create policy "reports_select_own_or_staff" on reports
   for select using (user_id = auth.uid() or current_user_role() in ('officer', 'admin'));
+drop policy if exists "reports_insert_own" on reports;
 create policy "reports_insert_own" on reports
-  for insert with check (user_id = auth.uid());
+  for insert with check (
+    user_id = auth.uid()
+    and (
+      current_user_role() in ('officer', 'admin')
+      or exists (select 1 from public.cases c where c.id = reports.case_id and c.owner_id = auth.uid())
+    )
+  );
 
--- department_replies: visible to case owner/reporter or staff; insert only by officer/admin
+-- department_replies: visible to case owner/reporter or staff; insert only by officer/admin (qualified outer column!)
+drop policy if exists "replies_select_case_party" on department_replies;
 create policy "replies_select_case_party" on department_replies
   for select using (
     current_user_role() in ('officer', 'admin')
-    or exists (select 1 from cases c where c.id = case_id and c.owner_id = auth.uid())
-    or exists (select 1 from reports r where r.case_id = case_id and r.user_id = auth.uid())
+    or exists (select 1 from public.cases c where c.id = department_replies.case_id and c.owner_id = auth.uid())
+    or exists (select 1 from public.reports r where r.case_id = department_replies.case_id and r.user_id = auth.uid())
   );
+drop policy if exists "replies_insert_staff" on department_replies;
 create policy "replies_insert_staff" on department_replies
-  for insert with check (current_user_role() in ('officer', 'admin'));
+  for insert with check (
+    current_user_role() in ('officer', 'admin')
+    and actor_id = auth.uid()
+    and (approved_by is null or approved_by = auth.uid())
+  );
 
--- evidence_photos: visible to case owner/reporter or staff
+-- evidence_photos: visible to case owner/reporter or staff (qualified outer column!)
+drop policy if exists "evidence_select_case_party" on evidence_photos;
 create policy "evidence_select_case_party" on evidence_photos
   for select using (
     uploaded_by = auth.uid()
     or current_user_role() in ('officer', 'admin')
-    or exists (select 1 from cases c where c.id = case_id and c.owner_id = auth.uid())
-    or exists (select 1 from reports r where r.case_id = case_id and r.user_id = auth.uid())
+    or exists (select 1 from public.cases c where c.id = evidence_photos.case_id and c.owner_id = auth.uid())
+    or exists (select 1 from public.reports r where r.case_id = evidence_photos.case_id and r.user_id = auth.uid())
   );
+drop policy if exists "evidence_insert_party" on evidence_photos;
 create policy "evidence_insert_party" on evidence_photos
   for insert with check (
     uploaded_by = auth.uid()
     and (
       current_user_role() in ('officer', 'admin')
-      or exists (select 1 from cases c where c.id = case_id and c.owner_id = auth.uid())
-      or exists (select 1 from reports r where r.case_id = case_id and r.user_id = auth.uid())
+      or exists (select 1 from public.cases c where c.id = evidence_photos.case_id and c.owner_id = auth.uid())
+      or exists (select 1 from public.reports r where r.case_id = evidence_photos.case_id and r.user_id = auth.uid())
     )
   );
 
--- case_events: visible to case owner/reporter or staff; immutable (no update/delete policies)
+-- case_events: visible to case owner/reporter or staff; immutable (qualified outer column!)
+drop policy if exists "events_select_case_party" on case_events;
 create policy "events_select_case_party" on case_events
   for select using (
     current_user_role() in ('officer', 'admin')
-    or exists (select 1 from cases c where c.id = case_id and c.owner_id = auth.uid())
-    or exists (select 1 from reports r where r.case_id = case_id and r.user_id = auth.uid())
+    or exists (select 1 from public.cases c where c.id = case_events.case_id and c.owner_id = auth.uid())
+    or exists (select 1 from public.reports r where r.case_id = case_events.case_id and r.user_id = auth.uid())
   );
 
 -- email_outbox: admin only
+drop policy if exists "outbox_admin_only" on email_outbox;
 create policy "outbox_admin_only" on email_outbox
   for select using (current_user_role() = 'admin');
 
--- Public-safe hazards view (no owner PII, coarse rounded location only!)
-create or replace view public_hazards as
+-- Public-safe hazards view (no raw cases.id UUID, no owner PII, coarse rounded location only!)
+drop view if exists public_hazards;
+create view public_hazards as
 select
-  id,
   ticket_code,
   category,
   department,
@@ -286,7 +326,10 @@ select
   due_at
 from cases
 where is_hazard = true
-  and status <> 'verified_fixed';
+  and status not in ('drafted', 'verified_fixed');
+
+revoke all on public.public_hazards from public, anon, authenticated;
+grant select on public.public_hazards to anon, authenticated;
 
 -- Private Storage bucket (run once in Supabase SQL Editor / Dashboard)
 -- insert into storage.buckets (id, name, public)
@@ -311,12 +354,14 @@ create table if not exists daily_fingerprints (
 );
 
 alter table daily_fingerprints enable row level security;
+drop policy if exists "fingerprints_public_read" on daily_fingerprints;
 create policy "fingerprints_public_read" on daily_fingerprints
   for select using (true);
 
 create or replace function compute_case_event_hash()
 returns trigger
 language plpgsql
+set search_path = public
 as $$
 declare
   v_prev_hash text;
@@ -328,15 +373,17 @@ begin
   limit 1;
 
   new.prev_hash := coalesce(v_prev_hash, 'GENESIS');
+  -- Canonical hash aligned with lib/db.js (includes id, UTC ISO-8601 timestamp, JSON details)
   new.event_hash := encode(
     digest(
       new.prev_hash || '|' ||
+      coalesce(new.id::text, '') || '|' ||
       coalesce(new.case_id::text, '') || '|' ||
       coalesce(new.event_type, '') || '|' ||
       coalesce(new.from_status, '') || '|' ||
       coalesce(new.to_status, '') || '|' ||
       coalesce(new.details::text, '{}') || '|' ||
-      coalesce(new.created_at::text, ''),
+      to_char(new.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
       'sha256'
     ),
     'hex'
@@ -392,6 +439,7 @@ begin
     where c.department = p_department
       and lower(c.category) = lower(p_category)
       and c.status <> 'verified_fixed'
+      and c.owner_id = p_owner_id -- Preserve per-user private case isolation!
       and c.location is not null
       and ST_DWithin(c.location, v_point, p_radius_m)
     order by c.created_at asc
@@ -447,6 +495,7 @@ create table if not exists escalation_jobs (
 );
 
 alter table escalation_jobs enable row level security;
+drop policy if exists "escalation_jobs_admin_only" on escalation_jobs;
 create policy "escalation_jobs_admin_only" on escalation_jobs
   for select using (current_user_role() = 'admin');
 

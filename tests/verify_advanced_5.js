@@ -11,6 +11,7 @@ const crypto = require('crypto');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const zlib = require('zlib');
 const { spawn } = require('child_process');
 
 const PORT = 3298;
@@ -21,15 +22,34 @@ const OUTBOX_PATH = path.join(TMP_DIR, 'outbox.json');
 const FP_PATH = path.join(TMP_DIR, 'fingerprints.json');
 const IOT_TOKEN = 'esp32-secret-test-token';
 
-// Valid minimal 1x1 PNG (67 bytes) + modified valid PNG
+// Valid minimal 1x1 PNG + generated distinct valid 1x1 blue PNG
 const TINY_PNG = Buffer.from(
   '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63f8cfc0f01f00050001ff89993d1d0000000049454e44ae426082',
   'hex'
 );
-const ALT_PNG = Buffer.from(
-  '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63f8ffff3f0006fe02fe0f38a8c70000000049454e44ae426082',
-  'hex'
-);
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i += 1) {
+    c ^= buf[i];
+    for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+function pngChunk(type, data) {
+  const t = Buffer.from(type, 'ascii');
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length, 0);
+  const crc = Buffer.alloc(4);
+  crc.writeUInt32BE(crc32(Buffer.concat([t, data])), 0);
+  return Buffer.concat([len, t, data, crc]);
+}
+function makeSolidPng(r, g, b, a = 255) {
+  const sig = Buffer.from('89504e470d0a1a0a', 'hex');
+  const ihdr = Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0]);
+  const idat = zlib.deflateSync(Buffer.from([0, r, g, b, a]));
+  return Buffer.concat([sig, pngChunk('IHDR', ihdr), pngChunk('IDAT', idat), pngChunk('IEND', Buffer.alloc(0))]);
+}
+const ALT_PNG = makeSolidPng(0, 120, 255, 255);
 
 function makePotholeCloud(depthM) {
   const pts = [];
@@ -57,6 +77,9 @@ function startServer() {
       SARVAM_API_KEY: '',
       API_RATE_LIMIT_MAX: '1000',
       IOT_DEVICE_TOKEN: IOT_TOKEN,
+      ALLOW_SYNTHETIC_TEST_VIDEO: '1',
+      BOOTSTRAP_ADMIN_EMAIL: 'admin@example.com',
+      BOOTSTRAP_ADMIN_PASSWORD: 'AdminAdvPassword!9',
       ESCALATION_JOB_INTERVAL_MS: '300000'
     },
     stdio: 'pipe'
@@ -110,7 +133,14 @@ async function reqJson(urlPath, { method = 'GET', token = null, headers = {}, bo
     assert.strictEqual(u2.status, 201);
     const token2 = u2.json.token;
 
-    // Create a pothole case with an initial photo (used for 3D Scan + Ghost Camera + ZK Me Too)
+    const admin = await reqJson('/api/auth/login', {
+      method: 'POST',
+      body: { email: 'admin@example.com', password: 'AdminAdvPassword!9' }
+    });
+    assert.strictEqual(admin.status, 200);
+    const adminToken = admin.json.token;
+
+    // Create a pothole case with an initial photo (private non-hazard case for 3D Scan + Ghost Camera + RLS tests)
     const fdInit = new FormData();
     fdInit.append('description', 'Deep pothole near bus depot entrance');
     fdInit.append('category', 'Pothole');
@@ -192,8 +222,7 @@ async function reqJson(urlPath, { method = 'GET', token = null, headers = {}, bo
     const ghostAlt = await reqJson(`/api/cases/${caseId}/ghost-match`, { method: 'POST', token: token1, body: fdAlt });
     assert.strictEqual(ghostAlt.status, 200);
     assert.strictEqual(ghostAlt.json.match.identical_reused_image, false);
-    assert.ok(['opencv_orb_ransac', 'js_structural_fallback'].includes(ghostAlt.json.match.matcher));
-    assert.strictEqual(typeof ghostAlt.json.match.score, 'number');
+    assert.ok(['opencv_orb_ransac', 'matcher_unavailable'].includes(ghostAlt.json.match.matcher));
     console.log(`✓ 2. Ghost Camera passed (exact reuse caught, matcher=${ghostAlt.json.match.matcher})`);
 
     // -----------------------------------------------------------------------
@@ -241,13 +270,21 @@ async function reqJson(urlPath, { method = 'GET', token = null, headers = {}, bo
     assert.strictEqual(hazards.status, 200);
     assert.ok(hazards.json.hazards.some((h) => h.id === openedDrainCase.id), 'Auto-opened drain hazard must appear publicly');
 
-    // Silent sensor fault detection after advancing Time Machine clock by 1 hour
-    await reqJson('/api/timemachine/advance', { method: 'POST', token: token1, body: { hours: 1 } });
-    const hb = await reqJson('/api/iot/drains/check-heartbeat', { method: 'POST' });
+    // Verify citizen CANNOT advance global Time Machine clock (403!), only admin can!
+    const citizenTm = await reqJson('/api/timemachine/advance', { method: 'POST', token: token1, body: { hours: 1 } });
+    assert.strictEqual(citizenTm.status, 403, 'Citizen must not mutate global Time Machine clock!');
+    // Silent sensor fault detection after advancing Time Machine clock by 1 hour (as admin)
+    await reqJson('/api/timemachine/advance', { method: 'POST', token: adminToken, body: { hours: 1 } });
+    const badHb = await reqJson('/api/iot/drains/check-heartbeat', { method: 'POST' });
+    assert.strictEqual(badHb.status, 401, 'Heartbeat check must require x-device-token!');
+    const hb = await reqJson('/api/iot/drains/check-heartbeat', { method: 'POST', headers: { 'x-device-token': IOT_TOKEN } });
     assert.strictEqual(hb.status, 200);
     assert.strictEqual(hb.json.silent_count, 1);
     assert.strictEqual(hb.json.silent_sensors[0].status, 'silent_fault');
-    console.log('✓ 3. Autonomous ESP32 Drain Sensor passed (token auth, spike filtered, auto-case opened, silent fault raised)');
+    // Infinity clock advance must return 400 (not brick clock permanently!)
+    const infTm = await reqJson('/api/timemachine/advance', { method: 'POST', token: adminToken, body: { hours: 1e15 } });
+    assert.strictEqual(infTm.status, 400);
+    console.log('✓ 3. Autonomous ESP32 Drain Sensor passed (token auth, spike filtered, auto-case opened, silent fault raised, clock hardened)');
 
     // -----------------------------------------------------------------------
     // 4. ANONYMOUS "ME TOO" (Semaphore-compatible ZK, NO auth, NO IP logged)
@@ -259,16 +296,28 @@ async function reqJson(urlPath, { method = 'GET', token = null, headers = {}, bo
       body: { identity_commitment: commitment }
     });
     assert.strictEqual(regZk.status, 201);
+    // Sybil prevention: second registration from same account blocked with 409!
+    const regZkDup = await reqJson('/api/zk/register-commitment', {
+      method: 'POST',
+      token: token1,
+      body: { identity_commitment: sha256('sybil-second-commitment') }
+    });
+    assert.strictEqual(regZkDup.status, 409, 'Sybil double registration must return 409!');
 
-    // Fetch public group & external nullifier WITHOUT auth
-    const meta = await reqJson(`/api/cases/${caseId}/metoo`);
+    // Private non-hazard case must NOT be exposed anonymously via /metoo!
+    const privMetoo = await reqJson(`/api/cases/${caseId}/metoo`);
+    assert.strictEqual(privMetoo.status, 404, 'Private non-hazard case must not accept anonymous /metoo!');
+
+    // Public auto-opened drain hazard case IS eligible for anonymous "Me too"
+    const pubCaseId = openedDrainCase.id;
+    const meta = await reqJson(`/api/cases/${pubCaseId}/metoo`);
     assert.strictEqual(meta.status, 200);
     assert.strictEqual(meta.json.privacy_guarantees.ip_logged, false);
     const nullifierHash = sha256(`${commitment}:${meta.json.external_nullifier}`);
-    const bindingHash = sha256(`${commitment}:${caseId}`);
+    const bindingHash = sha256(`${commitment}:${pubCaseId}`);
 
     // Submit vote with NO login token and spoofed IP + User-Agent
-    const vote1 = await reqJson(`/api/cases/${caseId}/metoo`, {
+    const vote1 = await reqJson(`/api/cases/${pubCaseId}/metoo`, {
       method: 'POST',
       headers: { 'X-Forwarded-For': '203.0.113.42', 'User-Agent': 'SecretBrowser/1.0' },
       body: { merkle_root: meta.json.merkle_root, nullifier_hash: nullifierHash, proof: { binding_hash: bindingHash } }
@@ -277,7 +326,7 @@ async function reqJson(urlPath, { method = 'GET', token = null, headers = {}, bo
     assert.strictEqual(vote1.json.anonymous_support_count, 1);
 
     // Replay same nullifier -> 409 blocked
-    const voteDup = await reqJson(`/api/cases/${caseId}/metoo`, {
+    const voteDup = await reqJson(`/api/cases/${pubCaseId}/metoo`, {
       method: 'POST',
       body: { merkle_root: meta.json.merkle_root, nullifier_hash: nullifierHash, proof: { binding_hash: bindingHash } }
     });
@@ -289,7 +338,7 @@ async function reqJson(urlPath, { method = 'GET', token = null, headers = {}, bo
     assert.ok(!zkBlob.includes('203.0.113.42'), 'Client IP must never be persisted!');
     assert.ok(!zkBlob.includes('SecretBrowser'), 'User-Agent must never be persisted!');
     assert.ok(!zkBlob.includes(u1.json.user.id), 'Resident user_id must never be linked to ZK commitment or vote!');
-    console.log(`✓ 4. Anonymous "Me too" passed (no auth, duplicate blocked 409, zero IP/UA/user_id stored, mode=${vote1.json.proof_mode})`);
+    console.log(`✓ 4. Anonymous "Me too" passed (no auth, sybil blocked, private hidden, dup blocked 409, zero IP/UA/user_id stored, mode=${vote1.json.proof_mode})`);
 
     // -----------------------------------------------------------------------
     // 5. REPAIR CREW BRAIN (OR-Tools / danger-weighted 2-opt)

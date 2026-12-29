@@ -11,7 +11,11 @@ const { stripImageMetadata, detectMimeByMagicBytes } = require('../lib/photo_sec
 
 const PORT = 3291;
 const BASE = `http://127.0.0.1:${PORT}`;
-const TMP_STORE = path.join(os.tmpdir(), `ss_verify_store_${Date.now()}.json`);
+const TMP_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'ss_verify_teammate_b_'));
+const TMP_STORE = path.join(TMP_DIR, 'store.json');
+const TMP_OUTBOX = path.join(TMP_DIR, 'email_outbox.json');
+const TMP_FP = path.join(TMP_DIR, 'fingerprints.json');
+const TMP_PHOTOS = path.join(TMP_DIR, 'private_photos');
 
 // Minimal valid 1x1 JPEG with an injected APP1 EXIF/GPS segment
 function buildJpegWithExif() {
@@ -68,9 +72,11 @@ async function reqJson(urlPath, { method = 'GET', token = null, body = null } = 
     ...process.env,
     PORT: String(PORT),
     STORE_PATH: TMP_STORE,
-    OUTBOX_PATH: path.join(os.tmpdir(), `ss_verify_outbox_${Date.now()}.json`),
-    FINGERPRINTS_PATH: path.join(os.tmpdir(), `ss_verify_fp_${Date.now()}.json`),
+    OUTBOX_PATH: TMP_OUTBOX,
+    FINGERPRINTS_PATH: TMP_FP,
+    PRIVATE_PHOTO_DIR: TMP_PHOTOS,
     SARVAM_API_KEY: '', // Deterministic offline test mode
+    ALLOW_TEST_DUE_AT: '1',
     BOOTSTRAP_ADMIN_EMAIL: 'admin@example.com',
     BOOTSTRAP_ADMIN_PASSWORD: 'AdminTestPassword!9',
     TEST_EMAIL_ALLOWLIST: 'escalations@example.com',
@@ -231,6 +237,7 @@ async function reqJson(urlPath, { method = 'GET', token = null, body = null } = 
     const overdueRep = await reqJson('/api/reports', { method: 'POST', token: tokenA, body: overdueFd });
     assert.strictEqual(overdueRep.status, 201);
     const overdueId = overdueRep.json.case.id;
+    await reqJson(`/api/cases/${overdueId}/transition`, { method: 'POST', token: tokenA, body: { to_status: 'filed' } });
 
     const sweep1 = await reqJson('/api/admin/run-escalation-sweep', { method: 'POST', token: adminToken });
     assert.strictEqual(sweep1.status, 200);
@@ -265,7 +272,7 @@ async function reqJson(urlPath, { method = 'GET', token = null, body = null } = 
     }, null, 2));
   } finally {
     proc.kill('SIGTERM');
-    try { fs.unlinkSync(TMP_STORE); } catch {}
+    fs.rmSync(TMP_DIR, { recursive: true, force: true });
   }
 })().catch((err) => {
   console.error('VERIFICATION FAILED:', err);

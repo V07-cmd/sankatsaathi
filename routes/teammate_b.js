@@ -20,6 +20,7 @@ const {
   isPhotoHashReused,
   sanitizeCaseForResponse,
   sanitizeCaseForPublicHazard,
+  deriveCoarseAreaKey,
   sanitizeProfile,
   generateTicketCode
 } = require('../lib/db');
@@ -35,16 +36,19 @@ const {
 } = require('../lib/auth');
 const {
   MAX_PHOTO_BYTES,
+  ALLOWED_MIME_TYPES,
   validateAndSanitizePhoto,
   savePrivatePhoto,
+  deletePrivatePhoto,
   readPrivatePhoto
 } = require('../lib/photo_security');
-const { REPLY_TO_STATUS, getAllowedNextStatuses } = require('../lib/state_machine');
+const { REPLY_TO_STATUS, VALID_STATUSES, getAllowedNextStatuses } = require('../lib/state_machine');
 const { createRateLimiter } = require('../lib/rate_limit');
 const { readOutbox, queueTestEmail } = require('../lib/email');
 const { runEscalationSweep } = require('../lib/scheduler');
 const { analyzeDepartmentReply } = require('../lib/reply_reader');
 const { savePendingVoiceNote } = require('../lib/outage_queue');
+const { detectHazard } = require('../lib/hazard');
 const {
   MAX_VIDEO_BYTES,
   REFERENCE_OBJECTS_MM,
@@ -62,28 +66,28 @@ const {
 } = require('../lib/iot_drain');
 const {
   hasSemaphore,
+  sha256Hex,
   computeGroupMerkleRoot,
   computeExternalNullifier,
   verifyAnonymousSupportProof
 } = require('../lib/zk_metoo');
 const { hasOrTools, optimizeCrewRoute } = require('../lib/crew_router');
 
-// Multilingual danger detector (zero-AI, works even during complete AI outage!)
-function detectHazard(text = '') {
-  const s = String(text || '');
-  const isElectrical = /\b(spark|sparking|fire|smoke|live wire|hanging wire|snapped wire|bare wire|shock|electrocution|short circuit|transformer|fallen pole|power line|current leak)\b/i.test(s)
-    || /(चिंगारी|नंगी तार|बिजली का तार|आग|स्पार्क|करंट|খোলা তার|আগুন|স্পার্ক|শক|மின்சாரம்|தீ|கம்பி|విద్యుత్|మంట|ವಿದ್ಯುತ್|ಬೆಂಕಿ|വൈദ്യുതി|തീ|वीज|आग|વીજળી|આગ|ਬਿਜਲੀ|ਅੱਗ|ବିଦ୍ୟୁତ୍|ନିଆଁ|nangi taar|chingari|aag|bijli ka taar)/i.test(s);
-  const isGeneral = /\b(open manhole|manhole|missing manhole|sinkhole|cave-in|bridge crack|collapsed|collapse|gas leak|ambulance|accident|deep pit|drowning)\b/i.test(s)
-    || /(खुला मैनहोल|मैनहोल|गहरा गड्ढा|हादसा|ब्रिज टूट|খোলা ম্যানহোল|গভীর গর্ত|দুর্ঘটনা|வெளிப்படையான மேன்ஹோல்|குழி|మ్యాన్‌హోల్|ಗುಂಡಿ|മാൻഹോൾ|खड्डा|ખાડો|ਟੋਆ|ଗାତ|khula manhole|gaddha|hadsa)/i.test(s);
-  if (!isElectrical && !isGeneral) return null;
-  return {
-    is_hazard: true,
-    is_electrical: isElectrical,
-    message: isElectrical
-      ? 'Stay away. Call 112 (Emergency) or 1912 (Power Faults) immediately.'
-      : 'Stay clear of the hazard. Call 112 (Emergency) immediately.',
-    helplines: isElectrical ? ['112', '1912'] : ['112']
-  };
+const ZK_EPOCH_SECRET = process.env.ZK_EPOCH_SECRET || crypto.randomBytes(32).toString('hex');
+
+function parseOptionalCoord(raw) {
+  if (raw === undefined || raw === null) return { provided: false, value: null };
+  if (typeof raw === 'string' && raw.trim() === '') return { provided: false, value: null };
+  if (typeof raw === 'boolean' || Array.isArray(raw) || typeof raw === 'object') return { provided: true, value: NaN };
+  return { provided: true, value: Number(raw) };
+}
+
+function isPlainObject(v) {
+  return Boolean(v && typeof v === 'object' && !Array.isArray(v));
+}
+
+function asTrimmedString(v, fallback = '') {
+  return typeof v === 'string' ? v.trim() : fallback;
 }
 
 function createTeammateBRouter({ routingRules, departmentById, classifyByKeywords, callReplyModel = null }) {
@@ -117,10 +121,12 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   }
 
   function handleRouteError(res, err, label) {
-    if (!err.statusCode || err.statusCode >= 500) {
+    const status = err.statusCode || 500;
+    if (status >= 500) {
       console.error(`[${label}]`, err);
+      return res.status(status).json({ error: 'Internal server error.' });
     }
-    return res.status(err.statusCode || 500).json({ error: err.message || 'Server error.' });
+    return res.status(status).json({ error: err.message || 'Request failed.' });
   }
 
   // -------------------------------------------------------------------------
@@ -129,10 +135,9 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   router.get('/auth/config', (_req, res) => {
     res.json({
       supabase_configured: isSupabaseConfigured(),
-      google_oauth_available: Boolean(
-        (isSupabaseConfigured() && process.env.SUPABASE_URL) || process.env.GOOGLE_CLIENT_ID
-      ),
-      storage_mode: isSupabaseConfigured() ? 'supabase' : 'local_json_store',
+      google_oauth_available: isSupabaseConfigured(),
+      storage_mode: 'local_json_store',
+      auth_mode: isSupabaseConfigured() ? 'local_and_supabase_auth' : 'local_auth',
       phone_otp_available: false,
       rule_version: ruleVersion
     });
@@ -140,9 +145,10 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
 
   router.post('/auth/register', authLimiter, (req, res) => {
     try {
-      const { email, password, name } = req.body || {};
+      if (!isPlainObject(req.body)) return res.status(400).json({ error: 'Invalid JSON body.' });
+      const { email, password, name } = req.body;
       const { user, token } = registerLocalUser({ email, password, name });
-      setSessionCookie(res, token);
+      setSessionCookie(res, token, req);
       return res.status(201).json({ ok: true, user, token });
     } catch (err) {
       return handleRouteError(res, err, 'POST /api/auth/register');
@@ -151,18 +157,19 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
 
   router.post('/auth/login', authLimiter, (req, res) => {
     try {
-      const { email, password } = req.body || {};
+      if (!isPlainObject(req.body)) return res.status(400).json({ error: 'Invalid JSON body.' });
+      const { email, password } = req.body;
       const { user, token } = loginLocalUser({ email, password });
-      setSessionCookie(res, token);
+      setSessionCookie(res, token, req);
       return res.json({ ok: true, user, token });
     } catch (err) {
       return handleRouteError(res, err, 'POST /api/auth/login');
     }
   });
 
-  router.post('/auth/logout', (req, res) => {
+  router.post('/auth/logout', authLimiter, (req, res) => {
     logoutSession(req);
-    clearSessionCookie(res);
+    clearSessionCookie(res, req);
     return res.json({ ok: true });
   });
 
@@ -170,15 +177,26 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     return res.json({ ok: true, user: sanitizeProfile(req.user) });
   });
 
-  router.get('/auth/google', (req, res) => {
-    const redirectTo = String(req.query.redirect_to || `${req.protocol}://${req.get('host')}/`).slice(0, 300);
-    if (isSupabaseConfigured()) {
-      const base = process.env.SUPABASE_URL.replace(/\/$/, '');
-      return res.redirect(302, `${base}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`);
+  router.get('/auth/google', authLimiter, (req, res) => {
+    if (!isSupabaseConfigured()) {
+      return res.status(501).json({
+        error: 'Google login requires SUPABASE_URL + SUPABASE_ANON_KEY + SUPABASE_SERVICE_ROLE_KEY (with Google provider enabled in Supabase Auth).'
+      });
     }
-    return res.status(501).json({
-      error: 'Google login requires SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY (with Google provider enabled in Supabase Auth).'
-    });
+    const configuredBase = (process.env.APP_BASE_URL || '').replace(/\/$/, '');
+    const fallbackOrigin = configuredBase || `${req.protocol}://${req.get('host')}`;
+    const raw = typeof req.query.redirect_to === 'string' ? req.query.redirect_to.trim().slice(0, 300) : '';
+    let redirectTo = `${fallbackOrigin}/`;
+    if (raw.startsWith('/') && !raw.startsWith('//')) redirectTo = `${fallbackOrigin}${raw}`;
+    else if (raw) {
+      const allowed = String(process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+      try {
+        const parsed = new URL(raw);
+        if (parsed.origin === fallbackOrigin || allowed.includes(parsed.origin)) redirectTo = parsed.toString();
+      } catch {}
+    }
+    const base = process.env.SUPABASE_URL.replace(/\/$/, '');
+    return res.redirect(302, `${base}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`);
   });
 
   // Admin-only role & ops endpoints
@@ -187,7 +205,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     return res.json({ ok: true, users: store.profiles.map(sanitizeProfile) });
   });
 
-  router.post('/admin/users/:id/role', requireRole('admin'), (req, res) => {
+  router.post('/admin/users/:id/role', writeLimiter, requireRole('admin'), (req, res) => {
     try {
       return res.json({ ok: true, user: updateUserRole(req.params.id, req.body?.role) });
     } catch (err) {
@@ -195,14 +213,24 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     }
   });
 
-  router.post('/admin/run-escalation-sweep', requireRole('admin'), (req, res) => {
+  router.post('/admin/run-escalation-sweep', writeLimiter, requireRole('admin'), (req, res) => {
     const forceRecover = Boolean(req.body?.force_recover);
     return res.json({ ok: true, ...runEscalationSweep(clock.nowDate(), { forceRecover }) });
   });
 
   router.get('/admin/pending-voice', requireRole('admin', 'officer'), (_req, res) => {
     const store = loadStore();
-    return res.json({ ok: true, count: (store.pending_voice_notes || []).length, items: store.pending_voice_notes || [] });
+    const items = (store.pending_voice_notes || []).map((v) => ({
+      id: v.id,
+      mime_type: v.mime_type,
+      size_bytes: v.size_bytes,
+      status: v.status,
+      language_code: v.language_code,
+      case_id: v.case_id,
+      outage_reason: v.outage_reason,
+      created_at: v.created_at
+    }));
+    return res.json({ ok: true, count: items.length, items });
   });
 
   router.get('/email/outbox', requireRole('admin'), (_req, res) => {
@@ -210,7 +238,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   });
 
   // -------------------------------------------------------------------------
-  // Public Tamper-Evident Audit Endpoints (hash chain + daily fingerprint)
+  // Public Tamper-Evident Audit Endpoints (GET is strictly read-only!)
   // -------------------------------------------------------------------------
   router.get('/audit/verify', (_req, res) => {
     const store = loadStore();
@@ -220,35 +248,53 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
 
   router.get('/audit/fingerprint', (_req, res) => {
     const store = loadStore();
-    const latest = publishDailyFingerprint(store);
+    const verification = verifyEventChain(store);
+    const latest = store.case_events.length ? store.case_events[store.case_events.length - 1] : null;
     return res.json({
-      ok: latest.chain_ok,
-      today: latest,
+      ok: verification.ok,
+      today: {
+        day: clock.nowIso().slice(0, 10),
+        latest_event_id: latest ? latest.id : 0,
+        chain_head_hash: latest ? latest.event_hash : 'GENESIS',
+        event_count: store.case_events.length,
+        chain_ok: verification.ok
+      },
       published_history: readDailyFingerprints().slice(-30)
     });
   });
 
+  router.post('/audit/fingerprint', requireRole('admin'), (_req, res) => {
+    const store = loadStore();
+    const latest = publishDailyFingerprint(store);
+    return res.json({ ok: Boolean(latest.chain_ok && !latest.tamper_alert), today: latest });
+  });
+
   // -------------------------------------------------------------------------
-  // Time Machine Clock & 7-day Simulated Department Playback
+  // Time Machine Clock (ADMIN-ONLY global virtual clock, bounded +/- 10 yrs!)
   // -------------------------------------------------------------------------
   router.get('/timemachine/clock', (_req, res) => {
     return res.json({ ok: true, clock: clock.getState() });
   });
 
-  router.post('/timemachine/advance', requireAuth, (req, res) => {
-    const hours = Number(req.body?.hours || 0);
-    const ms = Number.isFinite(hours) ? hours * 3600 * 1000 : Number(req.body?.ms || 0);
-    const state = clock.advanceMs(ms);
-    const sweep = runEscalationSweep(clock.nowDate());
-    return res.json({ ok: true, clock: state, sweep });
+  router.post('/timemachine/advance', writeLimiter, requireRole('admin'), (req, res) => {
+    try {
+      const hasHours = req.body?.hours !== undefined && req.body?.hours !== null && req.body?.hours !== '';
+      const hasMs = req.body?.ms !== undefined && req.body?.ms !== null && req.body?.ms !== '';
+      const ms = hasHours ? Number(req.body.hours) * 3600 * 1000 : hasMs ? Number(req.body.ms) : 0;
+      const state = clock.advanceMs(ms);
+      const sweep = runEscalationSweep(clock.nowDate());
+      return res.json({ ok: true, clock: state, sweep });
+    } catch (err) {
+      return handleRouteError(res, err, 'POST /api/timemachine/advance');
+    }
   });
 
-  router.post('/timemachine/reset', requireAuth, (_req, res) => {
+  router.post('/timemachine/reset', writeLimiter, requireRole('admin'), (_req, res) => {
     return res.json({ ok: true, clock: clock.reset() });
   });
 
-  // Simulates a full 7-day lifecycle (delays | transfers | lies_fixed) for one case
-  router.post('/timemachine/step', requireAuth, (req, res) => {
+  // Simulates a full 7-day lifecycle (delays | transfers | lies_fixed) for one case (admin only since it shifts global clock)
+  router.post('/timemachine/step', writeLimiter, requireRole('admin'), (req, res) => {
     try {
       const caseId = String(req.body?.case_id || '').trim();
       const behavior = ['delays', 'transfers', 'lies_fixed'].includes(req.body?.behavior)
@@ -326,7 +372,11 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       const attachToCaseId = req.body?.case_id ? String(req.body.case_id).trim() : null;
       const lat = req.body?.lat !== undefined && req.body?.lat !== '' ? Number(req.body.lat) : null;
       const lng = req.body?.lng !== undefined && req.body?.lng !== '' ? Number(req.body.lng) : null;
-      const dueAtOverride = req.body?.due_at ? new Date(req.body.due_at) : null;
+      const dueAtOverride = (() => {
+        if (!req.body?.due_at) return null;
+        if (req.user.role !== 'admin' && process.env.ALLOW_TEST_DUE_AT !== '1') return null;
+        return typeof req.body.due_at === 'string' ? new Date(req.body.due_at) : null;
+      })();
 
       if (!hasAudio && (!descriptionRaw || descriptionRaw.length < 5)) {
         return res.status(400).json({ error: 'Provide a voice note or description of at least 5 characters.' });
@@ -390,11 +440,21 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
           if (!isUserCaseParty(store, req.user, existing)) {
             const e = new Error('Cannot attach a report to another user’s private case.'); e.statusCode = 403; throw e;
           }
+          if (existing.status === 'verified_fixed') {
+            const e = new Error('Cannot attach a report to a closed verified_fixed case.'); e.statusCode = 409; throw e;
+          }
           caseRow = existing;
           attachedToExisting = true;
         } else if (mergeNearby && lat !== null && lng !== null) {
-          // Race-proof merge: matches exact category + department + 250m radius!
-          const nearby = findNearbyOpenCase(store, { lat, lng, department: dept.id, category, radiusMeters: 250 });
+          // Race-proof merge scoped STRICTLY to caller's own/reported cases (prevents cross-user private leak!)
+          const nearby = findNearbyOpenCase(store, {
+            lat,
+            lng,
+            department: dept.id,
+            category,
+            radiusMeters: 250,
+            filterFn: (c) => c.owner_id === req.user.id || store.reports.some((r) => r.case_id === c.id && r.user_id === req.user.id)
+          });
           if (nearby) {
             caseRow = nearby.caseRow;
             attachedToExisting = true;
@@ -511,12 +571,21 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       return res.status(201).json({
         ok: true,
         attached_to_existing: result.attachedToExisting,
-        routing_source: 'keyword_fallback',
-        ai_outage_saved: Boolean(result.pendingVoice),
-        pending_voice: result.pendingVoice,
+        routing_source: result.caseView.code_decision?.routing_source || 'keyword_fallback',
+        ai_outage_saved: Boolean(result.pendingVoice && !process.env.SARVAM_API_KEY),
+        voice_note_saved: Boolean(result.pendingVoice),
+        pending_voice: result.pendingVoice ? {
+          id: result.pendingVoice.id,
+          mime_type: result.pendingVoice.mime_type,
+          size_bytes: result.pendingVoice.size_bytes,
+          status: result.pendingVoice.status
+        } : null,
         safety_alert: hazard,
         case: result.caseView,
-        report: { ...result.report, photo_url: result.photoRecord ? `/api/evidence/${result.photoRecord.id}` : null },
+        report: (() => {
+          const { photo_path: _omit, ...safe } = result.report;
+          return { ...safe, photo_url: result.photoRecord ? `/api/evidence/${result.photoRecord.id}` : null };
+        })(),
         photo: result.photoRecord
           ? {
               id: result.photoRecord.id,
@@ -655,10 +724,16 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     }
   });
 
-  // Injection-resistant reply preview (never mutates case!)
-  router.post('/cases/:id/replies/analyze', requireAuth, async (req, res) => {
+  // Injection-resistant reply preview (authorized, rate-limited, never mutates case!)
+  router.post('/cases/:id/replies/analyze', writeLimiter, requireAuth, async (req, res) => {
     try {
-      const message = String(req.body?.message || '').trim();
+      const store = loadStore();
+      const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+      if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
+      if (!isUserCaseParty(store, req.user, caseRow)) {
+        return res.status(403).json({ error: 'Forbidden.' });
+      }
+      const message = asTrimmedString(req.body?.message).slice(0, 4000);
       if (!message) return res.status(400).json({ error: 'Reply message is required.' });
       const analysis = await analyzeDepartmentReply(message, { callModelFn: callReplyModel });
       return res.json({ ok: true, analysis });
@@ -707,7 +782,10 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         : null;
 
       // Prompt injections & 'unclear' replies NEVER change case status or close the case!
-      if (!analysis.injection_detected && targetStatus && caseRow.status !== targetStatus) {
+      // Also never let an 'acknowledged' reply downgrade escalated/reopened cases.
+      const shouldTransition = !analysis.injection_detected && targetStatus && caseRow.status !== targetStatus &&
+        !(targetStatus === 'acknowledged' && (caseRow.status === 'escalated' || caseRow.status === 'reopened'));
+      if (shouldTransition) {
         transitionCaseStatus(store, {
           caseRow,
           toStatus: targetStatus,
@@ -833,38 +911,47 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         eventType: 'manual_escalation',
         details: { reason: String(req.body?.reason || 'Citizen escalated case').slice(0, 300) }
       });
+      saveStore(store);
       const emailRecord = queueTestEmail({
         caseId: caseRow.id,
         idempotencyKey: `manual-escalate:${caseRow.id}:${caseRow.due_at || 'nodue'}`,
         recipient: process.env.TEST_ESCALATION_EMAIL || 'escalations@example.com',
         subject: `[TEST] Escalation: ${caseRow.ticket_code} (${caseRow.department})`,
-        body: `Case ${caseRow.ticket_code} escalated manually by ${req.user.email}.`
+        body: `Case ${caseRow.ticket_code} escalated manually.`
       });
-      saveStore(store);
-      return res.json({ ok: true, event, email_notice: emailRecord, case: sanitizeCaseForResponse(store, caseRow) });
+      return res.json({ ok: true, event, email_status: emailRecord.status, case: sanitizeCaseForResponse(store, caseRow) });
     } catch (err) {
       return handleRouteError(res, err, 'POST /api/cases/:id/escalate');
     }
   });
 
-  // Agreed API #5: GET /api/hazards (public-safe, zero PII)
+  // Agreed API #5: GET /api/hazards (coarse area_key only — no location_label oracle!)
   router.get('/hazards', (req, res) => {
     const store = loadStore();
-    const area = String(req.query.area || '').trim().toLowerCase();
-    const lat = req.query.lat !== undefined && req.query.lat !== '' ? Number(req.query.lat) : null;
-    const lng = req.query.lng !== undefined && req.query.lng !== '' ? Number(req.query.lng) : null;
-    const radiusKm = Math.max(0.5, Math.min(50, Number(req.query.radius_km) || 5));
+    const area = typeof req.query.area === 'string' ? req.query.area.trim().toLowerCase() : '';
+    const latParsed = parseOptionalCoord(req.query.lat);
+    const lngParsed = parseOptionalCoord(req.query.lng);
+    if (latParsed.provided !== lngParsed.provided) {
+      return res.status(400).json({ error: 'Provide both lat and lng query parameters together.' });
+    }
+    if (latParsed.provided && (!Number.isFinite(latParsed.value) || latParsed.value < -90 || latParsed.value > 90 ||
+        !Number.isFinite(lngParsed.value) || lngParsed.value < -180 || lngParsed.value > 180)) {
+      return res.status(400).json({ error: 'Invalid lat/lng query parameters.' });
+    }
+    const radiusRaw = req.query.radius_km !== undefined ? Number(req.query.radius_km) : 5;
+    const radiusKm = Number.isFinite(radiusRaw) && radiusRaw > 0 ? Math.max(0.5, Math.min(50, radiusRaw)) : 5;
 
     const hazards = store.cases
       .filter((c) => c.is_hazard && c.status !== 'verified_fixed')
-      .filter((c) => !area || String(c.area_key || '').includes(area) || String(c.location_label || '').toLowerCase().includes(area))
+      .filter((c) => !area || deriveCoarseAreaKey(c.area_key).includes(area))
       .filter((c) => {
-        if (lat !== null && lng !== null && Number.isFinite(lat) && Number.isFinite(lng)) {
+        if (latParsed.provided) {
           if (!Number.isFinite(c.lat) || !Number.isFinite(c.lng)) return false;
-          return haversineMeters({ lat, lng }, { lat: c.lat, lng: c.lng }) <= radiusKm * 1000;
+          return haversineMeters({ lat: latParsed.value, lng: lngParsed.value }, { lat: c.lat, lng: c.lng }) <= radiusKm * 1000;
         }
         return true;
       })
+      .slice(0, 100)
       .map(sanitizeCaseForPublicHazard);
 
     return res.json({
@@ -935,10 +1022,14 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       const scaleFactor = Number(req.body?.scale_factor) > 0 ? Number(req.body.scale_factor) : 1.0;
 
       let meshPoints = null;
-      if (req.body?.mesh_points) {
-        meshPoints = typeof req.body.mesh_points === 'string'
-          ? JSON.parse(req.body.mesh_points)
-          : req.body.mesh_points;
+      if (req.body?.mesh_points !== undefined && req.body?.mesh_points !== null && req.body?.mesh_points !== '') {
+        try {
+          meshPoints = typeof req.body.mesh_points === 'string'
+            ? JSON.parse(req.body.mesh_points)
+            : req.body.mesh_points;
+        } catch {
+          return res.status(400).json({ error: 'mesh_points must be valid JSON array of [x,y,z] points.' });
+        }
       }
 
       const savedVideo = req.file ? saveScanVideo(req.file) : null;
@@ -948,8 +1039,9 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
 
       const metrics = Array.isArray(meshPoints) ? analyzePointCloud(meshPoints, { kind, scaleFactor }) : null;
       const colmapReady = hasColmap();
+      const clientSuppliedMesh = Array.isArray(meshPoints);
       const engine = metrics
-        ? (String(req.body?.engine || '').toLowerCase() === 'colmap_gpu' && colmapReady ? 'colmap_gpu' : 'pointcloud_analyzer')
+        ? (String(req.body?.engine || '').toLowerCase() === 'colmap_gpu' && colmapReady ? 'colmap_gpu' : 'pointcloud_analyzer_unverified_mesh')
         : (colmapReady ? 'colmap_gpu_ready' : 'queued_gpu_worker');
       const status = metrics ? 'completed' : 'queued_gpu_worker';
 
@@ -963,6 +1055,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         reference_label: refObj.label,
         reference_width_mm: refObj.width_mm,
         scale_factor: scaleFactor,
+        client_supplied_mesh: clientSuppliedMesh,
         video: savedVideo,
         status,
         engine,
@@ -1045,8 +1138,8 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     }
   });
 
-  // 2) Ghost Camera (overlay reference + OpenCV ORB/RANSAC spot matcher with JS fallback)
-  router.post('/cases/:id/ghost-match', requireAuth, writeLimiter, parseOptionalMedia, (req, res) => {
+  // 2) Ghost Camera (overlay reference + OpenCV ORB/RANSAC spot matcher; honest unavailability when missing)
+  router.post('/cases/:id/ghost-match', writeLimiter, requireAuth, parseOptionalMedia, async (req, res) => {
     try {
       const store = loadStore();
       const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
@@ -1070,7 +1163,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
 
       // Strip EXIF first so re-uploading the same JPEG with altered metadata still catches exact reuse
       const sanitized = validateAndSanitizePhoto(req.file);
-      const match = verifySameSpot(origBytes, sanitized.buffer);
+      const match = await verifySameSpot(origBytes, sanitized.buffer);
 
       appendCaseEvent(store, {
         caseId: caseRow.id,
@@ -1258,7 +1351,10 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     });
   });
 
-  router.post('/iot/drains/check-heartbeat', (_req, res) => {
+  router.post('/iot/drains/check-heartbeat', writeLimiter, (req, res) => {
+    if (!verifyDeviceToken(req.headers['x-device-token'])) {
+      return res.status(401).json({ error: 'Invalid or missing x-device-token.' });
+    }
     const store = loadStore();
     const silent = checkSilentSensors(store, clock.nowDate().getTime(), DEFAULT_SILENT_TIMEOUT_MS);
     saveStore(store);
@@ -1270,19 +1366,37 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     });
   });
 
-  // 4) Anonymous "Me too" (Semaphore-compatible zero-knowledge proof; NO login, NO IP logging!)
-  router.post('/zk/register-commitment', requireAuth, writeLimiter, (req, res) => {
-    const commitment = String(req.body?.identity_commitment || '').trim();
+  // 4) Anonymous "Me too" (Semaphore-compatible ZK; 1 commitment/user epoch; public hazard cases only; NO IP logging!)
+  router.post('/zk/register-commitment', writeLimiter, requireAuth, (req, res) => {
+    const commitment = typeof req.body?.identity_commitment === 'string' ? req.body.identity_commitment.trim() : '';
     if (!commitment || commitment.length < 16 || commitment.length > 256) {
       return res.status(400).json({ error: 'Valid identity_commitment (16-256 chars) is required.' });
     }
     const store = loadStore();
     if (!Array.isArray(store.zk_commitments)) store.zk_commitments = [];
-    // PRIVACY: store ONLY the cryptographic commitment — NEVER pair with req.user.id!
+    if (!Array.isArray(store.zk_root_history)) store.zk_root_history = [];
+    if (!Array.isArray(store.zk_epoch_members)) store.zk_epoch_members = [];
+
+    // Sybil prevention: 1 commitment per authenticated user per epoch (keyed hash only, unlinked to commitment!)
+    const memberToken = sha256Hex(`${ZK_EPOCH_SECRET}:epoch1:${req.user.id}`);
+    if (store.zk_epoch_members.includes(memberToken)) {
+      return res.status(409).json({ error: 'This verified resident account already registered an anonymous commitment.' });
+    }
+
+    const prevRoot = computeGroupMerkleRoot(store.zk_commitments);
+    if (!store.zk_root_history.includes(prevRoot)) {
+      store.zk_root_history.push(prevRoot);
+      if (store.zk_root_history.length > 10) store.zk_root_history = store.zk_root_history.slice(-10);
+    }
+
+    store.zk_epoch_members.push(memberToken);
     if (!store.zk_commitments.includes(commitment)) {
       store.zk_commitments.push(commitment);
-      saveStore(store);
+      // Sort lexically so insertion order NEVER correlates with registration timestamp/user!
+      store.zk_commitments.sort();
     }
+    saveStore(store);
+
     return res.status(201).json({
       ok: true,
       semaphore_zk_installed: hasSemaphore(),
@@ -1307,7 +1421,9 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   router.get('/cases/:id/metoo', (req, res) => {
     const store = loadStore();
     const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
-    if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
+    if (!caseRow || !caseRow.is_hazard || caseRow.status === 'verified_fixed') {
+      return res.status(404).json({ error: 'Public open hazard case not found.' });
+    }
     const count = (store.metoo_nullifiers || []).filter((n) => n.case_id === caseRow.id).length;
     return res.json({
       ok: true,
@@ -1330,7 +1446,9 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     try {
       const store = loadStore();
       const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
-      if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
+      if (!caseRow || !caseRow.is_hazard || caseRow.status === 'verified_fixed') {
+        return res.status(404).json({ error: 'Public open hazard case not found.' });
+      }
 
       const verified = await verifyAnonymousSupportProof({
         store,
@@ -1339,7 +1457,6 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       });
 
       if (!Array.isArray(store.metoo_nullifiers)) store.metoo_nullifiers = [];
-      // Store ONLY minimal zero-PII record (no user_id, no IP, no User-Agent!)
       store.metoo_nullifiers.push({
         case_id: caseRow.id,
         nullifier_hash: verified.nullifier_hash,
@@ -1372,11 +1489,13 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     const visibleOpen = store.cases.filter(
       (c) => c.status !== 'verified_fixed' && isUserCaseParty(store, req.user, c)
     );
-    const depotIn = req.body?.depot || {};
+    const depotIn = isPlainObject(req.body?.depot) ? req.body.depot : {};
+    const latParsed = parseOptionalCoord(depotIn.lat);
+    const lngParsed = parseOptionalCoord(depotIn.lng);
     const depot = {
-      lat: Number.isFinite(Number(depotIn.lat)) ? Number(depotIn.lat) : 22.5726,
-      lng: Number.isFinite(Number(depotIn.lng)) ? Number(depotIn.lng) : 88.3639,
-      label: String(depotIn.label || 'City Depot').slice(0, 80)
+      lat: latParsed.provided && Number.isFinite(latParsed.value) && latParsed.value >= -90 && latParsed.value <= 90 ? latParsed.value : 22.5726,
+      lng: lngParsed.provided && Number.isFinite(lngParsed.value) && lngParsed.value >= -180 && lngParsed.value <= 180 ? lngParsed.value : 88.3639,
+      label: asTrimmedString(depotIn.label, 'City Depot').slice(0, 80)
     };
     const route = optimizeCrewRoute(visibleOpen, depot);
     return res.json({

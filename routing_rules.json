@@ -88,7 +88,7 @@
         "कचरा", "कूड़ा", "गंदगी", "नाली", "सीवर", "पानी", "लीक", "स्ट्रीट लाइट",
         "ময়লা", "আবর্জনা", "ড্রেন", "নর্দমা", "জল", "পাইপ", "রাস্তার আলো",
         "குப்பை", "சாக்கடை", "தண்ணீர்", "கழிவு", "చెత్త", "కాలువ", "నీరు",
-        "ಕಸ", "ಚರಂಡಿ", "ನೀರು", "മാലിന്യം", "ഓട", "വെള്ളം", "कचरा", "गटार", "पाणी",
+        "ಕಸ", "ಚರಂಡಿ", "ನೀರು", "മാലിന്യം", "ഓട", "വെള്ളം", "गटार", "पाणी",
         "કચરો", "ગટર", "પાણી", "ਕੂੜਾ", "ਨਾਲੀ", "ਪਾਣੀ", "ଆବର୍ଜନା", "ଡ୍ରେନ୍", "ପାଣି", "کچرا", "نالی"
       ]
     },
@@ -144,7 +144,7 @@
         "power", "electricity", "electric", "outage", "blackout", "power cut", "powercut",
         "no power", "no electricity", "bijli", "bijlee", "light chali", "current",
         "transformer", "spark", "sparking", "fire", "smoke", "live wire", "hanging wire",
-        "wire", "wires", "cable", "overhead cable", "pole", "electric pole", "taar", "tar",
+        "wire", "wires", "cable", "overhead cable", "pole", "electric pole", "taar", "bijli tar",
         "shock", "electrocution", "short circuit", "voltage", "fluctuation", "surge",
         "substation", "feeder", "phase", "meter", "discom", "wbsedcl", "cesc", "bescom",
         "bses", "tpddl", "msedcl", "tangedco", "uppcl", "tata power", "kseb", "pspcl",
@@ -207,7 +207,7 @@
         "pothole", "potholes", "crater", "gaddha", "gadda", "road", "roads", "sadak",
         "rasta", "broken road", "damaged road", "highway", "expressway", "nhai", "nh",
         "bridge", "flyover", "overpass", "underpass", "culvert", "divider", "median",
-        "guardrail", "railing", "footpath", "pavement", "asphalt", "tarmac", "tar",
+        "guardrail", "railing", "footpath", "pavement", "asphalt", "tarmac", "road tar", "coal tar",
         "concrete", "sinkhole", "cave in", "cave-in", "collapse", "crack", "pwd",
         "construction", "uneven", "bumpy", "manhole cover missing", "speed breaker",
         "road damage", "skid", "bike slip", "গর্ত", "ভাঙা রাস্তা", "রাস্তা", "মহাসড়ক",
@@ -276,7 +276,7 @@
         "ambulance", "ট্রাফিক", "সিগন্যাল", "পার্কিং", "জ্যাম", "রাস্তা বন্ধ",
         "থানা", "পুলিশ", "ट्रैफिक", "सिग्नल", "लाल बत्ती", "पार्किंग", "जाम", "गलत दिशा",
         "पुलिस", "चौक", "போக்குவரத்து", "சிக்னல்", "ట్రాఫిక్", "సిగ్నల్", "ಸಂಚಾರ", "ಸಿಗ್ನಲ್",
-        "ട്രാഫിക്", "സിഗ്നൽ", "वाहतूक", "सिग्नल", "ટ્રાફિક", "સિગ્નલ",
+        "ട്രാഫിക്", "സിഗ്നൽ", "वाहतूक", "ટ્રાફિક", "સિગ્નલ",
         "ਟ੍ਰੈਫਿਕ", "ਸਿਗਨਲ", "ଟ୍ରାଫିକ୍", "ସିଗନାଲ", "ٹریفک", "سگنل"
       ]
     }

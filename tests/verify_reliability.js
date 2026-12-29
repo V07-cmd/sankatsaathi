@@ -31,6 +31,7 @@ function startServer(extraEnv = {}) {
       OUTBOX_PATH,
       FINGERPRINTS_PATH: FP_PATH,
       SARVAM_API_KEY: '', // AI OUTAGE MODE (no API key!)
+      ALLOW_TEST_DUE_AT: '1',
       BOOTSTRAP_ADMIN_EMAIL: 'admin@example.com',
       BOOTSTRAP_ADMIN_PASSWORD: 'AdminProofPassword!9',
       TEST_EMAIL_ALLOWLIST: 'escalations@example.com',
@@ -159,15 +160,17 @@ async function reqJson(urlPath, { method = 'GET', token = null, body = null } = 
     console.log('PROOF 6 OK: Survived AI outage (keyword routing, 112/1912 alert, voice saved)!');
 
     // -----------------------------------------------------------------------
-    // PROOF 3: Time machine (virtual clock + fake dept lies -> reopened -> escalated)
+    // PROOF 3: Time machine (admin-only virtual clock + fake dept lies -> reopened -> escalated)
     // -----------------------------------------------------------------------
-    const tm0 = await reqJson('/api/timemachine/step', { method: 'POST', token: citizenToken, body: { case_id: potholeCaseId, behavior: 'lies_fixed', day: 1 } });
+    const tmBlocked = await reqJson('/api/timemachine/step', { method: 'POST', token: citizenToken, body: { case_id: potholeCaseId, behavior: 'lies_fixed', day: 1 } });
+    assert.strictEqual(tmBlocked.status, 403, 'Citizen must not mutate global Time Machine clock');
+    const tm0 = await reqJson('/api/timemachine/step', { method: 'POST', token: adminToken, body: { case_id: potholeCaseId, behavior: 'lies_fixed', day: 1 } });
     assert.strictEqual(tm0.json.case.status, 'filed');
-    const tm3 = await reqJson('/api/timemachine/step', { method: 'POST', token: citizenToken, body: { case_id: potholeCaseId, behavior: 'lies_fixed', day: 3 } });
+    const tm3 = await reqJson('/api/timemachine/step', { method: 'POST', token: adminToken, body: { case_id: potholeCaseId, behavior: 'lies_fixed', day: 3 } });
     assert.strictEqual(tm3.json.case.status, 'claimed_fixed');
-    const tm4 = await reqJson('/api/timemachine/step', { method: 'POST', token: citizenToken, body: { case_id: potholeCaseId, behavior: 'lies_fixed', day: 4 } });
+    const tm4 = await reqJson('/api/timemachine/step', { method: 'POST', token: adminToken, body: { case_id: potholeCaseId, behavior: 'lies_fixed', day: 4 } });
     assert.strictEqual(tm4.json.case.status, 'reopened');
-    await reqJson('/api/timemachine/reset', { method: 'POST', token: citizenToken });
+    await reqJson('/api/timemachine/reset', { method: 'POST', token: adminToken });
     console.log('PROOF 3 OK: Time machine simulated filed -> claimed_fixed -> reopened!');
 
     // -----------------------------------------------------------------------
@@ -202,6 +205,8 @@ async function reqJson(urlPath, { method = 'GET', token = null, body = null } = 
       }
     });
     const overdueCaseId = overdue.json.case.id;
+    // Drafted cases never auto-escalate; transition to 'filed' first
+    await reqJson(`/api/cases/${overdueCaseId}/transition`, { method: 'POST', token: citizenToken, body: { to_status: 'filed' } });
 
     // Simulate a crash right AFTER claiming the durable job in-flight!
     process.env.STORE_PATH = STORE_PATH;

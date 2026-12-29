@@ -32,8 +32,10 @@ def main():
 
     src_pts = np.float32([kp1[m.queryIdx].pt for m in good]).reshape(-1, 1, 2)
     dst_pts = np.float32([kp2[m.trainIdx].pt for m in good]).reshape(-1, 1, 2)
-    _, mask = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, 5.0)
+    H, mask = cv2.findHomography(src_pts, dst_pts, cv2.RANSAC, 5.0)
     inliers = int(mask.ravel().sum()) if mask is not None else 0
+    # Sanity-check homography determinant to reject degenerate/collinear collapses
+    det_ok = H is not None and 0.05 < abs(float(np.linalg.det(H[:2, :2]))) < 20.0
     score = round(inliers / max(len(good), 1), 3)
     print(json.dumps({
         "ok": True,
@@ -41,7 +43,8 @@ def main():
         "good_matches": len(good),
         "inliers": inliers,
         "score": score,
-        "same_spot": inliers >= 18 and score >= 0.35
+        "homography_valid": bool(det_ok),
+        "same_spot": bool(det_ok and inliers >= 18 and score >= 0.35)
     }))
 
 if __name__ == "__main__":

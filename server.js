@@ -8,15 +8,20 @@ const express = require('express');
 const cors = require('cors');
 const multer = require('multer');
 const { geocodePlace, fetchNearbyAuthorityOffices, fetchRealNicDirectory } = require('./lib/geo_lookup');
-const { bootstrapAdminIfConfigured } = require('./lib/auth');
+const { bootstrapAdminIfConfigured, requireRole } = require('./lib/auth');
 const { createRateLimiter } = require('./lib/rate_limit');
 const { startEscalationScheduler } = require('./lib/scheduler');
-const { isSupabaseConfigured, loadStore, saveStore } = require('./lib/db');
+const { isSupabaseConfigured, loadStore, saveStore, generateTicketCode } = require('./lib/db');
 const { savePendingVoiceNote } = require('./lib/outage_queue');
-const { createTeammateBRouter, detectHazard } = require('./routes/teammate_b');
+const { detectHazard } = require('./lib/hazard');
+const { createTeammateBRouter } = require('./routes/teammate_b');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+if (process.env.TRUST_PROXY) {
+  const tp = /^\d+$/.test(process.env.TRUST_PROXY) ? Number(process.env.TRUST_PROXY) : process.env.TRUST_PROXY;
+  app.set('trust proxy', tp);
+}
 
 // ---------------------------------------------------------------------------
 // Configuration & Routing Matrix (Verified live Sarvam AI models)
@@ -69,13 +74,34 @@ app.use((_req, res, next) => {
   res.set('Permissions-Policy', 'geolocation=(self), microphone=(self), camera=(self)');
   next();
 });
-app.use(cors());
+const allowedCorsOrigins = new Set(
+  String(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+);
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || allowedCorsOrigins.has(origin)) return cb(null, true);
+    return cb(null, false);
+  },
+  credentials: true
+}));
 app.use(express.json({ limit: '4mb' }));
 app.use(express.urlencoded({ extended: true, limit: '4mb' }));
 const apiLimiter = createRateLimiter({ windowMs: 60 * 1000, max: Number(process.env.API_RATE_LIMIT_MAX) || 180, name: 'api' });
-// Never bucket or log client IPs for anonymous "Me too" zero-knowledge votes!
+const aiLimiter = createRateLimiter({ windowMs: 60 * 1000, max: Number(process.env.AI_RATE_LIMIT_MAX) || 40, name: 'ai' });
+// Non-IP global counter for anonymous "Me too" votes (zero IP address stored even in RAM!)
+let metooWindowStart = Date.now();
+let metooWindowCount = 0;
 app.use('/api', (req, res, next) => {
-  if (/^\/cases\/[^/]+\/metoo\/?$/.test(req.path)) return next();
+  if (/^\/cases\/[^/]+\/metoo\/?$/.test(req.path)) {
+    const now = Date.now();
+    if (now - metooWindowStart > 60000) { metooWindowStart = now; metooWindowCount = 0; }
+    metooWindowCount += 1;
+    if (metooWindowCount > 300) return res.status(429).json({ error: 'Too many anonymous votes this minute.' });
+    return next();
+  }
   return apiLimiter(req, res, next);
 });
 app.use(express.static(path.join(__dirname, 'public')));
@@ -833,7 +859,7 @@ app.get('/api/tts/cache-stats', (req, res) => {
   });
 });
 
-app.delete('/api/tts/cache', async (req, res) => {
+app.delete('/api/tts/cache', requireRole('admin'), async (req, res) => {
   ttsCache.clear();
   ttsCacheStats.hits_memory = 0;
   ttsCacheStats.hits_disk = 0;
@@ -877,7 +903,7 @@ app.post('/api/tts/prefetch', async (req, res) => {
 });
 
 // Dedicated Bulbul TTS endpoint (powers the Motion-Graphical Voice Tutorial & replays)
-app.post('/api/tts', async (req, res) => {
+app.post('/api/tts', aiLimiter, async (req, res) => {
   try {
     ensureApiKey();
     const { text, language_code, speaker } = req.body || {};
@@ -1479,12 +1505,21 @@ app.post('/api/call/turn', upload.fields([{ name: 'audio', maxCount: 1 }, { name
 
 // Dedicated Level-3 Aparichit awakening monologue (cached real cloned voice!)
 const APARICHIT_AWAKEN_LINE = 'ऐ कुत्ते, तुझे समझ नहीं आता क्या? मैं अपरिचित हूँ! अब हर लापरवाही का हिसाब होगा।';
-app.post('/api/aparichit/awaken', async (req, res) => {
+app.post('/api/aparichit/awaken', aiLimiter, async (req, res) => {
   try {
     ensureApiKey();
     const tts = await callSarvamTTS(APARICHIT_AWAKEN_LINE, 'hi-IN', 'aditya', { aparichitLevel: 3 });
+    if (!tts.audio_base64) {
+      return res.status(502).json({
+        ok: false,
+        line: APARICHIT_AWAKEN_LINE,
+        audio_base64: null,
+        tts_fallback: true,
+        error: tts.tts_error || 'Awaken voice synthesis failed.'
+      });
+    }
     return res.json({
-      ok: Boolean(tts.audio_base64),
+      ok: true,
       line: APARICHIT_AWAKEN_LINE,
       audio_base64: tts.audio_base64,
       audio_mime: tts.audio_mime || 'audio/wav',
@@ -1514,11 +1549,29 @@ app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
-// Fallback: return 404 for dotfiles / missing non-HTML assets, SPA index.html for page routes
+// Terminal JSON error handler
+app.use((err, _req, res, _next) => {
+  if (err?.type === 'entity.too.large' || err?.code === 'LIMIT_FILE_SIZE') {
+    return res.status(413).json({ error: 'Uploaded payload exceeds size limit.' });
+  }
+  if (err instanceof SyntaxError && err.status === 400) {
+    return res.status(400).json({ error: 'Invalid JSON request body.' });
+  }
+  if (err?.name === 'MulterError') {
+    return res.status(400).json({ error: err.message || 'Invalid multipart file upload.' });
+  }
+  const status = err?.statusCode || err?.status || 500;
+  if (status >= 500) console.error('[Unhandled Server Error]', err);
+  return res.status(status).json({ error: status >= 500 ? 'Internal server error.' : (err?.message || 'Request error.') });
+});
+
+// Fallback: decode path before dotfile / non-HTML asset checks so /%2eenv returns 404
 app.get('*', (req, res) => {
-  const p = req.path || '/';
+  let p = req.path || '/';
+  try { p = decodeURIComponent(p); } catch { return res.status(400).send('Bad path'); }
   if (
     /^\/(\.|lib\/|routes\/|data\/|storage\/|supabase\/|scripts\/|tests\/)/i.test(p) ||
+    /\/\.|\\\./.test(p) ||
     /\.(js|json|env|sql|sh|bat|md|log|tmp)$/i.test(p)
   ) {
     return res.status(404).send('Not found');
@@ -1532,7 +1585,7 @@ startEscalationScheduler();
 app.listen(PORT, () => {
   console.log(`\nSankatSaathi running at http://localhost:${PORT}`);
   console.log(`Sarvam API Key: ${hasApiKey() ? 'Configured' : 'Not set (Demo Mock Mode still works in UI)'}`);
-  console.log(`Database Mode: ${isSupabaseConfigured() ? 'Supabase (Postgres/PostGIS + Auth)' : 'Local JSON Store (data/store.json + private disk photos)'}`);
+  console.log(`Database Mode: Local JSON Store (data/store.json + private disk photos)${isSupabaseConfigured() ? ' | Supabase Auth enabled' : ''}`);
   console.log(`Models → STT: ${SARVAM_STT_MODEL} | LLM: ${SARVAM_LLM_MODEL} | TTS: ${SARVAM_TTS_MODEL} (${SARVAM_TTS_SPEAKER})`);
   console.log(`Languages → ${routingRules.supported_languages.length} total (${routingRules.supported_languages.filter((l) => l.bulbul_tts).length} Bulbul voice + 12 STT/draft)\n`);
 });
