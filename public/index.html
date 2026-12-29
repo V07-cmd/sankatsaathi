@@ -411,312 +411,13 @@
     body.aparichit-3 #aparichitTakeoverBar { display: flex; }
     body.aparichit-3 #aparichitEyeWatermark { opacity: 0.16; }
 
-    /* ===================================================================== */
-    /* EDITORIAL BROADSHEET — Minimalist Warm Paper Base Theme (Feather-Light) */
-    /* ===================================================================== */
-    @keyframes tabPanelReveal {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .tab-panel-reveal {
-      animation: tabPanelReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    body.theme-editorial:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) {
-      --ss-paper: #f7f5f0;
-      --ss-surface: #ffffff;
-      --ss-surface-soft: #f1eee7;
-      --ss-rule: #ded9cf;
-      --ss-rule-strong: #c2bbb0;
-      --ss-ink: #171512;
-      --ss-muted: #5e584f;
-      --ss-accent: #b83b28;
-      --ss-accent-hover: #992e1e;
-      --ss-accent-soft: #f5ebe8;
-      background-color: var(--ss-paper);
-      background-image: none;
-      color: var(--ss-ink);
-    }
-
-    /* Delicate civic hairline rule */
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tricolor-bar {
-      height: 2px;
-      background: linear-gradient(90deg, #b83b28 0%, #c87434 38%, #ebe6dc 52%, #2e6b4e 100%);
-      opacity: 0.92;
-    }
-
-    /* Crisp flat archival header */
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header {
-      background-color: rgba(247, 245, 240, 0.96) !important;
-      backdrop-filter: none !important;
-      -webkit-backdrop-filter: none !important;
-      border-bottom: 1px solid #ded9cf !important;
-      box-shadow: none !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header h1 {
-      font-family: "Newsreader", Georgia, serif;
-      font-weight: 600;
-      font-size: 1.45rem;
-      letter-spacing: -0.025em;
-      color: #171512 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header > div.md\:hidden {
-      background-color: #f7f5f0 !important;
-      border-top-color: #ded9cf !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header nav,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header > div.md\:hidden > div {
-      background-color: transparent !important;
-      border: none !important;
-      padding: 0 !important;
-      gap: 0.25rem;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn {
-      border-radius: 0 !important;
-      background: transparent !important;
-      box-shadow: none !important;
-      font-size: 11px !important;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #5e584f !important;
-      padding: 0.45rem 0.7rem !important;
-      border-bottom: 1.5px solid transparent;
-      transition: color 0.18s ease, border-color 0.18s ease;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn:hover {
-      color: #171512 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn:focus:not(:focus-visible) {
-      outline: none;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn:focus-visible {
-      outline: 2px solid rgba(184, 59, 40, 0.35);
-      outline-offset: 2px;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn.bg-white {
-      color: #b83b28 !important;
-      border-bottom-color: #b83b28 !important;
-      font-weight: 700;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn-m {
-      border-radius: 0.375rem !important;
-      background: transparent !important;
-      box-shadow: none !important;
-      color: #5e584f !important;
-      border-bottom: 1.5px solid transparent;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .tab-btn-m.bg-white {
-      color: #b83b28 !important;
-      border-bottom-color: #b83b28 !important;
-      background: #f5ebe8 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) header .bg-gradient-to-br {
-      background: #171512 !important;
-      border-radius: 0.45rem !important;
-    }
-
-    /* Editorial minimalist dot ornament (subtle nod to Terminus spread) */
-    .ed-dots {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ed-dots span {
-      width: 7px;
-      height: 7px;
-      border-radius: 9999px;
-      border: 1.5px solid #b83b28;
-      display: inline-block;
-    }
-    .ed-dots span.is-filled {
-      background: #b83b28;
-    }
-
-    /* Subtle warm dusk CSS plate strip (zero external image, zero GPU load) */
-    .ed-plate-strip {
-      position: relative;
-      height: 36px;
-      border-top: 1px solid #ded9cf;
-      border-bottom: 1px solid #ded9cf;
-      background:
-        repeating-linear-gradient(
-          90deg,
-          rgba(23, 21, 18, 0.58) 0px,
-          rgba(23, 21, 18, 0.58) 2px,
-          transparent 2px,
-          transparent 96px
-        ),
-        linear-gradient(90deg, #27130e 0%, #5e2618 18%, #b36b32 38%, #d7a66a 50%, #8a3a22 70%, #3a1a13 88%, #22100c 100%);
-      overflow: hidden;
-    }
-    .ed-plate-strip::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(247, 245, 240, 0.08) 0%, rgba(23, 21, 18, 0.18) 100%);
-      pointer-events: none;
-    }
-
-    /* Clean serif headings across all tabs */
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) h2 {
-      font-family: "Newsreader", Georgia, serif;
-      font-weight: 500;
-      letter-spacing: -0.025em;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) h3 {
-      letter-spacing: -0.015em;
-    }
-
-    /* Flat architectural paper cards (no heavy shadow, no blur) */
-    body.theme-editorial:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) .ss-card,
-    body.theme-editorial:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) #kpiStrip > div,
-    body.theme-editorial:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) article {
-      background: #ffffff !important;
-      border: 1px solid #ded9cf !important;
-      border-radius: 0.75rem !important;
-      box-shadow: 0 1px 0 rgba(23, 21, 18, 0.03) !important;
-      backdrop-filter: none !important;
-      transition: border-color 0.2s ease !important;
-    }
-    body.theme-editorial:not(.aparichit-1):not(.aparichit-2):not(.aparichit-3) .ss-card:hover {
-      border-color: #c2bbb0 !important;
-    }
-
-    /* Warm editorial palette mapping for crisp minimalism */
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-50,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/60,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/70,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-50\/80 {
-      background-color: #f3f0e9 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-100,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-200,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-200\/70,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-slate-200\/80 {
-      background-color: #eae5db !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-slate-100,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-slate-200,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-slate-200\/70,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-slate-200\/80,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-slate-300 {
-      border-color: #ded9cf !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-900,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-800 { color: #171512 !important; }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-700 { color: #2f2b25 !important; }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-600 { color: #544e46 !important; }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-500 { color: #6b645a !important; }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-slate-400 { color: #847c71 !important; }
-
-    /* Terracotta/espresso primary CTAs (replacing electric blue for editorial harmony) */
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-civic-600,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #submitReportBtn,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #callSendBtn {
-      background-color: #171512 !important;
-      color: #f7f5f0 !important;
-      box-shadow: none !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-civic-600:hover,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #submitReportBtn:hover,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #callSendBtn:hover {
-      background-color: #b83b28 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-indigo-600 {
-      background-color: #2b2722 !important;
-      color: #f7f5f0 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-indigo-600:hover {
-      background-color: #b83b28 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-civic-600,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-civic-700,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-civic-800 {
-      color: #b83b28 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-civic-50,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-indigo-50,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .bg-indigo-100 {
-      background-color: #f5ebe8 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-civic-100,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .border-indigo-200 {
-      border-color: #e4ccc6 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-indigo-800,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .text-indigo-600 {
-      color: #8f2d1e !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #callOrbBtn {
-      background: #171512 !important;
-      border: 1px solid #b83b28 !important;
-      box-shadow: 0 12px 32px -18px rgba(184, 59, 40, 0.45) !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #callOrbBtn:hover {
-      background: #b83b28 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #trackerCountBadge,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #feedCountBadge {
-      background-color: #eae5db !important;
-      color: #544e46 !important;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10px !important;
-    }
-
-    /* Warm understated inputs */
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) textarea,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) select {
-      background-color: #ffffff !important;
-      border-color: #d8d2c6 !important;
-      color: #171512 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) input:focus,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) textarea:focus,
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) select:focus {
-      border-color: #b83b28 !important;
-      box-shadow: 0 0 0 3px rgba(184, 59, 40, 0.11) !important;
-      outline: none;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) .dropzone-active {
-      border-color: #b83b28 !important;
-      background-color: #f5ebe8 !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #crewRouteSvg {
-      background-color: #efece4;
-      background-image:
-        linear-gradient(to right, rgba(23, 21, 18, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(23, 21, 18, 0.05) 1px, transparent 1px);
-      background-size: 28px 28px;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #crewRouteSvg text[fill="#64748b"],
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #crewRouteSvg text[fill="#94a3b8"] {
-      fill: #5e584f;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #crewRouteSvg polyline {
-      stroke: #b83b28;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) footer {
-      background-color: #f2efe8 !important;
-      border-top: 1px solid #ded9cf !important;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) #toast {
-      background: #171512 !important;
-      color: #f7f5f0 !important;
-      border: 1px solid #b83b28;
-    }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-track { background: #f2efe8; }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-thumb { background: #cdc6b9; }
-    body.theme-editorial:not(.aparichit-2):not(.aparichit-3) ::-webkit-scrollbar-thumb:hover { background: #b83b28; }
-
-    /* Respect reduced motion */
-    @media (prefers-reduced-motion: reduce) {
-      .tab-panel-reveal, .animate-in { animation: none !important; }
-      .ss-card { transition: none !important; }
-    }
   </style>
+  <link rel="stylesheet" href="/motion/motion.css" />
+  <script src="/vendor/gsap.min.js" defer></script>
+  <script src="/vendor/ScrollTrigger.min.js" defer></script>
+  <script src="/motion/motion-system.js" defer></script>
 </head>
-<body class="min-h-screen flex flex-col theme-editorial">
+<body class="min-h-screen flex flex-col theme-civic">
 
   <!-- Full Aparichit Takeover Banner (matches origin/parivx crimson protocol, visible at Level 3) -->
   <div id="aparichitTakeoverBar" class="items-center justify-between px-4 py-1.5 text-[10px] font-extrabold uppercase text-[#ff1e27] z-50 relative">
@@ -730,8 +431,8 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 h-16 flex items-center justify-between gap-2">
 
       <!-- Brand -->
-      <div class="flex items-center gap-2.5 shrink-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-civic-900 to-civic-600 text-white flex items-center justify-center shadow-sm shrink-0">
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-civic-900 to-civic-600 text-white flex items-center justify-center shadow-sm shrink-0">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
             <path d="M9.5 11.5v1"/><path d="M12 9.5v5"/><path d="M14.5 11v2"/>
@@ -739,7 +440,7 @@
         </div>
         <div class="shrink-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-[17px] font-extrabold tracking-tight text-slate-900 whitespace-nowrap">SankatSaathi</h1>
+            <h1 class="text-sm sm:text-[17px] font-extrabold tracking-tight text-slate-900 whitespace-nowrap">SankatSaathi</h1>
             <span class="hidden 2xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-civic-50 text-civic-700 border border-civic-100 whitespace-nowrap">
               23 Languages
             </span>
@@ -811,7 +512,7 @@
           <span id="apiModeDot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
           <span id="apiModeLabel" class="hidden sm:inline">Mock Mode</span>
           <span id="apiModeLabelShort" class="sm:hidden">Mock</span>
-          <span class="relative inline-flex h-4 w-7 items-center rounded-full bg-amber-200 transition-colors shrink-0" id="apiModeSwitchTrack">
+          <span class="hidden sm:inline-flex relative h-4 w-7 items-center rounded-full bg-amber-200 transition-colors shrink-0" id="apiModeSwitchTrack">
             <span class="inline-block h-3 w-3 transform rounded-full bg-white shadow transition-transform translate-x-0.5" id="apiModeSwitchThumb"></span>
           </span>
         </button>
@@ -892,37 +593,54 @@
     <!-- ===================================================================== -->
     <section id="panelReport" class="space-y-6">
 
-      <!-- Editorial Asymmetric Opening Spread (inspired by Terminus) -->
-      <div class="rounded-xl border border-[#ded9cf] bg-[#fcfbf8] overflow-hidden">
-        <div class="px-6 sm:px-9 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
-          <div class="lg:col-span-7">
-            <p class="flex items-center gap-2.5 text-[10px] font-mono uppercase tracking-[0.18em] text-[#5e584f] mb-3">
-              <span class="inline-block w-5 h-px bg-[#b83b28]"></span>
-              Civic Dispatch · 23 Scheduled Languages
+      <!-- Cinematic AI Civic-Tech Hero -->
+      <div class="sm-hero-stage p-6 sm:p-8 lg:p-10">
+        <div class="sm-hero-grid" aria-hidden="true"></div>
+        <div class="sm-hero-aura" aria-hidden="true"></div>
+        <canvas id="smHeroParticles" aria-hidden="true"></canvas>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-8 items-center">
+          <div class="lg:col-span-6 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-[11px] font-mono font-medium tracking-wide text-cyan-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+              AI + Citizens + Smart Governance · 23 Languages
+            </div>
+
+            <h2
+              data-sm-heading
+              data-sm-text="Speak or snap a civic complaint."
+              data-sm-accent="complaint"
+              class="text-3xl sm:text-4xl lg:text-[2.85rem] font-extrabold tracking-tight leading-[1.08] text-slate-50"
+            >Speak or snap a civic complaint.</h2>
+
+            <p class="text-sm sm:text-[15px] text-slate-300/90 leading-relaxed max-w-xl">
+              Speak naturally or attach a photo in any scheduled Indian language. SankatSaathi transcribes with Sarvam Saaras, classifies using SLA-backed routing rules, and drafts a department-ready notice with voice confirmation.
             </p>
-            <h2 class="font-serif text-[2.45rem] sm:text-[3.25rem] leading-[0.98] tracking-[-0.03em] text-[#171512]">
-              Speak or snap<br />
-              a civic <em class="italic font-normal text-[#b83b28]">complaint.</em>
-            </h2>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button type="button" onclick="document.getElementById('reportForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('complaintText')?.focus({ preventScroll: true });" class="sm-btn px-5 py-2.5 rounded-xl bg-civic-600 text-white text-xs sm:text-sm font-bold inline-flex items-center gap-2">
+                <span>Start a Report</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+              </button>
+              <button type="button" onclick="switchTab('call')" class="sm-btn px-4 py-2.5 rounded-xl border border-slate-600/70 bg-slate-900/60 hover:border-cyan-400/50 text-slate-100 text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
+                <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+                <span>Open Voice Call</span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 pt-2">
+              <span class="font-mono text-[10px] uppercase tracking-wider text-slate-400 mr-1">Demo:</span>
+              <button type="button" onclick="loadSample('electricity')" class="sm-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-400/25">⚡ Live Wire (HI)</button>
+              <button type="button" onclick="loadSample('pwd')" class="sm-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-orange-500/10 hover:bg-orange-500/20 text-orange-200 border border-orange-400/25">🛣️ Pothole (BN)</button>
+              <button type="button" onclick="loadSample('municipal')" class="sm-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200 border border-emerald-400/25">🚰 Drain Leak (TA)</button>
+              <button type="button" onclick="loadSample('traffic')" class="sm-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 border border-rose-400/25">🚦 Dead Signal (EN)</button>
+            </div>
           </div>
 
-          <div class="lg:col-span-5 lg:pb-1 space-y-3.5">
-            <div class="ed-dots" aria-hidden="true">
-              <span class="is-filled"></span><span></span><span></span><span class="is-filled"></span><span class="is-filled"></span><span></span><span class="is-filled"></span>
-            </div>
-            <p class="font-serif text-[15px] sm:text-base leading-relaxed text-[#3a352f]">
-              Speak naturally in any Indian language. SankatSaathi transcribes with Saaras, routes by SLA rules, and confirms aloud with cached Bulbul v3 voice.
-            </p>
-            <div class="pt-1 border-t border-[#e7e2d8] flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-medium">
-              <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#6b645a]">Try:</span>
-              <button type="button" onclick="loadSample('electricity')" class="text-[#171512] hover:text-[#b83b28] underline decoration-[#d6cfc3] underline-offset-4 hover:decoration-[#b83b28] transition">Live Wire (HI) →</button>
-              <button type="button" onclick="loadSample('pwd')" class="text-[#171512] hover:text-[#b83b28] underline decoration-[#d6cfc3] underline-offset-4 hover:decoration-[#b83b28] transition">Pothole (BN) →</button>
-              <button type="button" onclick="loadSample('municipal')" class="text-[#171512] hover:text-[#b83b28] underline decoration-[#d6cfc3] underline-offset-4 hover:decoration-[#b83b28] transition">Drain Leak (TA) →</button>
-              <button type="button" onclick="loadSample('traffic')" class="text-[#171512] hover:text-[#b83b28] underline decoration-[#d6cfc3] underline-offset-4 hover:decoration-[#b83b28] transition">Dead Signal (EN) →</button>
-            </div>
+          <div class="lg:col-span-6">
+            <div id="heroAiWorkflowHost"></div>
           </div>
         </div>
-        <div class="ed-plate-strip" aria-hidden="true"></div>
       </div>
 
       <!-- Site Summary Intro Card -->
@@ -1080,7 +798,8 @@
                 <span id="liveRouteHint" class="text-[11px] font-semibold text-slate-400 transition-colors"></span>
               </div>
 
-              <div class="mb-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-wrap items-center justify-between gap-3">
+              <div id="voiceRecorderBox" class="mb-2.5 sm-waveform-box p-3 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
                   <button type="button" id="recordBtn" onclick="toggleRecording()" class="w-11 h-11 rounded-full bg-civic-600 hover:bg-civic-700 text-white flex items-center justify-center shadow-sm transition-all shrink-0" aria-label="Record voice complaint">
                     <svg id="recordMicIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
@@ -1103,6 +822,8 @@
                   <span id="recordTimer" class="font-mono text-xs font-bold text-rose-700 bg-rose-100 px-2 py-1 rounded-md">00:00</span>
                 </div>
               </div>
+              <canvas id="voiceWaveformCanvas" class="sm-waveform-canvas" aria-label="Live microphone waveform"></canvas>
+              </div>
 
               <div id="audioPreviewBox" class="hidden mb-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-2.5 flex items-center justify-between gap-2">
                 <audio id="audioPlayback" controls class="h-8 flex-1 min-w-0"></audio>
@@ -1122,7 +843,7 @@
             <button
               type="submit"
               id="submitReportBtn"
-              class="w-full py-3.5 px-5 rounded-xl bg-civic-600 hover:bg-civic-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+              class="sm-btn w-full py-3.5 px-5 rounded-xl bg-civic-600 hover:bg-civic-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <span>Route &amp; Draft Official Complaint</span>
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -1161,6 +882,7 @@
                 <p class="text-xs text-slate-500" id="pipelineSubtitle">Running Sarvam AI civic pipeline</p>
               </div>
             </div>
+            <div id="pipelineAiWorkflowHost" class="mb-4"></div>
             <div class="space-y-3" id="pipelineSteps">
               <div data-step="1" class="pipeline-step flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50">
                 <span class="step-dot w-7 h-7 rounded-full bg-slate-200 text-slate-600 text-xs font-bold flex items-center justify-center shrink-0">1</span>
@@ -1187,6 +909,62 @@
           </div>
 
           <div id="resultCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-lift overflow-hidden animate-in"></div>
+        </div>
+      </div>
+
+      <!-- Scroll-Based Storytelling: How SankatSaathi Transforms a Complaint -->
+      <div id="storySection" class="sm-story-card p-6 sm:p-8" data-sm-reveal>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-7">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-cyan-300/90 mb-1.5">Scroll Story · End-to-End Flow</p>
+            <h3 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-50">From raw voice to department-ready grievance</h3>
+          </div>
+          <p class="text-xs text-slate-400 max-w-sm">Every step stays grounded in deterministic safety checks, SLA deadlines, and audit history.</p>
+        </div>
+
+        <div class="relative pl-9 sm:pl-12">
+          <svg class="absolute left-2 sm:left-3 top-2 bottom-2 w-4 h-[calc(100%-16px)] overflow-visible" viewBox="0 0 16 400" preserveAspectRatio="none" aria-hidden="true">
+            <line x1="8" y1="0" x2="8" y2="400" stroke="rgba(148,163,184,0.22)" stroke-width="2" />
+            <path id="smStorySpineFill" d="M 8 0 L 8 400" stroke="#22d3ee" stroke-width="2.2" fill="none" stroke-linecap="round" />
+          </svg>
+
+          <div class="grid grid-cols-1 gap-3.5">
+            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
+              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">01</span>
+              <div>
+                <h4 class="text-sm font-bold text-slate-100">Citizen speaks or snaps safely</h4>
+                <p class="text-xs text-slate-400 mt-1">Record in 23 Indian languages, type a quick note, or upload a photo. EXIF/GPS metadata is stripped before storage.</p>
+              </div>
+            </div>
+            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
+              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">02</span>
+              <div>
+                <h4 class="text-sm font-bold text-slate-100">Zero-AI safety override + Saaras STT</h4>
+                <p class="text-xs text-slate-400 mt-1">Hazards like live wires, fire, or open manholes immediately display 112 / 1912 warnings without waiting on any LLM.</p>
+              </div>
+            </div>
+            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
+              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">03</span>
+              <div>
+                <h4 class="text-sm font-bold text-slate-100">Authority routing &amp; SLA assignment</h4>
+                <p class="text-xs text-slate-400 mt-1">Maps the issue to Municipality, DISCOM, PWD/NHAI, or Traffic Police using versioned routing rules and deterministic SLAs.</p>
+              </div>
+            </div>
+            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
+              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">04</span>
+              <div>
+                <h4 class="text-sm font-bold text-slate-100">Formal draft &amp; native voice confirmation</h4>
+                <p class="text-xs text-slate-400 mt-1">Prepares a copy-ready English notice, regional summary, and spoken confirmation — clearly labeled draft-only until filed.</p>
+              </div>
+            </div>
+            <div class="sm-story-step rounded-xl border border-slate-800 bg-slate-900/45 p-4 flex items-start gap-3.5">
+              <span class="font-mono text-xs font-bold text-cyan-300 bg-cyan-500/10 border border-cyan-400/25 rounded-lg px-2 py-1 shrink-0">05</span>
+              <div>
+                <h4 class="text-sm font-bold text-slate-100">Tamper-evident tracking &amp; escalation</h4>
+                <p class="text-xs text-slate-400 mt-1">Tracks real deadlines, flags reused closure photos, blocks prompt injections in replies, and escalates overdue cases once.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -3277,8 +3055,9 @@ Concerned Citizen
       const text = document.getElementById('complaintText').value.trim();
       updateSafetyBanner(text);
       const hint = document.getElementById('liveRouteHint');
-      if (text.length < 5) { hint.textContent = ''; return; }
+      if (text.length < 5) { hint.textContent = ''; window.SankatMotion?.highlightDepartment(null); return; }
       const res = classifyComplaintLocally(text);
+      window.SankatMotion?.highlightDepartment(res.score > 0 ? res.dept.id : null);
       hint.innerHTML = res.score > 0
         ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full ${DEPT_STYLES[res.dept.id].badge} border">Likely → ${escapeHtml(res.dept.short_name)} (${res.dept.sla_hours}h)</span>`
         : '';
@@ -4483,6 +4262,7 @@ Concerned Citizen
           if (recordingStream) { recordingStream.getTracks().forEach((t) => t.stop()); recordingStream = null; }
         };
         mediaRecorder.start();
+        window.SankatMotion?.VoiceWaveform?.start(recordingStream);
         recordingSeconds = 0;
         document.getElementById('recordTimer').textContent = '00:00';
         document.getElementById('recordBtn').className = 'w-11 h-11 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center shadow-sm recording-pulse shrink-0';
@@ -4502,7 +4282,7 @@ Concerned Citizen
             speechRecognition = new SpeechRec(); speechRecognition.lang = selectedLanguage; speechRecognition.continuous = true;
             speechRecognition.onresult = (ev) => {
               const t = Array.from(ev.results).map((r) => r[0].transcript).join(' ').trim();
-              if (t) { document.getElementById('complaintText').value = t; updateLiveRouteHint(); }
+              if (t) { const field = document.getElementById('complaintText'); field.value = t; window.SankatMotion?.revealTranscriptField(field); updateLiveRouteHint(); }
             };
             speechRecognition.start();
           } catch {}
@@ -4513,6 +4293,7 @@ Concerned Citizen
     function stopRecording() {
       clearInterval(recordingTimerId);
       if (speechRecognition) { try { speechRecognition.stop(); } catch {} speechRecognition = null; }
+      window.SankatMotion?.VoiceWaveform?.stop();
       if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
       document.getElementById('recordBtn').className = 'w-11 h-11 rounded-full bg-civic-600 hover:bg-civic-700 text-white flex items-center justify-center shadow-sm transition-all shrink-0';
       document.getElementById('recordMicIcon').classList.remove('hidden');
@@ -4524,12 +4305,14 @@ Concerned Citizen
       recordedAudioBlob = null;
       if (recordedAudioUrl) { URL.revokeObjectURL(recordedAudioUrl); recordedAudioUrl = null; }
       document.getElementById('audioPlayback').src = '';
+      window.SankatMotion?.VoiceWaveform?.stop();
       document.getElementById('audioPreviewBox').classList.add('hidden');
       document.getElementById('recordStatusTitle').textContent = 'Record in your own language';
       document.getElementById('recordStatusSub').textContent = 'Sarvam Saaras STT supports all 23 Indian languages';
     }
 
     function setPipelineStep(active) {
+      window.SankatMotion?.setPipelineState(active);
       document.querySelectorAll('.pipeline-step').forEach((el) => {
         const s = Number(el.dataset.step), dot = el.querySelector('.step-dot');
         if (s < active) { el.className = 'pipeline-step flex items-center gap-3 p-3 rounded-xl border border-emerald-200 bg-emerald-50/70'; dot.className = 'step-dot w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0'; dot.innerHTML = '&#10003;'; }
@@ -4736,7 +4519,7 @@ Concerned Citizen
     function renderRoutingMatrix() {
       document.getElementById('routingMatrixGrid').innerHTML = ROUTING_RULES.departments.map((d) => {
         const st = DEPT_STYLES[d.id];
-        return `<div class="rounded-xl border ${st.border} ${st.bg}/60 p-3.5 flex flex-col gap-2">
+        return `<div data-dept-id="${d.id}" class="sm-dept-card rounded-xl border ${st.border} ${st.bg}/60 p-3.5 flex flex-col gap-2">
           <div class="flex items-start justify-between gap-2">
             <div class="w-9 h-9 rounded-lg ${st.iconBg} flex items-center justify-center shrink-0">${st.svg}</div>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/90 border ${st.border} ${st.text}">${d.sla_hours}h SLA</span>
@@ -4745,6 +4528,7 @@ Concerned Citizen
           <div class="pt-2 mt-auto border-t border-slate-200/60 text-[10px] text-slate-500">Escalates to <strong class="text-slate-700">${escapeHtml(d.escalation_target)}</strong></div>
         </div>`;
       }).join('');
+      window.SankatMotion?.enhanceDepartmentCards();
     }
 
     function renderResultCard(ticket) {
@@ -4884,7 +4668,7 @@ Concerned Citizen
         const p = expandedPanels[t.ticket_id] || { letter: false, escalation: normStatus === 'escalated', escLang: 'en' };
         const hrs = Math.min(auth.sla_hours, Math.max(0.5, (Date.now() - new Date(t.created_at).getTime()) / 3600000));
         const pct = isEsc ? 100 : isClosed ? 100 : Math.min(92, Math.max(8, Math.round((hrs / auth.sla_hours) * 100)));
-        return `<article class="bg-white rounded-2xl border ${isEsc ? 'border-rose-200' : 'border-slate-200'} shadow-card overflow-hidden">
+        return `<article class="sm-ticket-card bg-white rounded-2xl border ${isEsc ? 'border-rose-200' : 'border-slate-200'} shadow-card overflow-hidden">
           <div class="p-5 sm:p-6">
             <div class="flex flex-col lg:flex-row lg:items-start gap-4">
               <div class="shrink-0">${t.photo_data_url || t.photo_url ? `<img src="${escapeHtml(t.photo_data_url || t.photo_url)}" class="w-16 h-16 rounded-xl object-cover border border-slate-200"/>` : `<div class="w-14 h-14 rounded-xl ${st.iconBg} border ${st.border} flex items-center justify-center">${st.svg}</div>`}</div>
@@ -4907,8 +4691,8 @@ Concerned Citizen
                   <span>Deadline: <strong>${escapeHtml(t.due_at ? formatDateTime(t.due_at) : auth.sla_hours + ' hrs')}</strong></span>
                 </div>
                 <div class="pt-1 max-w-xl">
-                  <div class="flex justify-between text-[11px] font-bold mb-1"><span class="${isEsc ? 'text-rose-700' : isClosed ? 'text-emerald-700' : 'text-slate-500'}">${normStatus === 'escalated' ? `SLA BREACHED (${auth.sla_hours}h)` : normStatus === 'reopened' ? 'REOPENED — Follow-up Needed' : isClosed ? 'Verified Fixed' : `SLA: ${auth.sla_hours} hrs`}</span><span>${escapeHtml(formatCaseStatusLabel(normStatus))}</span></div>
-                  <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full ${isEsc ? 'bg-rose-500' : isClosed ? 'bg-emerald-500' : 'bg-civic-600'}" style="width:${pct}%"></div></div>
+                  <div class="flex justify-between text-[11px] font-bold mb-1"><span class="${isEsc ? 'text-rose-700' : isClosed ? 'text-emerald-700' : 'text-slate-500'}" data-sla-due="${escapeHtml(t.due_at || '')}" data-sla-status="${escapeHtml(normStatus)}">${escapeHtml(window.SankatMotion?.formatSlaCountdown ? window.SankatMotion.formatSlaCountdown(t, normStatus) : (isEsc ? `SLA BREACHED (${auth.sla_hours}h)` : isClosed ? 'Verified Fixed' : `SLA: ${auth.sla_hours} hrs`))}</span><span class="font-mono text-[10px]">${escapeHtml(formatCaseStatusLabel(normStatus))}</span></div>
+                  <div class="h-2 rounded-full bg-slate-100 overflow-hidden"><div class="sm-sla-bar h-full rounded-full ${isEsc ? 'bg-rose-500 sm-sla-breached' : isClosed ? 'bg-emerald-500' : 'bg-civic-600'}" style="width:${pct}%"></div></div>
                 </div>
               </div>
             </div>
@@ -4926,11 +4710,12 @@ Concerned Citizen
               ${!isEsc && !isClosed ? `<div class="flex flex-wrap gap-2"><button type="button" onclick="simulateFakeClosure('${escapeHtml(t.ticket_id)}')" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold">Flag Reused Photo</button><button type="button" onclick="runTimeMachineWeek('${escapeHtml(t.server_case_id || t.ticket_id)}')" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm">⏱️ Play 7d (30s)</button><button type="button" id="escBtn-${escapeHtml(t.ticket_id)}" onclick="simulateEscalation('${escapeHtml(t.ticket_id)}')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm">Simulate ${auth.sla_hours}h No Response</button></div>` : `<span class="text-xs font-bold ${isClosed ? 'text-emerald-700' : 'text-rose-700'}">${escapeHtml(formatCaseStatusLabel(normStatus))} ${escapeHtml(formatDateTime(t.escalation?.escalated_at))}</span>`}
             </div>
           </div>
-          ${p.letter ? `<div class="border-t border-slate-200 bg-slate-50 p-4 space-y-3"><div class="letter-pre bg-white border border-slate-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(t.english_letter)}</div>${Array.isArray(t.events) && t.events.length ? `<div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Case Event History (${t.events.length})</p><ul class="space-y-1 text-[11px] font-mono text-slate-700">${t.events.map((ev) => `<li>• ${escapeHtml(ev.event_type)} ${escapeHtml(ev.from_status || '∅')} → ${escapeHtml(ev.to_status || '∅')} (${escapeHtml(formatDateTime(ev.created_at))})</li>`).join('')}</ul></div>` : ''}</div>` : ''}
+          ${p.letter ? `<div class="sm-expand-panel border-t border-slate-200 bg-slate-50 p-4 space-y-3"><div class="letter-pre bg-white border border-slate-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(t.english_letter)}</div>${Array.isArray(t.events) && t.events.length ? `<div class="rounded-xl border border-slate-200 bg-white p-3"><p class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">Case Event History (${t.events.length})</p><ul class="space-y-1 text-[11px] font-mono text-slate-700">${t.events.map((ev) => `<li class="sm-timeline-item pb-1.5">${escapeHtml(ev.event_type)} ${escapeHtml(ev.from_status || '∅')} → ${escapeHtml(ev.to_status || '∅')} (${escapeHtml(formatDateTime(ev.created_at))})</li>`).join('')}</ul></div>` : ''}</div>` : ''}
           ${t.escalation && p.escalation ? `<div class="border-t border-rose-200 bg-rose-50 p-4 space-y-2.5"><div class="flex flex-wrap justify-between gap-2"><span class="text-xs font-extrabold text-rose-900">Auto-Escalation Notice → ${escapeHtml(t.escalation.escalation_target)}</span><div class="flex gap-1.5"><button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}','en')" class="px-2 py-1 rounded text-[11px] font-bold ${p.escLang!=='reg'?'bg-white text-rose-900':'text-rose-700'}">English</button><button type="button" onclick="setEscalationLang('${escapeHtml(t.ticket_id)}','reg')" class="px-2 py-1 rounded text-[11px] font-bold ${p.escLang==='reg'?'bg-white text-rose-900':'text-rose-700'}">Regional</button><button type="button" onclick="copyText(tickets.find(x=>x.ticket_id==='${escapeHtml(t.ticket_id)}').escalation.escalation_letter,'Escalation notice copied')" class="px-2.5 py-1 rounded bg-rose-700 text-white text-[11px] font-bold">Copy</button></div></div><div class="letter-pre bg-white border border-rose-200 rounded-xl p-4 text-xs leading-relaxed">${escapeHtml(p.escLang === 'reg' ? t.escalation.regional_escalation_summary : t.escalation.escalation_letter)}</div></div>` : ''}
         </article>`;
       }).join('') : `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm font-semibold text-slate-500">No cases match the selected filters.</div>`;
       refreshSpeakingButtons();
+      window.SankatMotion?.animateTrackerCards();
     }
 
     // -----------------------------------------------------------------------
