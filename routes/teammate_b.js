@@ -78,8 +78,29 @@ const ZK_EPOCH_SECRET = process.env.ZK_EPOCH_SECRET || crypto.randomBytes(32).to
 function parseOptionalCoord(raw) {
   if (raw === undefined || raw === null) return { provided: false, value: null };
   if (typeof raw === 'string' && raw.trim() === '') return { provided: false, value: null };
-  if (typeof raw === 'boolean' || Array.isArray(raw) || typeof raw === 'object') return { provided: true, value: NaN };
+  if (typeof raw === 'boolean' || Array.isArray(raw) || typeof raw === 'object') {
+    return { provided: true, value: NaN };
+  }
   return { provided: true, value: Number(raw) };
+}
+
+function validateOAuthRedirect(raw, fallbackOrigin) {
+  if (typeof raw !== 'string' || !raw.trim()) return `${fallbackOrigin}/`;
+  const candidate = raw.trim().slice(0, 300);
+  if (candidate.startsWith('/') && !candidate.startsWith('//')) {
+    return `${fallbackOrigin}${candidate}`;
+  }
+  const allowed = String(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.origin === fallbackOrigin || allowed.includes(parsed.origin)) {
+      return parsed.toString();
+    }
+  } catch {}
+  return `${fallbackOrigin}/`;
 }
 
 function isPlainObject(v) {
@@ -100,7 +121,23 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
 
   const mediaUpload = multer({
     storage: multer.memoryStorage(),
-    limits: { fileSize: MAX_PHOTO_BYTES + 1024 }
+    limits: {
+      fileSize: MAX_PHOTO_BYTES + 1024,
+      files: 1,
+      fields: 20,
+      fieldSize: 32 * 1024,
+      parts: 25
+    },
+    fileFilter: (_req, file, cb) => {
+      const mime = String(file.mimetype || '').split(';')[0].trim().toLowerCase();
+      // Let validateAndSanitizePhoto verify magic bytes if octet-stream; reject obvious non-image types early
+      if (mime && mime !== 'application/octet-stream' && !ALLOWED_MIME_TYPES.has(mime)) {
+        const err = new Error('Only JPEG, PNG, or WebP images are allowed.');
+        err.statusCode = 415;
+        return cb(err);
+      }
+      return cb(null, true);
+    }
   });
 
   function parseOptionalMedia(req, res, next) {
@@ -116,7 +153,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       if (err.code === 'LIMIT_FILE_SIZE') {
         return res.status(413).json({ error: `Uploaded file exceeds ${Math.round(MAX_PHOTO_BYTES / (1024 * 1024))} MB limit.` });
       }
-      return res.status(400).json({ error: err.message || 'Invalid file upload.' });
+      return res.status(err.statusCode || 400).json({ error: err.message || 'Invalid file upload.' });
     });
   }
 
@@ -135,6 +172,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   router.get('/auth/config', (_req, res) => {
     res.json({
       supabase_configured: isSupabaseConfigured(),
+      // Direct Google OAuth is only active when Supabase Auth is configured
       google_oauth_available: isSupabaseConfigured(),
       storage_mode: 'local_json_store',
       auth_mode: isSupabaseConfigured() ? 'local_and_supabase_auth' : 'local_auth',
@@ -185,29 +223,25 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     }
     const configuredBase = (process.env.APP_BASE_URL || '').replace(/\/$/, '');
     const fallbackOrigin = configuredBase || `${req.protocol}://${req.get('host')}`;
-    const raw = typeof req.query.redirect_to === 'string' ? req.query.redirect_to.trim().slice(0, 300) : '';
-    let redirectTo = `${fallbackOrigin}/`;
-    if (raw.startsWith('/') && !raw.startsWith('//')) redirectTo = `${fallbackOrigin}${raw}`;
-    else if (raw) {
-      const allowed = String(process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
-      try {
-        const parsed = new URL(raw);
-        if (parsed.origin === fallbackOrigin || allowed.includes(parsed.origin)) redirectTo = parsed.toString();
-      } catch {}
-    }
+    const redirectTo = validateOAuthRedirect(req.query.redirect_to, fallbackOrigin);
     const base = process.env.SUPABASE_URL.replace(/\/$/, '');
     return res.redirect(302, `${base}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(redirectTo)}`);
   });
 
   // Admin-only role & ops endpoints
-  router.get('/admin/users', requireRole('admin'), (_req, res) => {
+  router.get('/admin/users', requireRole('admin'), (req, res) => {
     const store = loadStore();
-    return res.json({ ok: true, users: store.profiles.map(sanitizeProfile) });
+    const limit = Math.max(1, Math.min(200, Number(req.query.limit) || 100));
+    const offset = Math.max(0, Number(req.query.offset) || 0);
+    const users = store.profiles.slice(offset, offset + limit).map(sanitizeProfile);
+    return res.json({ ok: true, total: store.profiles.length, users });
   });
 
   router.post('/admin/users/:id/role', writeLimiter, requireRole('admin'), (req, res) => {
     try {
-      return res.json({ ok: true, user: updateUserRole(req.params.id, req.body?.role) });
+      if (!isPlainObject(req.body)) return res.status(400).json({ error: 'Invalid JSON body.' });
+      const updated = updateUserRole(req.params.id, req.body.role);
+      return res.json({ ok: true, user: updated });
     } catch (err) {
       return handleRouteError(res, err, 'POST /api/admin/users/:id/role');
     }
@@ -361,22 +395,20 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   // Agreed API #1: POST /api/reports
   // Race-proof merging (per-category lock + 250m nearby search) + AI-outage safe!
   // -------------------------------------------------------------------------
-  router.post('/reports', requireAuth, writeLimiter, parseOptionalMedia, async (req, res) => {
+  router.post('/reports', writeLimiter, requireAuth, parseOptionalMedia, async (req, res) => {
+    let savedPhotoPath = null;
     try {
-      const descriptionRaw = String(req.body?.description || req.body?.text || '').trim();
+      const body = isPlainObject(req.body) ? req.body : {};
+      const descriptionRaw = asTrimmedString(body.description || body.text);
       const hasAudio = Boolean(req.audioFile);
       const description = descriptionRaw || (hasAudio ? 'Voice note saved for transcription (AI outage fallback)' : '');
-      const locationLabel = String(req.body?.location_label || req.body?.location || '').trim().slice(0, 240);
-      const areaKey = String(req.body?.area_key || locationLabel.split(',')[0] || '').trim().toLowerCase().slice(0, 80);
-      const languageCode = String(req.body?.language_code || 'en-IN').trim().slice(0, 16);
-      const attachToCaseId = req.body?.case_id ? String(req.body.case_id).trim() : null;
-      const lat = req.body?.lat !== undefined && req.body?.lat !== '' ? Number(req.body.lat) : null;
-      const lng = req.body?.lng !== undefined && req.body?.lng !== '' ? Number(req.body.lng) : null;
-      const dueAtOverride = (() => {
-        if (!req.body?.due_at) return null;
-        if (req.user.role !== 'admin' && process.env.ALLOW_TEST_DUE_AT !== '1') return null;
-        return typeof req.body.due_at === 'string' ? new Date(req.body.due_at) : null;
-      })();
+      const locationLabel = asTrimmedString(body.location_label || body.location).slice(0, 240);
+      const rawArea = asTrimmedString(body.area_key || locationLabel.split(',')[0]);
+      const areaKey = deriveCoarseAreaKey(rawArea);
+      const languageCode = asTrimmedString(body.language_code, 'en-IN').slice(0, 16);
+      const attachToCaseId = asTrimmedString(body.case_id) || null;
+      const latParsed = parseOptionalCoord(body.lat);
+      const lngParsed = parseOptionalCoord(body.lng);
 
       if (!hasAudio && (!descriptionRaw || descriptionRaw.length < 5)) {
         return res.status(400).json({ error: 'Provide a voice note or description of at least 5 characters.' });
@@ -384,23 +416,40 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       if (description.length > 4000) {
         return res.status(400).json({ error: 'description exceeds 4000 character limit.' });
       }
+      if (latParsed.provided !== lngParsed.provided) {
+        return res.status(400).json({ error: 'Provide both lat and lng together, or omit both.' });
+      }
+      const lat = latParsed.value;
+      const lng = lngParsed.value;
       if ((lat !== null && (!Number.isFinite(lat) || lat < -90 || lat > 90)) ||
           (lng !== null && (!Number.isFinite(lng) || lng < -180 || lng > 180))) {
         return res.status(400).json({ error: 'Invalid latitude or longitude.' });
       }
-      if (dueAtOverride && Number.isNaN(dueAtOverride.getTime())) {
-        return res.status(400).json({ error: 'Invalid due_at timestamp.' });
+
+      // Restrict due_at override strictly to admin or explicit test seam
+      let dueAtOverride = null;
+      if (body.due_at !== undefined && body.due_at !== null && body.due_at !== '') {
+        if (req.user.role === 'admin' || process.env.ALLOW_TEST_DUE_AT === '1') {
+          if (typeof body.due_at !== 'string') {
+            return res.status(400).json({ error: 'due_at must be an ISO-8601 string.' });
+          }
+          dueAtOverride = new Date(body.due_at);
+          if (Number.isNaN(dueAtOverride.getTime())) {
+            return res.status(400).json({ error: 'Invalid due_at timestamp.' });
+          }
+        }
       }
 
-      // Deterministic classification (works 100% offline with zero AI!)
-      const requestedDept = String(req.body?.department || '').trim();
+      // Deterministic classification (works 100% offline with zero AI; never let LLM mutate DB status)
+      const requestedDept = asTrimmedString(body.department);
       const classified = departmentById.has(requestedDept)
         ? { department: departmentById.get(requestedDept), confidence: 1.0 }
         : classifyByKeywords(description);
       const dept = classified.department || routingRules.departments[0];
       const category = String(req.body?.category || dept.short_name).trim().slice(0, 120);
       const hazard = detectHazard(description);
-      const isHazard = Boolean(hazard) || req.body?.is_hazard === true || req.body?.is_hazard === 'true';
+      // Citizens cannot spoof public hazards on non-hazard reports; server derives is_hazard
+      const isHazard = Boolean(hazard);
 
       // Optional photo validation/stripping outside lock
       let sanitizedPhoto = null;
@@ -415,6 +464,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         if (sanitizedPhoto) {
           isReusedPhoto = isPhotoHashReused(store, sanitizedPhoto.sha256Hash);
           const saved = savePrivatePhoto(sanitizedPhoto);
+          savedPhotoPath = saved.storagePath;
           photoRecord = {
             id: crypto.randomUUID(),
             case_id: null,
@@ -429,10 +479,9 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
             created_at: clock.nowIso()
           };
         }
-
         let caseRow = null;
         let attachedToExisting = false;
-        const mergeNearby = req.body?.merge_nearby !== 'false' && req.body?.merge_nearby !== false;
+        const mergeNearby = body.merge_nearby !== 'false' && body.merge_nearby !== false;
 
         if (attachToCaseId) {
           const existing = store.cases.find((c) => c.id === attachToCaseId);
@@ -465,8 +514,10 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         if (!caseRow) {
           const slaHours = Number(dept.sla_hours) || 72;
           const dueAt = dueAtOverride || new Date(now.getTime() + slaHours * 3600 * 1000);
-          const urgencyRaw = String(req.body?.urgency || (isHazard ? 'high' : slaHours <= 24 ? 'high' : 'medium')).toLowerCase();
-          const urgency = ['low', 'medium', 'high'].includes(urgencyRaw) ? urgencyRaw : 'medium';
+          const urgencyRaw = asTrimmedString(body.urgency).toLowerCase();
+          const urgency = ['low', 'medium', 'high'].includes(urgencyRaw)
+            ? urgencyRaw
+            : (isHazard ? 'high' : slaHours <= 24 ? 'high' : 'medium');
 
           caseRow = {
             id: crypto.randomUUID(),
@@ -557,8 +608,8 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
           toStatus: caseRow.status,
           details: { report_id: report.id, has_photo: Boolean(photoRecord), has_voice_saved: Boolean(pendingVoice) }
         });
-
         saveStore(store);
+        savedPhotoPath = null; // committed; do not delete on post-save error
         return {
           attachedToExisting,
           report,
@@ -567,7 +618,6 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
           caseView: sanitizeCaseForResponse(store, caseRow)
         };
       });
-
       return res.status(201).json({
         ok: true,
         attached_to_existing: result.attachedToExisting,
@@ -598,24 +648,32 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
           : null
       });
     } catch (err) {
+      if (savedPhotoPath) deletePrivatePhoto(savedPhotoPath);
       return handleRouteError(res, err, 'POST /api/reports');
     }
   });
 
-  // List caller-visible cases
+  // List caller-visible cases with bounded pagination
   router.get('/cases', requireAuth, (req, res) => {
     const store = loadStore();
-    const statusFilter = req.query.status ? String(req.query.status).trim().toLowerCase() : null;
-    const deptFilter = req.query.department ? String(req.query.department).trim().toLowerCase() : null;
-    const visible = store.cases
+    const statusFilter = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : null;
+    if (statusFilter && statusFilter !== 'all' && !VALID_STATUSES.has(statusFilter)) {
+      return res.status(400).json({ error: 'Invalid status filter.' });
+    }
+    const deptFilter = typeof req.query.department === 'string' ? req.query.department.trim().toLowerCase() : null;
+    const limit = Math.max(1, Math.min(200, Number(req.query.limit) || 100));
+    const offset = Math.max(0, Number(req.query.offset) || 0);
+
+    const matched = store.cases
       .filter((c) => isUserCaseParty(store, req.user, c))
       .filter((c) => !statusFilter || statusFilter === 'all' || c.status === statusFilter)
-      .filter((c) => !deptFilter || deptFilter === 'all' || c.department === deptFilter)
-      .map((c) => ({
-        ...sanitizeCaseForResponse(store, c),
-        allowed_next_statuses: getAllowedNextStatuses(c.status)
-      }));
-    return res.json({ ok: true, count: visible.length, cases: visible });
+      .filter((c) => !deptFilter || deptFilter === 'all' || c.department === deptFilter);
+
+    const visible = matched.slice(offset, offset + limit).map((c) => ({
+      ...sanitizeCaseForResponse(store, c),
+      allowed_next_statuses: getAllowedNextStatuses(c.status)
+    }));
+    return res.json({ ok: true, count: visible.length, total: matched.length, cases: visible });
   });
 
   // Agreed API #2: GET /api/cases/:id
@@ -704,10 +762,11 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   });
 
   // Explicit state-machine transition endpoint
-  router.post('/cases/:id/transition', requireAuth, writeLimiter, (req, res) => {
+  router.post('/cases/:id/transition', writeLimiter, requireAuth, (req, res) => {
     try {
-      const toStatus = String(req.body?.to_status || '').trim().toLowerCase();
-      const note = String(req.body?.note || '').trim().slice(0, 500);
+      if (!isPlainObject(req.body)) return res.status(400).json({ error: 'Invalid JSON body.' });
+      const toStatus = asTrimmedString(req.body.to_status).toLowerCase();
+      const note = asTrimmedString(req.body.note).slice(0, 500);
       const store = loadStore();
       const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
       if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
@@ -743,15 +802,17 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   });
 
   // Agreed API #3: POST /api/cases/:id/replies (injection-resistant, zero tools, never closes!)
-  router.post('/cases/:id/replies', requireRole('officer', 'admin'), writeLimiter, async (req, res) => {
+  router.post('/cases/:id/replies', writeLimiter, requireRole('officer', 'admin'), async (req, res) => {
     try {
-      const requestedLabel = req.body?.reply_label ? String(req.body.reply_label).trim().toLowerCase() : null;
-      const message = String(req.body?.message || '').trim();
-      const isSimulated = req.body?.is_simulated !== false && req.body?.is_simulated !== 'false';
-
-      if (!message || message.length < 3) {
-        return res.status(400).json({ error: 'Reply message is required.' });
+      if (!isPlainObject(req.body)) return res.status(400).json({ error: 'Invalid JSON body.' });
+      const requestedLabel = typeof req.body.reply_label === 'string' && req.body.reply_label.trim()
+        ? req.body.reply_label.trim().toLowerCase()
+        : null;
+      if (typeof req.body.message !== 'string' || req.body.message.trim().length < 3 || req.body.message.length > 2000) {
+        return res.status(400).json({ error: 'Reply message must be a string between 3 and 2000 characters.' });
       }
+      const message = req.body.message.trim();
+      const isSimulated = req.body.is_simulated !== false && req.body.is_simulated !== 'false';
 
       const analysis = await analyzeDepartmentReply(message, {
         callModelFn: callReplyModel,
@@ -805,14 +866,27 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       }
 
       saveStore(store);
-      return res.status(201).json({ ok: true, reply, analysis, case: sanitizeCaseForResponse(store, caseRow) });
+      const { actor_id: _a, approved_by: _b, actor_role: _r, ...safeReply } = reply;
+      return res.status(201).json({ ok: true, reply: safeReply, analysis, case: sanitizeCaseForResponse(store, caseRow) });
     } catch (err) {
       return handleRouteError(res, err, 'POST /api/cases/:id/replies');
     }
   });
 
+  // Authorize case access BEFORE buffering up to 5 MB photo upload
+  function authorizeCaseForUpload(req, res, next) {
+    const store = loadStore();
+    const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+    if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
+    if (!isUserCaseParty(store, req.user, caseRow)) {
+      return res.status(403).json({ error: 'Forbidden: you do not have access to this case.' });
+    }
+    return next();
+  }
+
   // Agreed API #4: POST /api/cases/:id/evidence
-  router.post('/cases/:id/evidence', requireAuth, writeLimiter, parseOptionalMedia, (req, res) => {
+  router.post('/cases/:id/evidence', writeLimiter, requireAuth, authorizeCaseForUpload, parseOptionalMedia, (req, res) => {
+    let savedPhotoPath = null;
     try {
       const store = loadStore();
       const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
@@ -824,13 +898,20 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         return res.status(400).json({ error: 'Image file field "photo" is required.' });
       }
 
-      const kindRaw = String(req.body?.kind || 'follow_up').trim().toLowerCase();
-      const kind = ['initial', 'follow_up', 'closure_claim'].includes(kindRaw) ? kindRaw : 'follow_up';
-      const stillUnresolved = req.body?.still_unresolved === true || req.body?.still_unresolved === 'true';
+      const body = isPlainObject(req.body) ? req.body : {};
+      const kindRaw = asTrimmedString(body.kind, 'follow_up').toLowerCase();
+      if (!['initial', 'follow_up', 'closure_claim'].includes(kindRaw)) {
+        return res.status(400).json({ error: 'kind must be initial, follow_up, or closure_claim.' });
+      }
+      if (kindRaw === 'closure_claim' && req.user.role !== 'officer' && req.user.role !== 'admin') {
+        return res.status(403).json({ error: 'Only officers or admins can upload closure_claim photos.' });
+      }
+      const stillUnresolved = body.still_unresolved === true || body.still_unresolved === 'true';
 
       const sanitized = validateAndSanitizePhoto(req.file);
       const isReused = isPhotoHashReused(store, sanitized.sha256Hash);
       const saved = savePrivatePhoto(sanitized);
+      savedPhotoPath = saved.storagePath;
 
       const photoRecord = {
         id: crypto.randomUUID(),
@@ -840,7 +921,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         mime_type: sanitized.mimeType,
         size_bytes: sanitized.sizeBytes,
         sha256_hash: sanitized.sha256Hash,
-        kind,
+        kind: kindRaw,
         is_reused: isReused,
         metadata_stripped: sanitized.metadataStripped,
         created_at: clock.nowIso()
@@ -853,19 +934,31 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         eventType: isReused ? 'reused_photo_flagged' : 'evidence_uploaded',
         fromStatus: caseRow.status,
         toStatus: caseRow.status,
-        details: { evidence_id: photoRecord.id, kind, sha256_hash: sanitized.sha256Hash, is_reused: isReused, metadata_stripped: sanitized.metadataStripped }
+        details: {
+          evidence_id: photoRecord.id,
+          kind: kindRaw,
+          sha256_hash: sanitized.sha256Hash,
+          is_reused: isReused,
+          metadata_stripped: sanitized.metadataStripped
+        }
       });
 
+      let reopened = false;
       if (stillUnresolved && caseRow.status === 'claimed_fixed') {
         transitionCaseStatus(store, {
-          caseRow, toStatus: 'reopened', actor: req.user, eventType: 'reopened_with_evidence',
-          details: { evidence_id: photoRecord.id, note: String(req.body?.note || 'Problem remains').slice(0, 300) }
+          caseRow,
+          toStatus: 'reopened',
+          actor: req.user,
+          eventType: 'reopened_with_evidence',
+          details: { evidence_id: photoRecord.id, note: asTrimmedString(body.note, 'Problem remains').slice(0, 300) }
         });
+        reopened = true;
       }
 
       saveStore(store);
       return res.status(201).json({
         ok: true,
+        reopened,
         evidence: {
           id: photoRecord.id, case_id: photoRecord.case_id, mime_type: photoRecord.mime_type,
           size_bytes: photoRecord.size_bytes, sha256_hash: photoRecord.sha256_hash, kind: photoRecord.kind,
@@ -875,6 +968,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         case: sanitizeCaseForResponse(store, caseRow)
       });
     } catch (err) {
+      if (savedPhotoPath) deletePrivatePhoto(savedPhotoPath);
       return handleRouteError(res, err, 'POST /api/cases/:id/evidence');
     }
   });
@@ -896,8 +990,8 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     return res.send(bytes);
   });
 
-  // Manual escalation (idempotent email key)
-  router.post('/cases/:id/escalate', requireAuth, writeLimiter, (req, res) => {
+  // Manual escalation (owner/staff; saves state BEFORE queuing idempotent test email)
+  router.post('/cases/:id/escalate', writeLimiter, requireAuth, (req, res) => {
     try {
       const store = loadStore();
       const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
@@ -905,21 +999,28 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       if (!isUserCaseParty(store, req.user, caseRow)) {
         return res.status(403).json({ error: 'Forbidden.' });
       }
+      const reason = isPlainObject(req.body) ? asTrimmedString(req.body.reason, 'Citizen escalated case').slice(0, 300) : 'Citizen escalated case';
       const { event } = transitionCaseStatus(store, {
         caseRow, toStatus: 'escalated', actor: req.user,
         bypassRole: req.user.id === caseRow.owner_id,
         eventType: 'manual_escalation',
-        details: { reason: String(req.body?.reason || 'Citizen escalated case').slice(0, 300) }
+        details: { reason }
       });
       saveStore(store);
+
       const emailRecord = queueTestEmail({
         caseId: caseRow.id,
         idempotencyKey: `manual-escalate:${caseRow.id}:${caseRow.due_at || 'nodue'}`,
         recipient: process.env.TEST_ESCALATION_EMAIL || 'escalations@example.com',
         subject: `[TEST] Escalation: ${caseRow.ticket_code} (${caseRow.department})`,
-        body: `Case ${caseRow.ticket_code} escalated manually.`
+        body: `Case ${caseRow.ticket_code} escalated manually. Reason: ${reason}`
       });
-      return res.json({ ok: true, event, email_status: emailRecord.status, case: sanitizeCaseForResponse(store, caseRow) });
+      return res.json({
+        ok: true,
+        event,
+        email_status: emailRecord.status,
+        case: sanitizeCaseForResponse(store, caseRow)
+      });
     } catch (err) {
       return handleRouteError(res, err, 'POST /api/cases/:id/escalate');
     }
@@ -939,7 +1040,11 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       return res.status(400).json({ error: 'Invalid lat/lng query parameters.' });
     }
     const radiusRaw = req.query.radius_km !== undefined ? Number(req.query.radius_km) : 5;
-    const radiusKm = Number.isFinite(radiusRaw) && radiusRaw > 0 ? Math.max(0.5, Math.min(50, radiusRaw)) : 5;
+    if (!Number.isFinite(radiusRaw) || radiusRaw <= 0) {
+      return res.status(400).json({ error: 'radius_km must be a positive number.' });
+    }
+    const radiusKm = Math.max(0.5, Math.min(50, radiusRaw));
+    const limit = Math.max(1, Math.min(200, Number(req.query.limit) || 100));
 
     const hazards = store.cases
       .filter((c) => c.is_hazard && c.status !== 'verified_fixed')
@@ -951,7 +1056,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         }
         return true;
       })
-      .slice(0, 100)
+      .slice(0, limit)
       .map(sanitizeCaseForPublicHazard);
 
     return res.json({
