@@ -413,6 +413,7 @@
   </style>
   <link rel="stylesheet" href="/motion/motion.css" />
   <link rel="stylesheet" href="/motion/duet.css" />
+  <script src="/motion/cover-hands.js" defer></script>
   <script type="module" src="/motion/poster-3d.js"></script>
   <script src="/vendor/gsap.min.js" defer></script>
   <script src="/vendor/ScrollTrigger.min.js" defer></script>
@@ -451,11 +452,23 @@
   <!-- SCREEN 1: FULL-VIEWPORT COVER (Theme · Quote · Docs · Guide · Credits)-->
   <!-- ===================================================================== -->
   <section id="duetCover" class="duet-cover w-full">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end my-auto pt-4">
-      <div class="lg:col-span-7">
+    <!-- Full-bleed motion graphic: Radiant static hand + desperate reaching human hand + 35mm film grain -->
+    <div id="coverHandsStage" class="cover-hands-stage" aria-hidden="true">
+      <div class="cover-hands-bloom"></div>
+      <div class="cover-hands-frame">
+        <img src="/assets/hand-divine.webp" alt="" class="cover-hand cover-hand-divine" decoding="async" draggable="false" />
+        <img src="/assets/hand-human.webp" alt="" class="cover-hand cover-hand-human" decoding="async" draggable="false" />
+      </div>
+      <canvas id="coverHandsParticles" class="cover-hands-particles"></canvas>
+      <canvas id="coverFilmGrain" class="cover-film-grain"></canvas>
+      <div class="cover-hands-vignette"></div>
+    </div>
+
+    <div class="duet-cover-inner grid grid-cols-1 lg:grid-cols-12 gap-8 items-end flex-1 pb-8 pt-6">
+      <div class="lg:col-span-7 lg:self-center">
         <h1 class="duet-wordmark">Sankat<wbr/>Saathi<span class="duet-reg">®</span></h1>
       </div>
-      <div class="lg:col-span-5 lg:pb-3 flex flex-col items-start gap-6">
+      <div class="lg:col-span-5 lg:self-end flex flex-col items-start gap-5 lg:pb-2">
         <p class="duet-quote">
           Every broken road, silent drain, and sparking wire deserves to reach the <em>right</em> desk.
         </p>
@@ -463,24 +476,24 @@
           <button type="button" onclick="scrollToGallery()" class="duet-scroll-arrow" aria-label="Scroll to section gallery" title="Scroll to explore sections">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg>
           </button>
-          <button type="button" onclick="scrollToGallery()" class="text-xs font-mono uppercase tracking-[0.12em] text-[#76444e] hover:text-[#460915] transition">
+          <button type="button" onclick="scrollToGallery()" class="duet-cover-cta-label text-xs font-mono uppercase tracking-[0.12em] text-[#f2e5dc] hover:text-[#faf5ec] transition">
             Click a section below to open
           </button>
         </div>
       </div>
     </div>
 
-    <div class="pt-6 border-t border-[rgba(78,11,24,0.2)] flex flex-wrap items-center justify-between gap-4 text-xs text-[#76444e]">
+    <div class="duet-cover-footer pt-6 border-t border-[rgba(250,245,236,0.22)] flex flex-wrap items-center justify-between gap-4 text-xs text-[#e5d2cb]">
       <div class="flex flex-wrap items-center gap-5">
-        <button type="button" onclick="openDuetModal('duetDocsModal')" class="hover:text-[#460915] font-medium transition">Docs</button>
-        <button type="button" onclick="openDuetModal('duetCreditsModal')" class="hover:text-[#460915] font-medium transition">Credits</button>
-        <button type="button" onclick="openDuetModal('duetContactModal')" class="hover:text-[#460915] font-medium transition">Contact</button>
-        <button type="button" onclick="openTutorial(true)" class="hover:text-[#460915] font-medium transition">Voice Guide</button>
+        <button type="button" onclick="openDuetModal('duetDocsModal')" class="hover:text-[#faf5ec] font-medium transition">Docs</button>
+        <button type="button" onclick="openDuetModal('duetCreditsModal')" class="hover:text-[#faf5ec] font-medium transition">Credits</button>
+        <button type="button" onclick="openDuetModal('duetContactModal')" class="hover:text-[#faf5ec] font-medium transition">Contact</button>
+        <button type="button" onclick="openTutorial(true)" class="hover:text-[#faf5ec] font-medium transition">Voice Guide</button>
       </div>
       <div class="flex flex-wrap items-center gap-4 font-mono text-[10.5px] uppercase tracking-[0.08em]">
         <span>23 Indian Languages</span>
         <span>Draft-Only</span>
-        <a href="tel:112" class="text-[#b42318] font-semibold hover:underline">Emergency 112 / 1912</a>
+        <a href="tel:112" class="text-[#ffb4ab] font-semibold hover:underline">Emergency 112 / 1912</a>
       </div>
     </div>
   </section>
