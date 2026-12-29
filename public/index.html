@@ -410,9 +410,87 @@
     body.aparichit-3 #aparichitTakeoverBar { display: flex; }
     body.aparichit-3 #aparichitEyeWatermark { opacity: 0.16; }
 
+    /* ===================================================================== */
+    /* AI Motion-Graphics Bot Guide, Spotlight & Live Synchronized Captions  */
+    /* ===================================================================== */
+    #aiGuideSpotlight {
+      position: fixed;
+      pointer-events: none;
+      z-index: 46;
+      border-radius: 18px;
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.38), 0 0 0 6px rgba(56, 189, 248, 0.28), 0 0 36px rgba(37, 99, 235, 0.55);
+      transition: top 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+                  left 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+                  width 0.62s cubic-bezier(0.22, 1, 0.36, 1),
+                  height 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #aiGuideBot {
+      position: fixed;
+      z-index: 48;
+      width: 112px;
+      pointer-events: none;
+      transition: left 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes aiBotHover {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-9px) rotate(1.5deg); }
+    }
+    @keyframes aiBotSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes aiBotBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.12); }
+    }
+    .ai-bot-float {
+      animation: aiBotHover 3s ease-in-out infinite;
+    }
+    .ai-bot-orbit {
+      transform-origin: 50px 50px;
+      animation: aiBotSpin 8s linear infinite;
+    }
+    .ai-bot-eye {
+      transform-origin: center;
+      animation: aiBotBlink 4.4s ease-in-out infinite;
+    }
+    #aiGuideBot .bot-mouth-bar {
+      transform-origin: center;
+      transition: opacity 0.2s ease;
+      opacity: 0.45;
+    }
+    #aiGuideBot.is-speaking .bot-mouth-bar {
+      opacity: 1;
+      animation: eqBar 0.55s ease-in-out infinite;
+    }
+    #aiGuideBot.is-speaking .ai-bot-aura {
+      opacity: 0.85;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.7));
+    }
+    #aiGuideCaptionDock {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 49;
+      width: min(95vw, 720px);
+    }
+    #aiGuideCaptionText .cap-word {
+      transition: color 0.14s ease, background-color 0.14s ease;
+      border-radius: 4px;
+      padding: 0 1px;
+    }
+    #aiGuideCaptionText .cap-word.is-spoken {
+      color: #0f2964;
+      background-color: rgba(191, 219, 254, 0.6);
+      font-weight: 600;
+    }
   </style>
   <link rel="stylesheet" href="/motion/motion.css" />
   <link rel="stylesheet" href="/motion/duet.css" />
+  <script src="/i18n/translations.js"></script>
   <script src="/motion/cover-hands.js" defer></script>
   <script type="module" src="/motion/poster-3d.js"></script>
   <script src="/vendor/gsap.min.js" defer></script>
@@ -436,14 +514,16 @@
         <span class="inline-flex w-6 h-6 rounded-sm bg-[#4e0b18] items-center justify-center" aria-hidden="true">
           <span class="w-2.5 h-2.5 rounded-full bg-[#faf5ec]"></span>
         </span>
-        <span class="text-xs font-medium tracking-tight text-[#460915] whitespace-nowrap">Civic complaint router · India</span>
+        <span class="text-xs font-medium tracking-tight text-[#460915] whitespace-nowrap" data-i18n="brand_tagline">Civic complaint router · India</span>
       </a>
-      <div class="flex items-center gap-4 sm:gap-6">
-        <button type="button" onclick="openDuetModal('duetDocsModal')" class="duet-nav-link hidden sm:inline">Docs</button>
-        <button type="button" onclick="openDuetModal('duetCreditsModal')" class="duet-nav-link hidden md:inline">Credits</button>
-        <button type="button" onclick="openDuetModal('duetContactModal')" class="duet-nav-link hidden md:inline">Contact</button>
-        <button type="button" onclick="openTutorial(true)" class="duet-nav-link">Guide</button>
-        <button type="button" onclick="scrollToWorkspace('report')" class="duet-cta-link">Start a report ↗</button>
+      <div class="flex items-center gap-3 sm:gap-5">
+        <button type="button" onclick="openDuetModal('duetDocsModal')" class="duet-nav-link hidden sm:inline" data-i18n="nav_docs">Docs</button>
+        <button type="button" onclick="openDuetModal('duetCreditsModal')" class="duet-nav-link hidden md:inline" data-i18n="nav_credits">Credits</button>
+        <button type="button" onclick="openDuetModal('duetContactModal')" class="duet-nav-link hidden md:inline" data-i18n="nav_contact">Contact</button>
+        <button type="button" onclick="openTutorial(true)" class="duet-nav-link" data-i18n="nav_guide">Guide</button>
+        <button type="button" id="duetTopLangBtn" onclick="openTutorial(true)" class="duet-nav-link font-mono text-xs px-2 py-0.5 rounded border border-[#ded8cb] bg-white/75 hover:border-[#8f321e]" title="Choose language (23 Indian languages)">🌐 English</button>
+        <button type="button" id="duetTopAuthBtn" onclick="openAuthModal()" class="duet-nav-link" data-i18n="nav_signin">Sign In</button>
+        <button type="button" onclick="scrollToWorkspace('report')" class="duet-cta-link" data-i18n="nav_start_report">Start a report ↗</button>
       </div>
     </div>
   </div>
@@ -469,14 +549,14 @@
         <h1 class="duet-wordmark">Sankat<wbr/>Saathi<span class="duet-reg">®</span></h1>
       </div>
       <div class="lg:col-span-5 lg:self-end flex flex-col items-start gap-5 lg:pb-2">
-        <p class="duet-quote">
+        <p class="duet-quote" data-i18n="cover_quote">
           Every broken road, silent drain, and sparking wire deserves to reach the <em>right</em> desk.
         </p>
         <div class="flex items-center gap-4">
           <button type="button" onclick="scrollToGallery()" class="duet-scroll-arrow" aria-label="Scroll to section gallery" title="Scroll to explore sections">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="7" x2="17" y2="17"/><polyline points="17 7 17 17 7 17"/></svg>
           </button>
-          <button type="button" onclick="scrollToGallery()" class="duet-cover-cta-label text-xs font-mono uppercase tracking-[0.12em] text-[#f2e5dc] hover:text-[#faf5ec] transition">
+          <button type="button" onclick="scrollToGallery()" class="duet-cover-cta-label text-xs font-mono uppercase tracking-[0.12em] text-[#f2e5dc] hover:text-[#faf5ec] transition" data-i18n="cover_scroll_hint">
             Click a section below to open
           </button>
         </div>
@@ -485,15 +565,15 @@
 
     <div class="duet-cover-footer pt-6 border-t border-[rgba(250,245,236,0.22)] flex flex-wrap items-center justify-between gap-4 text-xs text-[#e5d2cb]">
       <div class="flex flex-wrap items-center gap-5">
-        <button type="button" onclick="openDuetModal('duetDocsModal')" class="hover:text-[#faf5ec] font-medium transition">Docs</button>
-        <button type="button" onclick="openDuetModal('duetCreditsModal')" class="hover:text-[#faf5ec] font-medium transition">Credits</button>
-        <button type="button" onclick="openDuetModal('duetContactModal')" class="hover:text-[#faf5ec] font-medium transition">Contact</button>
-        <button type="button" onclick="openTutorial(true)" class="hover:text-[#faf5ec] font-medium transition">Voice Guide</button>
+        <button type="button" onclick="openDuetModal('duetDocsModal')" class="hover:text-[#faf5ec] font-medium transition" data-i18n="nav_docs">Docs</button>
+        <button type="button" onclick="openDuetModal('duetCreditsModal')" class="hover:text-[#faf5ec] font-medium transition" data-i18n="nav_credits">Credits</button>
+        <button type="button" onclick="openDuetModal('duetContactModal')" class="hover:text-[#faf5ec] font-medium transition" data-i18n="nav_contact">Contact</button>
+        <button type="button" onclick="openTutorial(true)" class="hover:text-[#faf5ec] font-medium transition" data-i18n="btn_voice_guide">Voice Guide</button>
       </div>
       <div class="flex flex-wrap items-center gap-4 font-mono text-[10.5px] uppercase tracking-[0.08em]">
-        <span>23 Indian Languages</span>
-        <span>Draft-Only</span>
-        <a href="tel:112" class="text-[#ffb4ab] font-semibold hover:underline">Emergency 112 / 1912</a>
+        <span data-i18n="cover_langs_badge">23 Indian Languages</span>
+        <span data-i18n="cover_draft_badge">Draft-Only</span>
+        <a href="tel:112" class="text-[#ffb4ab] font-semibold hover:underline" data-i18n="cover_emergency">Emergency 112 / 1912</a>
       </div>
     </div>
   </section>
@@ -506,7 +586,7 @@
       <button type="button" class="duet-poster is-active" data-poster="report">
         <canvas id="posterCanvasReport" class="duet-poster-canvas" aria-hidden="true"></canvas>
         <div class="flex items-start justify-between gap-2">
-          <span class="duet-poster-title">Report</span>
+          <span class="duet-poster-title" data-i18n="tab_report">Report</span>
           <span class="duet-poster-index">01</span>
         </div>
         <div class="duet-poster-meta">
@@ -518,7 +598,7 @@
       <button type="button" class="duet-poster" data-poster="tracker">
         <canvas id="posterCanvasTracker" class="duet-poster-canvas" aria-hidden="true"></canvas>
         <div class="flex items-start justify-between gap-2">
-          <span class="duet-poster-title">Tracker</span>
+          <span class="duet-poster-title" data-i18n="tab_tracker">Tracker</span>
           <span class="duet-poster-index">02</span>
         </div>
         <div class="duet-poster-meta">
@@ -530,7 +610,7 @@
       <button type="button" class="duet-poster" data-poster="feed">
         <canvas id="posterCanvasFeed" class="duet-poster-canvas" aria-hidden="true"></canvas>
         <div class="flex items-start justify-between gap-2">
-          <span class="duet-poster-title">Feed</span>
+          <span class="duet-poster-title" data-i18n="tab_feed">Feed</span>
           <span class="duet-poster-index">03</span>
         </div>
         <div class="duet-poster-meta">
@@ -542,7 +622,7 @@
       <button type="button" class="duet-poster" data-poster="call">
         <canvas id="posterCanvasCall" class="duet-poster-canvas" aria-hidden="true"></canvas>
         <div class="flex items-start justify-between gap-2">
-          <span class="duet-poster-title">Call</span>
+          <span class="duet-poster-title" data-i18n="tab_call">Call</span>
           <span class="duet-poster-index">04</span>
         </div>
         <div class="duet-poster-meta">
@@ -554,7 +634,7 @@
       <button type="button" class="duet-poster" data-poster="tools">
         <canvas id="posterCanvasTools" class="duet-poster-canvas" aria-hidden="true"></canvas>
         <div class="flex items-start justify-between gap-2">
-          <span class="duet-poster-title">Tools</span>
+          <span class="duet-poster-title" data-i18n="tab_tools">Tools</span>
           <span class="duet-poster-index">05</span>
         </div>
         <div class="duet-poster-meta">
@@ -580,7 +660,7 @@
   <!-- ===================================================================== -->
   <div id="workspaceShell" class="duet-workspace-wrap is-closed">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-2 flex items-center justify-between text-xs text-[#76444e]">
-    <button type="button" onclick="scrollToGallery()" class="hover:text-[#460915] font-medium transition inline-flex items-center gap-1.5">← Back to 5-section gallery</button>
+    <button type="button" onclick="scrollToGallery()" class="hover:text-[#460915] font-medium transition inline-flex items-center gap-1.5" data-i18n="back_gallery">← Back to 5-section gallery</button>
     <span class="font-mono text-[10px] uppercase tracking-[0.12em]">Live Workspace</span>
   </div>
   <!-- Sticky Top Navigation -->
@@ -611,26 +691,26 @@
 
       <!-- Desktop Tab Switcher -->
       <nav class="hidden md:flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 shrink-0" aria-label="Primary">
-        <button id="tabBtnReport" onclick="switchTab('report')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
+        <button id="tabBtnReport" onclick="switchTab('report')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5" data-i18n="tab_report">
           Report
         </button>
         <button id="tabBtnTracker" onclick="switchTab('tracker')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
-          <span>Tracker</span>
+          <span data-i18n="tab_tracker">Tracker</span>
           <span id="trackerCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">2</span>
         </button>
         <button id="tabBtnFeed" onclick="switchTab('feed')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
-          Feed
+          <span data-i18n="tab_feed">Feed</span>
           <span id="feedCountBadge" class="ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">3</span>
         </button>
-        <button id="tabBtnCall" onclick="switchTab('call')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
+        <button id="tabBtnCall" onclick="switchTab('call')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5" data-i18n="tab_call">
           Call
         </button>
-        <button id="tabBtnTools" onclick="switchTab('tools')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5">
+        <button id="tabBtnTools" onclick="switchTab('tools')" class="tab-btn whitespace-nowrap px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all flex items-center gap-1.5" data-i18n="tab_tools">
           Tools
         </button>
       </nav>
 
-      <!-- Right Controls: Danger + Theme + Auth + Voice Guide + Mode Toggle -->
+      <!-- Right Controls: Danger + Language + Auth + Voice Guide + Mode Toggle -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button
           type="button"
@@ -638,7 +718,16 @@
           class="whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-red-300 bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition"
           title="Instant emergency safety warning (requires NO AI or API key)"
         >
-          <span>⚠</span><span class="hidden sm:inline">112 Danger</span>
+          <span>⚠</span><span class="hidden sm:inline" data-i18n="btn_danger_112">112 Danger</span>
+        </button>
+        <button
+          type="button"
+          id="headerLangBtn"
+          onclick="openTutorial(true)"
+          class="whitespace-nowrap flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition"
+          title="Change website language (23 Indian languages)"
+        >
+          <span aria-hidden="true">🌐</span><span id="headerLangLabel" class="hidden sm:inline">English</span>
         </button>
         <button
           type="button"
@@ -647,16 +736,16 @@
           class="whitespace-nowrap flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition"
           title="Sign in to save private cases on the server"
         >
-          <span id="authHeaderLabel">Sign In</span>
+          <span id="authHeaderLabel" data-i18n="nav_signin">Sign In</span>
         </button>
         <button
           type="button"
-          onclick="openTutorial(true)"
+          onclick="startAiBotTour(0)"
           class="whitespace-nowrap flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition"
-          title="Launch interactive voice-guided navigation tutorial"
+          title="Launch animated AI Voice Guide tour around the website"
         >
           <svg class="w-3.5 h-3.5 text-indigo-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          <span class="hidden 2xl:inline">Voice Guide</span>
+          <span class="hidden 2xl:inline" data-i18n="btn_voice_guide">Voice Guide</span>
         </button>
 
         <button
@@ -679,17 +768,17 @@
     <!-- Mobile Tab Switcher -->
     <div class="md:hidden border-t border-slate-200/70 px-4 py-2 bg-white">
       <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl">
-        <button id="tabBtnReportMobile" onclick="switchTab('report')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">Report</button>
+        <button id="tabBtnReportMobile" onclick="switchTab('report')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all" data-i18n="tab_report">Report</button>
         <button id="tabBtnTrackerMobile" onclick="switchTab('tracker')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1">
-          Tracker
+          <span data-i18n="tab_tracker">Tracker</span>
           <span id="trackerCountBadgeMobile" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">2</span>
         </button>
         <button id="tabBtnFeedMobile" onclick="switchTab('feed')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1">
-          Feed
+          <span data-i18n="tab_feed">Feed</span>
           <span id="feedCountBadgeMobile" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700 leading-none">3</span>
         </button>
-        <button id="tabBtnCallMobile" onclick="switchTab('call')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">Call</button>
-        <button id="tabBtnToolsMobile" onclick="switchTab('tools')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all">Tools</button>
+        <button id="tabBtnCallMobile" onclick="switchTab('call')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all" data-i18n="tab_call">Call</button>
+        <button id="tabBtnToolsMobile" onclick="switchTab('tools')" class="tab-btn-m py-2 rounded-lg text-xs font-bold transition-all" data-i18n="tab_tools">Tools</button>
       </div>
     </div>
   </header>
@@ -712,18 +801,18 @@
         <div class="flex items-start gap-3">
           <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 text-xl" aria-hidden="true">⚠️</div>
           <div>
-            <p class="text-[11px] font-extrabold uppercase tracking-widest text-red-100">Immediate Safety Warning</p>
+            <p class="text-[11px] font-extrabold uppercase tracking-widest text-red-100" data-i18n="safety_title">Immediate Safety Warning</p>
             <p id="emergencySafetyText" class="text-base sm:text-lg font-extrabold leading-snug mt-0.5">
               Stay away. Call 112, or 1912 for power faults.
             </p>
-            <p class="text-xs text-red-100 mt-1">
-              SankatSaathi prepares complaint drafts only — it does <strong>not</strong> send reports automatically. Do not wait for a ticket during an emergency.
+            <p class="text-xs text-red-100 mt-1" data-i18n="safety_sub">
+              SankatSaathi prepares complaint drafts only — it does not send reports automatically. Do not wait for a ticket during an emergency.
             </p>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <a href="tel:112" class="px-4 py-2 rounded-xl bg-white text-red-700 hover:bg-red-50 font-extrabold text-xs shadow-sm transition">Call 112 (Emergency)</a>
-          <a id="emergencyPowerCallBtn" href="tel:1912" class="px-4 py-2 rounded-xl bg-amber-300 text-slate-900 hover:bg-amber-200 font-extrabold text-xs shadow-sm transition">Call 1912 (Power)</a>
+          <a href="tel:112" class="px-4 py-2 rounded-xl bg-white text-red-700 hover:bg-red-50 font-extrabold text-xs shadow-sm transition" data-i18n="btn_call_112">Call 112 (Emergency)</a>
+          <a id="emergencyPowerCallBtn" href="tel:1912" class="px-4 py-2 rounded-xl bg-amber-300 text-slate-900 hover:bg-amber-200 font-extrabold text-xs shadow-sm transition" data-i18n="btn_call_1912">Call 1912 (Power)</a>
           <button type="button" aria-label="Dismiss safety warning" onclick="document.getElementById('emergencySafetyBanner').classList.add('hidden')" class="px-2.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs transition">&times;</button>
         </div>
       </div>
@@ -755,11 +844,11 @@
     <section id="panelReport" class="sm-section-slide space-y-6">
 
       <!-- Opening Dispatch Spread: Specific Claim + Real Product Slip (per DESIGN.md) -->
-      <div class="sm-spread-shell sm-hero-stage">
+      <div id="heroSpreadCard" class="sm-spread-shell sm-hero-stage">
         <div class="sm-spread-deck grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
           <div class="lg:col-span-7 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <p class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6d4d53]">
+              <p class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6d4d53]" data-i18n="hero_kicker">
                 23 Indian Languages · 4 Authorities · Draft-Only
               </p>
               <div class="sm-chapter-dots" role="tablist" aria-label="Switch section">
@@ -772,29 +861,30 @@
             </div>
 
             <h2
+              id="heroSpreadHeadline"
               data-sm-heading
               data-sm-text="Say what broke in your language. Get the exact DISCOM, PWD, or civic notice."
               data-sm-accent="exact"
               class="text-2xl sm:text-[2.35rem] lg:text-[2.6rem] font-bold tracking-[-0.025em] leading-[1.12] text-[#2a0b12]"
             >Say what broke in your language. Get the exact DISCOM, PWD, or civic notice.</h2>
 
-            <p class="text-sm sm:text-[15px] text-[#6d4d53] leading-relaxed max-w-2xl">
+            <p class="text-sm sm:text-[15px] text-[#6d4d53] leading-relaxed max-w-2xl" data-i18n="hero_desc">
               Speak a complaint in Hindi, Bengali, Tamil, or 20 other languages and attach a photo. SankatSaathi checks safety words before any API call, picks the owning office, and drafts a copy-ready English notice with its SLA deadline.
             </p>
 
             <div class="flex flex-wrap items-center gap-3 pt-1">
               <button type="button" onclick="document.getElementById('reportForm').scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('complaintText')?.focus({ preventScroll: true });" class="sm-btn px-4 py-2.5 rounded-md bg-civic-600 text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2">
-                <span>Draft a complaint notice</span>
+                <span data-i18n="hero_btn_draft">Draft a complaint notice</span>
                 <span aria-hidden="true">↓</span>
               </button>
               <button type="button" onclick="switchTab('tracker')" class="sm-btn px-3.5 py-2.5 rounded-md border border-[#c8b39a] bg-white hover:border-[#6b1122] text-[#2a0b12] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5">
-                <span>Open Tracker</span>
+                <span data-i18n="hero_btn_tracker">Open Tracker</span>
                 <span aria-hidden="true">→</span>
               </button>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#dfd1be]">
-              <span class="font-mono text-[10px] uppercase tracking-wider text-[#6d4d53] mr-1">Load sample:</span>
+              <span class="font-mono text-[10px] uppercase tracking-wider text-[#6d4d53] mr-1" data-i18n="hero_samples_lbl">Load sample:</span>
               <button type="button" onclick="loadSample('electricity')" class="sm-btn px-2 py-1 rounded text-[11px] font-medium bg-[#fbf3e4] hover:bg-[#f5e6c8] text-[#7c4a00] border border-[#dfc38e]">Live Wire (HI)</button>
               <button type="button" onclick="loadSample('pwd')" class="sm-btn px-2 py-1 rounded text-[11px] font-medium bg-[#faf5ec] hover:bg-[#f3e1e4] text-[#2a0b12] border border-[#dfd1be]">Pothole (BN)</button>
               <button type="button" onclick="loadSample('municipal')" class="sm-btn px-2 py-1 rounded text-[11px] font-medium bg-[#e6f2ec] hover:bg-[#d3e8dd] text-[#146c43] border border-[#b4d6c4]">Drain Leak (TA)</button>
@@ -849,9 +939,9 @@
           <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
               <span class="w-6 h-6 rounded-full bg-civic-50 text-civic-700 flex items-center justify-center text-xs font-extrabold">1</span>
-              Describe the Issue
+              <span data-i18n="step1_title">Describe the Issue</span>
             </h3>
-            <span class="text-xs font-medium text-slate-400">23 Languages · Voice · Photo</span>
+            <span class="text-xs font-medium text-slate-400" data-i18n="step1_meta">23 Languages · Voice · Photo</span>
           </div>
 
           <div class="p-5 sm:p-6 space-y-5">
@@ -859,7 +949,7 @@
             <!-- Upgraded 23-Language Selector -->
             <div id="langSelectorBlock">
               <div class="flex items-center justify-between mb-2">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Preferred Language</label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="lbl_pref_lang">Preferred Language</label>
                 <span id="selectedLangBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                   Bulbul v3 Voice
                 </span>
@@ -879,7 +969,7 @@
                     <div class="text-sm font-extrabold text-slate-900 truncate" id="selectedLangDisplay">हिन्दी / Hinglish · Hindi</div>
                     <div class="text-[11px] text-slate-500" id="selectedLangMeta">hi-IN · Full Bulbul v3 Voice + Saaras STT</div>
                   </div>
-                  <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-civic-700 shrink-0">
+                  <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-civic-700 shrink-0" data-i18n="btn_all_23">
                     All 23 ▾
                   </span>
                 </button>
@@ -889,7 +979,7 @@
             <!-- Photo Upload Dropzone -->
             <div>
               <div class="flex items-center justify-between mb-2">
-                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Photo Evidence <span class="font-normal normal-case text-slate-400">(optional)</span></label>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="lbl_photo_ev">Photo Evidence</label>
                 <button type="button" id="removePhotoBtn" onclick="clearPhoto()" class="hidden text-xs font-semibold text-rose-600 hover:text-rose-700">Remove photo</button>
               </div>
 
@@ -905,8 +995,8 @@
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                   </div>
                   <div class="min-w-0">
-                    <p class="text-sm font-semibold text-slate-800">Click to upload or drag &amp; drop a photo</p>
-                    <p class="text-xs text-slate-500 mt-0.5">JPG, PNG, or WebP · Attached as visual evidence</p>
+                    <p class="text-sm font-semibold text-slate-800" data-i18n="dropzone_title">Click to upload or drag &amp; drop a photo</p>
+                    <p class="text-xs text-slate-500 mt-0.5" data-i18n="dropzone_sub">JPG, PNG, or WebP · Attached as visual evidence</p>
                   </div>
                 </div>
 
@@ -923,13 +1013,14 @@
 
             <!-- Location Input -->
             <div>
-              <label for="locationInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Location / Landmark</label>
+              <label for="locationInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2" data-i18n="lbl_location">Location / Landmark</label>
               <div class="flex gap-2">
                 <div class="relative flex-1">
                   <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                   <input
                     id="locationInput"
                     type="text"
+                    data-i18n-placeholder="loc_placeholder"
                     placeholder="e.g., Near Salt Lake Sector V Metro, Ward 34, Kolkata"
                     class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-civic-600/20 focus:border-civic-600 transition"
                     required
@@ -937,7 +1028,7 @@
                 </div>
                 <button type="button" onclick="pinCurrentLocation()" id="geoBtn" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5 shrink-0 transition">
                   <svg class="w-4 h-4 text-civic-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>
-                  <span class="hidden sm:inline">Pin GPS</span>
+                  <span class="hidden sm:inline" data-i18n="btn_pin_gps">Pin GPS</span>
                 </button>
               </div>
             </div>
@@ -945,7 +1036,7 @@
             <!-- Voice Recorder + Complaint Text -->
             <div>
               <div class="flex items-center justify-between mb-2">
-                <label for="complaintText" class="block text-xs font-bold uppercase tracking-wider text-slate-500">Voice Rant or Written Complaint</label>
+                <label for="complaintText" class="block text-xs font-bold uppercase tracking-wider text-slate-500" data-i18n="lbl_voice_or_text">Voice Rant or Written Complaint</label>
                 <span id="liveRouteHint" class="text-[11px] font-semibold text-slate-400 transition-colors"></span>
               </div>
 
@@ -957,8 +1048,8 @@
                     <svg id="recordStopIcon" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
                   </button>
                   <div class="min-w-0">
-                    <p id="recordStatusTitle" class="text-sm font-bold text-slate-800">Record in your own language</p>
-                    <p id="recordStatusSub" class="text-xs text-slate-500">Sarvam Saaras STT supports all 23 Indian languages</p>
+                    <p id="recordStatusTitle" class="text-sm font-bold text-slate-800" data-i18n="record_title">Record in your own language</p>
+                    <p id="recordStatusSub" class="text-xs text-slate-500" data-i18n="record_sub">Sarvam Saaras STT supports all 23 Indian languages</p>
                   </div>
                 </div>
 
@@ -996,7 +1087,7 @@
               id="submitReportBtn"
               class="sm-btn w-full py-3.5 px-5 rounded-xl bg-civic-600 hover:bg-civic-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              <span>Route &amp; Draft Official Complaint</span>
+              <span data-i18n="btn_submit_report">Route &amp; Draft Official Complaint</span>
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
           </div>
@@ -1008,10 +1099,10 @@
           <div id="routingMatrixCard" class="ss-card rounded-3xl overflow-hidden">
             <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
               <div>
-                <h3 class="text-sm font-bold text-slate-900">Smart 4-Department Routing Matrix</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Not every problem belongs to the Municipality.</p>
+                <h3 class="text-sm font-bold text-slate-900" data-i18n="matrix_title">Smart 4-Department Routing Matrix</h3>
+                <p class="text-xs text-slate-500 mt-0.5" data-i18n="matrix_sub">Not every problem belongs to the Municipality.</p>
               </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">SLA-Backed</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600" data-i18n="matrix_badge">SLA-Backed</span>
             </div>
             <div id="routingMatrixGrid" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             <div id="routingMatrixFooter" class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -1075,12 +1166,12 @@
     <section id="panelTracker" class="hidden space-y-6">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Ticket Tracker &amp; SLA Escalation</h2>
-          <p class="mt-1 text-sm text-slate-600">Monitor routed civic complaints and trigger instant SLA-breach auto-escalation to higher authorities.</p>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900" data-i18n="tracker_title">Ticket Tracker &amp; SLA Escalation</h2>
+          <p class="mt-1 text-sm text-slate-600" data-i18n="tracker_sub">Monitor routed civic complaints and trigger instant SLA-breach auto-escalation to higher authorities.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button type="button" onclick="resetDemoData()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition">Reset Demo Tickets</button>
-          <button type="button" onclick="switchTab('report')" class="px-4 py-2 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition">+ New Complaint</button>
+          <button type="button" onclick="resetDemoData()" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-600 transition" data-i18n="btn_reset_demo">Reset Demo Tickets</button>
+          <button type="button" onclick="switchTab('report')" class="px-4 py-2 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition" data-i18n="btn_new_complaint">+ New Complaint</button>
         </div>
       </div>
 
@@ -1110,14 +1201,14 @@
 
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-card">
         <div class="flex flex-wrap items-center gap-1.5" id="statusFilters">
-          <button type="button" data-status="all" onclick="setStatusFilter('all')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">All</button>
-          <button type="button" data-status="drafted" onclick="setStatusFilter('drafted')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Drafted</button>
-          <button type="button" data-status="filed" onclick="setStatusFilter('filed')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Filed</button>
-          <button type="button" data-status="acknowledged" onclick="setStatusFilter('acknowledged')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Acknowledged</button>
-          <button type="button" data-status="claimed_fixed" onclick="setStatusFilter('claimed_fixed')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Claimed Fixed</button>
-          <button type="button" data-status="verified_fixed" onclick="setStatusFilter('verified_fixed')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Verified Fixed</button>
-          <button type="button" data-status="escalated" onclick="setStatusFilter('escalated')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Escalated</button>
-          <button type="button" data-status="reopened" onclick="setStatusFilter('reopened')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition">Reopened</button>
+          <button type="button" data-status="all" onclick="setStatusFilter('all')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filter_all">All</button>
+          <button type="button" data-status="drafted" onclick="setStatusFilter('drafted')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filter_drafted">Drafted</button>
+          <button type="button" data-status="filed" onclick="setStatusFilter('filed')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filter_filed">Filed</button>
+          <button type="button" data-status="acknowledged" onclick="setStatusFilter('acknowledged')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filter_ack">Acknowledged</button>
+          <button type="button" data-status="claimed_fixed" onclick="setStatusFilter('claimed_fixed')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filter_claimed">Claimed Fixed</button>
+          <button type="button" data-status="verified_fixed" onclick="setStatusFilter('verified_fixed')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filter_verified">Verified Fixed</button>
+          <button type="button" data-status="escalated" onclick="setStatusFilter('escalated')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filter_escalated">Escalated</button>
+          <button type="button" data-status="reopened" onclick="setStatusFilter('reopened')" class="status-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold transition" data-i18n="filter_reopened">Reopened</button>
         </div>
         <select id="deptFilter" onchange="renderTracker()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-civic-600/20">
           <option value="all">All Departments</option>
@@ -1137,7 +1228,7 @@
     <section id="panelFeed" class="hidden space-y-5 max-w-4xl mx-auto">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Civic Feed</h2>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900" data-i18n="feed_title">Civic Feed</h2>
           <p class="mt-1 text-sm text-slate-600">
             Simple community feed. Posts marked <span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[11px] font-bold">AI Agent</span> are simulated demo residents controlled via the Dev Console (<code class="font-mono text-xs">Ctrl+Shift+D</code> → <code class="font-mono text-xs">agents</code>).
           </p>
@@ -1150,7 +1241,7 @@
       <!-- Post Composer -->
       <form onsubmit="submitFeedPost(event)" class="ss-card rounded-2xl p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between">
-          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Create a Post</p>
+          <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500" data-i18n="feed_create">Create a Post</p>
           <span class="text-[11px] text-slate-400">Posted as <strong>You</strong></span>
         </div>
         <input id="feedTitleInput" type="text" required maxlength="140" placeholder="Short title (e.g., Streetlight out near Park Gate)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 ss-input text-sm" />
@@ -1179,7 +1270,7 @@
             </button>
             <span class="text-[11px] text-slate-400">Stored locally in your browser.</span>
           </div>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition">Post to Feed</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition" data-i18n="feed_post_btn">Post to Feed</button>
         </div>
       </form>
 
@@ -1193,8 +1284,8 @@
       <div class="ss-card rounded-3xl p-4 sm:p-5 space-y-3.5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">1-on-1 Multilingual Voice Call</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Speak or type in any of the 23 supported languages. Powered by Saaras STT + Sarvam LLM + cached Bulbul v3.</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900" data-i18n="call_title">1-on-1 Multilingual Voice Call</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5" data-i18n="call_sub">Speak or type in any of the 23 supported languages. Powered by Saaras STT + Sarvam LLM + cached Bulbul v3.</p>
           </div>
           <div class="flex items-center gap-2">
             <span id="atmosphereBadge" class="px-3 py-1 rounded-full text-[11px] font-bold border bg-slate-100 border-slate-200 text-slate-600">Atmosphere: 0/3 Calm</span>
@@ -1212,9 +1303,9 @@
             class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-civic-600 to-civic-900 text-white shadow-lift flex flex-col items-center justify-center gap-1 transition-all hover:scale-105 active:scale-95"
           >
             <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-            <span id="callOrbLabel" class="text-[11px] font-extrabold uppercase tracking-wider">Start Call</span>
+            <span id="callOrbLabel" class="text-[11px] font-extrabold uppercase tracking-wider" data-i18n="call_orb_start">Start Call</span>
           </button>
-          <p id="callStatusText" class="text-xs font-semibold text-slate-500">Tap the orb to talk, or type below.</p>
+          <p id="callStatusText" class="text-xs font-semibold text-slate-500" data-i18n="call_status_idle">Tap the orb to talk, or type below.</p>
         </div>
 
         <!-- Live Call Transcript -->
@@ -1228,7 +1319,7 @@
         <!-- Text Turn Input (for quiet testing / no mic) -->
         <form onsubmit="submitCallTextTurn(event)" class="flex gap-2">
           <input id="callTextInput" type="text" placeholder="Type what you say on the call..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white ss-input text-sm" />
-          <button type="submit" id="callSendBtn" class="px-4 py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition shrink-0">Send</button>
+          <button type="submit" id="callSendBtn" class="px-4 py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition shrink-0" data-i18n="call_send_btn">Send</button>
           <button type="button" onclick="resetCallSession()" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600 text-xs font-bold transition shrink-0" title="Start a fresh /api/chat session">New</button>
         </form>
         <p id="callSessionMeta" class="text-[11px] font-mono text-slate-400">Session: not started · Endpoint: POST /api/chat (3-mode intent gate)</p>
@@ -1242,22 +1333,22 @@
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <p class="font-mono text-[10.5px] uppercase tracking-[0.14em] text-[#6d4d53] mb-1">System Internals &amp; Field Lab</p>
-          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#2a0b12]">How Routing Works &amp; Ops Tools</h2>
-          <p class="mt-1 text-sm text-[#6d4d53]">Pipeline architecture, crew routing, IoT drain sensors, time machine, and rule replay.</p>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#2a0b12]" data-i18n="tools_title">How Routing Works &amp; Ops Tools</h2>
+          <p class="mt-1 text-sm text-[#6d4d53]" data-i18n="tools_sub">Pipeline architecture, crew routing, IoT drain sensors, time machine, and rule replay.</p>
         </div>
       </div>
 
       <!-- Asymmetric Honesty Strip (replaces generic 4-box feature filler) -->
       <div class="sm-honesty-strip">
         <div class="p-4 sm:p-5">
-          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#146c43] font-semibold mb-1.5">One thing this actually solves</p>
-          <p class="text-sm text-[#2a0b12] leading-relaxed">
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#146c43] font-semibold mb-1.5" data-i18n="tools_solve_lbl">One thing this actually solves</p>
+          <p class="text-sm text-[#2a0b12] leading-relaxed" data-i18n="tools_solve_txt">
             Most civic complaints stall because a pothole goes to the Municipality instead of PWD, or a sparking wire gets buried behind a form. Every submission runs zero-AI safety rules first, strips photo GPS/EXIF on disk, and ties the draft to a real <span class="font-mono text-xs font-semibold">24h–120h</span> escalation clock.
           </p>
         </div>
         <div class="p-4 sm:p-5 bg-[#faf5ec]">
-          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9a5b00] font-semibold mb-1.5">What it does not do</p>
-          <p class="text-xs sm:text-[13px] text-[#6d4d53] leading-relaxed">
+          <p class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#9a5b00] font-semibold mb-1.5" data-i18n="tools_not_lbl">What it does not do</p>
+          <p class="text-xs sm:text-[13px] text-[#6d4d53] leading-relaxed" data-i18n="tools_not_txt">
             SankatSaathi prepares drafts and tracks deadlines — it does <strong>not</strong> auto-submit to government portals. Department replies and escalation emails in this demo are labeled <strong>Simulated</strong>.
           </p>
         </div>
@@ -1596,6 +1687,94 @@
   </div>
 
   <!-- ======================================================================= -->
+  <!-- AUTONOMOUS MOTION-GRAPHICS AI BOT GUIDE (Spotlight + Bot + Captions)    -->
+  <!-- ======================================================================= -->
+  <div id="aiGuideSpotlight" class="hidden" aria-hidden="true"></div>
+
+  <div id="aiGuideBot" class="hidden" aria-hidden="true">
+    <div class="ai-bot-float flex flex-col items-center">
+      <div class="px-2 py-0.5 rounded-full bg-slate-900/90 text-sky-200 border border-sky-400/50 text-[9.5px] font-mono font-bold shadow-lg mb-1 whitespace-nowrap" id="aiGuideBotBadge">
+        Saathi AI · 1/6
+      </div>
+      <svg viewBox="0 0 100 100" class="w-24 h-24 drop-shadow-[0_12px_22px_rgba(29,78,216,0.42)]">
+        <defs>
+          <radialGradient id="aiBotCoreGrad" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="55%" stop-color="#1d4ed8"/>
+            <stop offset="100%" stop-color="#0f2964"/>
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="44" fill="rgba(56,189,248,0.14)" class="ai-bot-aura"/>
+        <g class="ai-bot-orbit">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-dasharray="10 8" opacity="0.85"/>
+          <circle cx="50" cy="8" r="3.2" fill="#34d399"/>
+          <circle cx="92" cy="50" r="2.6" fill="#fbbf24"/>
+        </g>
+        <!-- Antenna -->
+        <line x1="50" y1="16" x2="50" y2="25" stroke="#93c5fd" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="50" cy="14" r="4" fill="#34d399" stroke="#ecfeff" stroke-width="1.2"/>
+        <!-- Head Shell -->
+        <rect x="22" y="25" width="56" height="48" rx="18" fill="url(#aiBotCoreGrad)" stroke="#93c5fd" stroke-width="2.2"/>
+        <!-- Face Visor -->
+        <rect x="29" y="34" width="42" height="28" rx="10" fill="#091124" stroke="#38bdf8" stroke-width="1.2"/>
+        <!-- Eyes -->
+        <circle cx="40" cy="44" r="3.8" fill="#38bdf8" class="ai-bot-eye"/>
+        <circle cx="60" cy="44" r="3.8" fill="#38bdf8" class="ai-bot-eye"/>
+        <circle cx="41" cy="42.8" r="1.1" fill="#ffffff"/>
+        <circle cx="61" cy="42.8" r="1.1" fill="#ffffff"/>
+        <!-- Voice Equalizer Mouth -->
+        <rect x="37" y="53" width="3.5" height="5" rx="1.5" fill="#34d399" class="bot-mouth-bar" style="animation-delay:0ms"/>
+        <rect x="43" y="51" width="3.5" height="8" rx="1.5" fill="#38bdf8" class="bot-mouth-bar" style="animation-delay:90ms"/>
+        <rect x="49" y="50" width="3.5" height="9" rx="1.5" fill="#a5f3fc" class="bot-mouth-bar" style="animation-delay:180ms"/>
+        <rect x="55" y="51" width="3.5" height="8" rx="1.5" fill="#38bdf8" class="bot-mouth-bar" style="animation-delay:110ms"/>
+        <rect x="61" y="53" width="3.5" height="5" rx="1.5" fill="#34d399" class="bot-mouth-bar" style="animation-delay:220ms"/>
+        <!-- Hover Thruster Base -->
+        <path d="M36 76 Q50 84 64 76" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="aiGuideCaptionDock" class="hidden rounded-2xl bg-white/95 backdrop-blur-xl border border-civic-200 shadow-2xl overflow-hidden animate-in" role="dialog" aria-label="AI Voice Guide">
+    <div class="tricolor-bar w-full"></div>
+    <div class="px-4 py-2.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+        <span id="aiBotDockTitle" class="text-xs font-extrabold tracking-tight truncate">Saathi AI Guide</span>
+        <span id="aiBotStepBadge" class="px-2 py-0.5 rounded-full bg-white/10 text-sky-200 font-mono text-[10px] font-bold shrink-0">1 / 6</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div id="aiBotEq" class="flex items-center gap-0.5 h-4 eq-paused mr-1">
+          <span class="w-0.5 h-3 rounded-full bg-sky-400 eq-bar" style="animation-delay:0ms"></span>
+          <span class="w-0.5 h-4 rounded-full bg-emerald-400 eq-bar" style="animation-delay:110ms"></span>
+          <span class="w-0.5 h-2.5 rounded-full bg-sky-300 eq-bar" style="animation-delay:220ms"></span>
+          <span class="w-0.5 h-4 rounded-full bg-emerald-400 eq-bar" style="animation-delay:140ms"></span>
+        </div>
+        <span id="aiBotVoiceStatus" class="hidden sm:inline text-[10px] font-mono text-slate-300 mr-1">Ready</span>
+        <button type="button" id="aiBotAutoBtn" onclick="toggleAiBotAuto()" class="px-2 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-600 text-white text-[10px] font-bold transition">Auto-Tour: ON</button>
+        <button type="button" onclick="stopAiBotTour(); openTutorial(true);" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold transition" data-i18n="bot_lang_btn">Language</button>
+        <button type="button" onclick="stopAiBotTour()" class="w-6 h-6 rounded-lg hover:bg-white/15 text-slate-200 font-bold text-sm leading-none" aria-label="Close AI Guide">&times;</button>
+      </div>
+    </div>
+
+    <div class="px-4 py-3 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <h4 id="aiGuideStepTitle" class="text-sm sm:text-base font-extrabold text-slate-900"></h4>
+        <span class="text-[10px] font-mono uppercase tracking-wider text-civic-700 bg-civic-50 border border-civic-100 px-2 py-0.5 rounded-full shrink-0" data-i18n="bot_caption_lbl">Live Caption</span>
+      </div>
+      <p id="aiGuideCaptionText" class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 max-h-28 overflow-y-auto"></p>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+        <div id="aiBotStepDots" class="flex items-center gap-1.5"></div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="aiBotPlayBtn" onclick="toggleAiBotPlayPause()" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">▶ Play</button>
+          <button type="button" onclick="speakBotStep(botStep)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition" data-i18n="bot_replay">↺ Replay</button>
+          <button type="button" id="aiBotBackBtn" onclick="goToBotStep(botStep - 1)" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition" data-i18n="bot_back">← Back</button>
+          <button type="button" id="aiBotNextBtn" onclick="handleAiBotNext()" class="px-3.5 py-1.5 rounded-lg bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition">Next Step →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- STANDALONE ALL-23-LANGUAGES PICKER MODAL                                -->
   <!-- ======================================================================= -->
   <div id="langModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm">
@@ -1645,23 +1824,34 @@
   <!-- Top-layer non-blocking cursor-catching root snare overlay -->
   <canvas id="aparichitSnareCanvas" aria-hidden="true" class="fixed inset-0 w-full h-full pointer-events-none z-[42]"></canvas>
 
-  <!-- Auth Modal (Email/Password + Google OAuth when Supabase is configured) -->
+  <!-- Auth Modal (Supabase SQL Auth + Local Fallback + Google OAuth + Judge Demo Account) -->
   <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
-    <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-in max-h-[92vh] overflow-y-auto">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
-          <h3 id="authModalTitle" class="text-base font-extrabold text-slate-900">Sign In</h3>
-          <p class="text-[11px] text-slate-500">Save private cases on the server (role: citizen by default)</p>
+          <h3 id="authModalTitle" class="text-base font-extrabold text-slate-900" data-i18n="auth_signin">Sign In</h3>
+          <p class="text-[11px] text-slate-500" data-i18n="auth_subtitle">Sync private cases across devices via Supabase SQL &amp; Auth</p>
         </div>
         <button type="button" onclick="closeAuthModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 font-bold text-lg leading-none">&times;</button>
       </div>
+      <div class="px-5 pt-3">
+        <div id="authSupabaseStatusBanner" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600 flex items-center justify-between gap-2">
+          <span class="font-semibold">Checking Supabase SQL connection...</span>
+        </div>
+      </div>
       <form id="authForm" onsubmit="submitAuthForm(event)" class="p-5 space-y-3">
         <div id="authSignedInBox" class="hidden space-y-3">
-          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
-            <p class="font-extrabold" id="authUserName"></p>
-            <p id="authUserMeta" class="text-[11px] text-emerald-800 mt-0.5"></p>
+          <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <p class="font-extrabold" id="authUserName"></p>
+              <span id="authUserProviderBadge" class="px-2 py-0.5 rounded-full bg-emerald-200/70 text-emerald-900 text-[10px] font-bold uppercase">Local</span>
+            </div>
+            <p id="authUserMeta" class="text-[11px] text-emerald-800"></p>
           </div>
-          <button type="button" onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Sign Out</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeAuthModal(); scrollToWorkspace('tracker');" class="w-full py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold">Open Tracker →</button>
+            <button type="button" onclick="handleLogout()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Sign Out</button>
+          </div>
         </div>
         <div id="authFieldsBox" class="space-y-3">
           <div id="authNameWrap" class="hidden">
@@ -1669,17 +1859,34 @@
             <input id="authNameInput" type="text" placeholder="Your name" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm ss-input" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Email</label>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1" data-i18n="auth_email">Email</label>
             <input id="authEmailInput" type="email" required placeholder="you@example.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm ss-input" />
           </div>
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Password (min 8 chars)</label>
+            <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1" data-i18n="auth_password">Password (min 8 chars)</label>
             <input id="authPasswordInput" type="password" required minlength="8" placeholder="••••••••" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm ss-input" />
           </div>
           <p id="authErrorMsg" class="hidden text-xs font-semibold text-rose-600"></p>
-          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition">Sign In</button>
-          <a href="/api/auth/google" class="block w-full text-center py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">Continue with Google (requires Supabase)</a>
+          <p id="authInfoMsg" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></p>
+          <button type="submit" id="authSubmitBtn" class="w-full py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition" data-i18n="auth_signin">Sign In</button>
+          <a id="authGoogleBtn" href="/api/auth/google" class="block w-full text-center py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition">Continue with Google (Supabase Auth)</a>
           <button type="button" onclick="toggleAuthMode()" id="authSwitchBtn" class="w-full text-center text-xs font-semibold text-civic-700 hover:underline pt-1">Need an account? Register</button>
+
+          <!-- Judge / Reviewer Test Demo Account -->
+          <div id="authJudgeDemoBox" class="mt-2 rounded-xl border border-amber-300 bg-amber-50/90 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900" data-i18n="auth_demo_title">Judge / Test Demo Account</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950 text-[10px] font-bold">3 Pre-Loaded Cases</span>
+            </div>
+            <div class="text-[11px] text-amber-950 font-mono bg-white/80 rounded-lg border border-amber-200 px-2.5 py-1.5 space-y-0.5">
+              <div>Email: <strong id="judgeDemoEmailLabel">judge.demo@example.com</strong></div>
+              <div>Pass: <strong id="judgeDemoPasswordLabel">JudgeDemo!2026</strong></div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="judgeDemoLoginBtn" onclick="loginAsJudgeDemo()" class="flex-1 py-2 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition" data-i18n="auth_demo_btn">Demo Login for Judges</button>
+              <button type="button" onclick="fillJudgeDemoCredentials()" class="px-3 py-2 rounded-lg border border-amber-300 bg-white hover:bg-amber-100 text-amber-900 text-xs font-bold transition">Fill</button>
+            </div>
+          </div>
         </div>
       </form>
     </div>
@@ -1847,6 +2054,7 @@
     let USE_LIVE_API = false;
     const STORAGE_KEY = 'sankatsaathi_tickets_v1';
     const TOUR_DONE_KEY = 'sankatsaathi_tour_done_v2';
+    const LANG_CHOSEN_KEY = 'sankatsaathi_lang_chosen_v2';
     const LANG_PREF_KEY = 'sankatsaathi_lang_v1';
     const SPEAKER_PREF_KEY = 'sankatsaathi_speaker_v1';
 
@@ -2189,7 +2397,7 @@
     // App State
     // -----------------------------------------------------------------------
     let currentTab = 'report';
-    let selectedLanguage = localStorage.getItem(LANG_PREF_KEY) || 'hi-IN';
+    let selectedLanguage = localStorage.getItem(LANG_PREF_KEY) || 'en-IN';
     let selectedSpeaker = localStorage.getItem(SPEAKER_PREF_KEY) || 'shubh';
     let uploadedPhoto = null;
     let recordedAudioBlob = null;
@@ -2209,12 +2417,147 @@
     let expandedPanels = {};
     let tickets = loadTickets();
 
-    // Tutorial State
+    // Tutorial & Motion-Graphics AI Bot Guide State
+    const BOT_TOUR_TARGETS = ['#heroSpreadCard', '#routingMatrixCard', '#voiceRecorderBox', '#dropzone', '#submitReportBtn', '#trackerList'];
+    const dynamicUiTranslations = new Map();
+    const dynamicBotSteps = new Map();
+    let botTourActive = false;
+    let botStep = 0;
+    let botAutoAdvance = true;
+    let botAudio = null;
+    let botAudioState = 'idle'; // 'idle' | 'loading' | 'playing' | 'paused'
+    let botCacheSource = null;
+    let botAutoTimer = null;
+    let botCaptionTimer = null;
+    let botRepositionTimers = [];
+    let botScrollHandler = null;
+    let botGeneration = 0;
     let tutorialOpen = false;
-    let tutorialStep = -1; // -1 = language picker, 0..4 = 5 motion steps
+    let tutorialStep = -1; // -1 = welcome language gate
     let tutorialAudio = null;
-    let tutorialAudioState = 'idle'; // 'idle' | 'loading' | 'playing' | 'paused'
-    let tutorialCacheSource = null; // 'memory' | 'idb' | 'server-memory' | 'server-disk' | 'deduped' | 'miss' | null
+    let tutorialAudioState = 'idle';
+    let tutorialCacheSource = null;
+
+    function getBotTourStepsForLang(langCode) {
+      const meta = getLangMeta(langCode);
+      const voiceLang = meta.bulbul ? meta.code : (meta.fallback || 'hi-IN');
+      if (dynamicBotSteps.has(meta.code)) {
+        return { steps: dynamicBotSteps.get(meta.code), voiceLang };
+      }
+      const pack = window.SANKAT_I18N?.[meta.code]?.botSteps
+        || window.SANKAT_I18N?.[meta.fallback]?.botSteps
+        || window.SANKAT_I18N?.['en-IN']?.botSteps
+        || TUTORIAL_SCRIPTS[meta.code]
+        || TUTORIAL_SCRIPTS['en-IN'];
+      return { steps: pack, voiceLang };
+    }
+
+    function getTutorialStepsForLang(langCode) {
+      return getBotTourStepsForLang(langCode);
+    }
+
+    function getActiveUiPack(langCode = selectedLanguage) {
+      const meta = getLangMeta(langCode);
+      const base = window.SANKAT_I18N?.['en-IN']?.ui || {};
+      const fb = window.SANKAT_I18N?.[meta.fallback]?.ui || {};
+      const exact = window.SANKAT_I18N?.[meta.code]?.ui || {};
+      let cached = dynamicUiTranslations.get(meta.code) || null;
+      if (!cached) {
+        try {
+          const raw = localStorage.getItem(`ss_ui_cache_v1_${meta.code}`);
+          if (raw) {
+            cached = JSON.parse(raw);
+            if (cached && typeof cached === 'object') dynamicUiTranslations.set(meta.code, cached);
+          }
+        } catch {}
+      }
+      return { ...base, ...fb, ...exact, ...(cached || {}) };
+    }
+
+    function tUi(key, fallback = '') {
+      const pack = getActiveUiPack(selectedLanguage);
+      return pack[key] || fallback || key;
+    }
+
+    async function fetchLiveUiTranslations(langCode) {
+      const meta = getLangMeta(langCode);
+      if (meta.code === 'en-IN' || window.SANKAT_I18N?.[meta.code] || dynamicUiTranslations.has(meta.code)) return;
+      if (!window.location.protocol.startsWith('http')) return;
+      const enUi = window.SANKAT_I18N?.['en-IN']?.ui || {};
+      const enSteps = window.SANKAT_I18N?.['en-IN']?.botSteps || [];
+      const stringsPayload = { ...enUi };
+      enSteps.forEach((st, idx) => {
+        stringsPayload[`bot_${idx}_tag`] = st.tag;
+        stringsPayload[`bot_${idx}_title`] = st.title;
+        stringsPayload[`bot_${idx}_text`] = st.text;
+      });
+      try {
+        const resp = await fetch(`${API_BASE}/api/translate-ui`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ language_code: meta.code, strings: stringsPayload })
+        });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (!data?.translations || typeof data.translations !== 'object') return;
+        const uiOnly = {};
+        for (const k of Object.keys(enUi)) {
+          if (data.translations[k]) uiOnly[k] = data.translations[k];
+        }
+        const steps = enSteps.map((st, idx) => ({
+          tag: data.translations[`bot_${idx}_tag`] || st.tag,
+          title: data.translations[`bot_${idx}_title`] || st.title,
+          text: data.translations[`bot_${idx}_text`] || st.text
+        }));
+        dynamicUiTranslations.set(meta.code, uiOnly);
+        dynamicBotSteps.set(meta.code, steps);
+        try { localStorage.setItem(`ss_ui_cache_v1_${meta.code}`, JSON.stringify(uiOnly)); } catch {}
+        if (selectedLanguage === meta.code) {
+          applySiteTranslation(meta.code, { skipRemoteFetch: true });
+          if (tutorialOpen) renderTutorial();
+          if (botTourActive) renderAiBotCaptionStep(botStep);
+        }
+      } catch {}
+    }
+
+    function applySiteTranslation(langCode = selectedLanguage, { skipRemoteFetch = false } = {}) {
+      const meta = getLangMeta(langCode);
+      const pack = getActiveUiPack(meta.code);
+      document.documentElement.lang = meta.code;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.dataset.i18n;
+        if (pack[key]) el.textContent = pack[key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.dataset.i18nPlaceholder;
+        if (pack[key]) el.placeholder = pack[key];
+      });
+
+      const heroTitleEl = document.getElementById('heroSpreadHeadline');
+      if (heroTitleEl && pack.hero_title) {
+        heroTitleEl.dataset.smText = pack.hero_title;
+        delete heroTitleEl.dataset.smHeadingInit;
+        if (window.SankatMotion?.animateHeading) {
+          window.SankatMotion.animateHeading(heroTitleEl);
+        } else {
+          heroTitleEl.textContent = pack.hero_title;
+        }
+      }
+
+      const topLangBtn = document.getElementById('duetTopLangBtn');
+      if (topLangBtn) topLangBtn.textContent = `🌐 ${meta.short}`;
+      const hdrLangLbl = document.getElementById('headerLangLabel');
+      if (hdrLangLbl) hdrLangLbl.textContent = meta.short;
+
+      if (typeof renderRoutingMatrix === 'function') renderRoutingMatrix();
+      if (typeof updateAuthHeaderUI === 'function') updateAuthHeaderUI();
+      if (botTourActive) updateAiBotControlsUI();
+
+      if (!skipRemoteFetch && !window.SANKAT_I18N?.[meta.code]) {
+        fetchLiveUiTranslations(meta.code);
+      }
+    }
 
     // -----------------------------------------------------------------------
     // Client-Side Voice Model Cache (L1 Memory LRU + L2 IndexedDB + Prefetch)
@@ -3022,6 +3365,7 @@ Concerned Citizen
         badge.textContent = `STT + Text · Voice (${meta.fallback})`;
       }
       document.getElementById('complaintText').placeholder = meta.placeholder;
+      applySiteTranslation(selectedLanguage);
     }
 
     function openLanguagePickerModal() {
@@ -3043,7 +3387,7 @@ Concerned Citizen
       const card = (l) => {
         const active = l.code === selectedLanguage;
         return `
-          <button type="button" onclick="setLanguage('${l.code}'); closeLanguagePickerModal(); showToast('Language set to ${escapeHtml(l.name)}');"
+          <button type="button" onclick="localStorage.setItem(LANG_CHOSEN_KEY, '1'); setLanguage('${l.code}'); closeLanguagePickerModal(); showToast('Language set to ${escapeHtml(l.name)}');"
             class="p-2.5 rounded-xl border text-left transition flex flex-col gap-0.5 ${
               active ? 'border-civic-600 bg-civic-50 ring-2 ring-civic-600/20' : 'border-slate-200 bg-white hover:border-civic-300 hover:bg-slate-50'
             }">
@@ -3103,26 +3447,10 @@ Concerned Citizen
     }
 
     // -----------------------------------------------------------------------
-    // Motion-Graphical Voice Tutorial (Powered by Sarvam Bulbul v3)
+    // First-Launch 23-Language Gate + Autonomous 6-Step Motion-Graphics Bot
     // -----------------------------------------------------------------------
-    function getTutorialStepsForLang(langCode) {
-      if (TUTORIAL_SCRIPTS[langCode]) return { steps: TUTORIAL_SCRIPTS[langCode], voiceLang: langCode };
-      const meta = getLangMeta(langCode);
-      const fb = TUTORIAL_SCRIPTS[meta.fallback] ? meta.fallback : 'en-IN';
-      return { steps: TUTORIAL_SCRIPTS[fb], voiceLang: fb };
-    }
-
     function clearSpotlights() {
       document.querySelectorAll('.tour-spotlight').forEach((el) => el.classList.remove('tour-spotlight'));
-    }
-
-    function applySpotlight(stepIdx) {
-      clearSpotlights();
-      if (stepIdx < 0 || stepIdx >= TOUR_TARGETS.length) return;
-      const target = document.querySelector(TOUR_TARGETS[stepIdx]);
-      if (target) {
-        target.classList.add('tour-spotlight');
-      }
     }
 
     function stopTutorialVoice() {
@@ -3133,101 +3461,6 @@ Concerned Citizen
       }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       tutorialAudioState = 'idle';
-      updateTutorialVoiceUI();
-    }
-
-    function updateTutorialVoiceUI() {
-      const eq = document.getElementById('tutorialEq');
-      const status = document.getElementById('tutorialVoiceStatus');
-      const playBtn = document.getElementById('tutorialPlayBtn');
-      if (!eq || !status || !playBtn) return;
-
-      eq.classList.toggle('eq-paused', tutorialAudioState !== 'playing');
-      const cacheBadge = formatCacheSourceBadge(tutorialCacheSource);
-      if (tutorialAudioState === 'loading') {
-        status.textContent = 'Synthesizing Bulbul v3 voice...';
-        playBtn.textContent = 'Loading...';
-      } else if (tutorialAudioState === 'playing') {
-        status.textContent = `Bulbul v3 (${selectedSpeaker}) · Speaking${cacheBadge ? ` · ${cacheBadge}` : ''}`;
-        playBtn.textContent = '❚❚ Pause';
-      } else if (tutorialAudioState === 'paused') {
-        status.textContent = 'Paused';
-        playBtn.textContent = '▶ Resume';
-      } else {
-        status.textContent = USE_LIVE_API ? `Sarvam Bulbul v3 (${selectedSpeaker}) · Cached` : 'Voice Guide Ready (Web Speech cached)';
-        playBtn.textContent = '▶ Play Voice';
-      }
-    }
-
-    async function speakTutorialStep(stepIdx) {
-      stopTutorialVoice();
-      if (stepIdx < 0 || !tutorialOpen) return;
-      const { steps, voiceLang } = getTutorialStepsForLang(selectedLanguage);
-      const step = steps[stepIdx];
-      if (!step) return;
-      const spokenText = `${step.title}. ${step.text}`;
-      tutorialCacheSource = null;
-
-      if (USE_LIVE_API) {
-        tutorialAudioState = 'loading';
-        updateTutorialVoiceUI();
-        try {
-          const cached = await fetchTtsWithCache(spokenText, voiceLang, selectedSpeaker);
-          if (!tutorialOpen || tutorialStep !== stepIdx) return; // User navigated away
-          if (cached?.audio_base64) {
-            tutorialCacheSource = cached.source;
-            tutorialAudio = new Audio(`data:${cached.audio_mime || 'audio/wav'};base64,${cached.audio_base64}`);
-            tutorialAudio.onended = () => {
-              tutorialAudioState = 'idle';
-              updateTutorialVoiceUI();
-            };
-            tutorialAudio.onerror = () => speakTutorialFallback(spokenText, voiceLang);
-            tutorialAudioState = 'playing';
-            updateTutorialVoiceUI();
-            // Prefetch next steps in background so Next Step is instant
-            prefetchTutorialVoices(selectedLanguage, stepIdx + 1);
-            await tutorialAudio.play().catch(() => {
-              tutorialAudioState = 'paused';
-              updateTutorialVoiceUI();
-            });
-            return;
-          }
-        } catch {
-          // Graceful fallback to browser speech synthesis
-        }
-      }
-      speakTutorialFallback(spokenText, voiceLang);
-    }
-
-    async function speakTutorialFallback(text, langCode) {
-      if (!('speechSynthesis' in window)) {
-        tutorialAudioState = 'idle';
-        updateTutorialVoiceUI();
-        return;
-      }
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = langCode || 'hi-IN';
-      utter.rate = 0.96;
-      const voices = await ensureSpeechVoicesReady();
-      const match = voices.find((v) => v.lang.toLowerCase() === utter.lang.toLowerCase()) ||
-                    voices.find((v) => v.lang.toLowerCase().startsWith(utter.lang.split('-')[0].toLowerCase()));
-      if (match) utter.voice = match;
-      utter.onstart = () => { tutorialAudioState = 'playing'; updateTutorialVoiceUI(); };
-      utter.onend = () => { tutorialAudioState = 'idle'; updateTutorialVoiceUI(); };
-      utter.onerror = () => { tutorialAudioState = 'idle'; updateTutorialVoiceUI(); };
-      window.speechSynthesis.speak(utter);
-    }
-
-    function toggleTutorialPlayPause() {
-      if (tutorialAudioState === 'playing') {
-        if (tutorialAudio) { tutorialAudio.pause(); tutorialAudioState = 'paused'; updateTutorialVoiceUI(); }
-        else if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); tutorialAudioState = 'idle'; updateTutorialVoiceUI(); }
-      } else if (tutorialAudioState === 'paused' && tutorialAudio) {
-        tutorialAudio.play().then(() => { tutorialAudioState = 'playing'; updateTutorialVoiceUI(); }).catch(() => {});
-      } else {
-        speakTutorialStep(tutorialStep);
-      }
     }
 
     function setTutorialSpeaker(spk) {
@@ -3238,11 +3471,15 @@ Concerned Citizen
 
     function openTutorial(startAtPicker = true) {
       stopAllSpeech();
+      if (botTourActive && startAtPicker) stopAiBotTour();
+      if (!startAtPicker) {
+        startAiBotTour(0);
+        return;
+      }
       tutorialOpen = true;
-      tutorialStep = startAtPicker ? -1 : 0;
+      tutorialStep = -1;
       document.getElementById('tutorialOverlay').classList.remove('hidden');
       renderTutorial();
-      if (!startAtPicker) speakTutorialStep(0);
     }
 
     function closeTutorial(markDone = true) {
@@ -3250,22 +3487,28 @@ Concerned Citizen
       clearSpotlights();
       tutorialOpen = false;
       document.getElementById('tutorialOverlay').classList.add('hidden');
-      if (markDone) localStorage.setItem(TOUR_DONE_KEY, '1');
+      if (markDone) {
+        localStorage.setItem(TOUR_DONE_KEY, '1');
+        localStorage.setItem(LANG_CHOSEN_KEY, '1');
+      }
     }
 
-    function startGuidedTour() {
-      tutorialStep = 0;
-      switchTab('report');
-      renderTutorial();
-      speakTutorialStep(0);
-    }
-
-    function goToTutorialStep(idx) {
-      tutorialStep = idx;
-      if (idx === 4) switchTab('report');
-      renderTutorial();
-      if (idx >= 0) speakTutorialStep(idx);
-      else stopTutorialVoice();
+    async function startGuidedTour() {
+      localStorage.setItem(LANG_CHOSEN_KEY, '1');
+      localStorage.setItem(TOUR_DONE_KEY, '1');
+      if (!window.SANKAT_I18N?.[selectedLanguage] && window.location.protocol.startsWith('http')) {
+        await fetchLiveUiTranslations(selectedLanguage);
+      }
+      applySiteTranslation(selectedLanguage, { skipRemoteFetch: true });
+      closeTutorial(true);
+      if (typeof window.scrollToWorkspace === 'function') {
+        window.scrollToWorkspace('report');
+      } else {
+        document.body.classList.add('in-workspace');
+        document.getElementById('workspaceShell')?.classList.remove('is-closed');
+        switchTab('report');
+      }
+      setTimeout(() => startAiBotTour(0), 260);
     }
 
     function filterTutorialLangs(q) {
@@ -3281,150 +3524,477 @@ Concerned Citizen
       const footer = document.getElementById('tutorialFooter');
       const hTitle = document.getElementById('tutorialHeaderTitle');
       const hSub = document.getElementById('tutorialHeaderSub');
+      if (!body || !footer) return;
 
-      if (tutorialStep === -1) {
-        clearSpotlights();
-        hTitle.textContent = 'Welcome to SankatSaathi';
-        hSub.textContent = 'Select your preferred language (all 23 Sarvam-supported languages)';
+      clearSpotlights();
+      hTitle.textContent = tUi('gate_badge', 'Welcome · Choose Your Preferred Language');
+      hSub.textContent = '23 Sarvam AI Languages · Whole Website Translation + AI Voice Guide';
 
-        const renderTile = (l) => {
-          const active = l.code === selectedLanguage;
-          return `
-            <button type="button" data-tlang-card="1" data-search="${escapeHtml((l.name + ' ' + l.native + ' ' + l.code).toLowerCase())}"
-              onclick="setLanguage('${l.code}'); renderTutorial();"
-              class="p-2.5 rounded-xl border text-left transition ${
-                active ? 'border-civic-600 bg-civic-50 ring-2 ring-civic-600/20' : 'border-slate-200 bg-white hover:border-civic-300 hover:bg-slate-50'
-              }">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(l.native)}</span>
-                <span class="w-2 h-2 rounded-full ${l.bulbul ? 'bg-emerald-500' : 'bg-sky-400'} shrink-0"></span>
-              </div>
-              <div class="text-[10px] text-slate-500 mt-0.5 truncate">${escapeHtml(l.name)}</div>
-            </button>`;
-        };
-
-        const curMeta = getLangMeta(selectedLanguage);
-        body.innerHTML = `
-          <div class="p-5 sm:p-6 space-y-4">
-            <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-civic-900 to-indigo-900 p-4 sm:p-5 text-white flex items-center justify-between gap-4">
-              <div>
-                <p class="text-[10px] font-bold uppercase tracking-widest text-sky-300">Voice-Guided Onboarding</p>
-                <h3 class="text-lg sm:text-xl font-extrabold mt-1">Namaste! Choose your language</h3>
-                <p class="text-xs text-slate-300 mt-1">Our Sarvam Bulbul v3 voice guide will walk you through reporting &amp; auto-escalating complaints with animated visuals and text.</p>
-              </div>
-              <div class="hidden sm:flex items-center gap-1 shrink-0 h-10">
-                <span class="w-1.5 h-6 rounded-full bg-sky-400 eq-bar" style="animation-delay:0ms"></span>
-                <span class="w-1.5 h-10 rounded-full bg-emerald-400 eq-bar" style="animation-delay:120ms"></span>
-                <span class="w-1.5 h-7 rounded-full bg-indigo-300 eq-bar" style="animation-delay:240ms"></span>
-                <span class="w-1.5 h-9 rounded-full bg-amber-300 eq-bar" style="animation-delay:150ms"></span>
-              </div>
+      const renderTile = (l) => {
+        const active = l.code === selectedLanguage;
+        return `
+          <button type="button" data-tlang-card="1" data-search="${escapeHtml((l.name + ' ' + l.native + ' ' + l.code).toLowerCase())}"
+            onclick="setLanguage('${l.code}'); renderTutorial();"
+            class="p-2.5 rounded-xl border text-left transition ${
+              active ? 'border-civic-600 bg-civic-50 ring-2 ring-civic-600/20' : 'border-slate-200 bg-white hover:border-civic-300 hover:bg-slate-50'
+            }">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(l.native)}</span>
+              <span class="w-2 h-2 rounded-full ${l.bulbul ? 'bg-emerald-500' : 'bg-sky-400'} shrink-0"></span>
             </div>
+            <div class="text-[10px] text-slate-500 mt-0.5 truncate">${escapeHtml(l.name)}</div>
+          </button>`;
+      };
 
-            <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
-              <input type="text" oninput="filterTutorialLangs(this.value)" placeholder="Search any of 23 languages..."
-                class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-600/20 focus:border-civic-600" />
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span class="text-[11px] font-bold text-slate-500">Voice:</span>
-                ${['shubh', 'ritu'].map((s) => `
-                  <button type="button" onclick="setTutorialSpeaker('${s}')"
-                    class="px-2.5 py-1.5 rounded-lg text-xs font-bold capitalize border transition ${
-                      selectedSpeaker === s ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                    }">${s}</button>
-                `).join('')}
-              </div>
-            </div>
-
-            <div>
-              <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 mb-2 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Full Bulbul v3 Voice + Text (11 languages)
-              </p>
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                ${ALL_LANGUAGES.filter((l) => l.bulbul).map(renderTile).join('')}
-              </div>
-            </div>
-
-            <div>
-              <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 mb-2 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-sky-400"></span> Saaras STT + Draft (12 more scheduled languages)
-              </p>
-              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                ${ALL_LANGUAGES.filter((l) => !l.bulbul).map(renderTile).join('')}
-              </div>
-            </div>
-
-            ${!curMeta.bulbul ? `<p class="text-[11px] text-sky-800 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2">Note: <strong>${escapeHtml(curMeta.name)}</strong> is supported for voice input (Saaras STT) &amp; text drafting. The Bulbul voice guide will speak in <strong>${escapeHtml(getLangMeta(curMeta.fallback).name)}</strong>.</p>` : ''}
-          </div>
-        `;
-
-        footer.innerHTML = `
-          <button type="button" onclick="closeTutorial(true)" class="text-xs font-semibold text-slate-500 hover:text-slate-800 transition">Skip for now</button>
-          <button type="button" onclick="startGuidedTour()" class="px-5 py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
-            <span>Start Voice Tour (${escapeHtml(curMeta.short)})</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-          </button>
-        `;
-        return;
-      }
-
-      // Motion-Graphical Tutorial Steps 0..4
-      const { steps, voiceLang } = getTutorialStepsForLang(selectedLanguage);
-      const step = steps[tutorialStep];
       const curMeta = getLangMeta(selectedLanguage);
-      hTitle.textContent = `${step.tag} · Interactive Voice Guide`;
-      hSub.textContent = `${curMeta.native} · Voice: Sarvam Bulbul v3 (${voiceLang})`;
-      applySpotlight(tutorialStep);
-
       body.innerHTML = `
         <div class="p-5 sm:p-6 space-y-4">
-          <!-- Motion Graphic Stage -->
-          <div class="rounded-2xl bg-gradient-to-br from-slate-950 via-slate-900 to-civic-900 border border-slate-800 h-52 sm:h-56 p-3 overflow-hidden shadow-inner">
-            ${getMotionGraphicSvg(tutorialStep)}
-          </div>
-
-          <!-- Voice Equalizer & Playback Bar -->
-          <div class="rounded-xl border border-indigo-100 bg-indigo-50/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5">
-              <div id="tutorialEq" class="flex items-center gap-0.5 h-5 eq-paused">
-                <span class="w-1 h-4 rounded-full bg-indigo-600 eq-bar" style="animation-delay:0ms"></span>
-                <span class="w-1 h-5 rounded-full bg-civic-600 eq-bar" style="animation-delay:110ms"></span>
-                <span class="w-1 h-3 rounded-full bg-emerald-500 eq-bar" style="animation-delay:220ms"></span>
-                <span class="w-1 h-5 rounded-full bg-indigo-600 eq-bar" style="animation-delay:140ms"></span>
-                <span class="w-1 h-3.5 rounded-full bg-sky-500 eq-bar" style="animation-delay:60ms"></span>
-              </div>
-              <span id="tutorialVoiceStatus" class="text-xs font-bold text-indigo-900">Ready</span>
+          <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-civic-900 to-indigo-900 p-4 sm:p-5 text-white flex items-center justify-between gap-4">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest text-sky-300">${escapeHtml(tUi('gate_badge'))}</p>
+              <h3 class="text-lg sm:text-xl font-extrabold mt-1">${escapeHtml(tUi('gate_title'))}</h3>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">${escapeHtml(tUi('gate_sub'))}</p>
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="tutorialPlayBtn" onclick="toggleTutorialPlayPause()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">▶ Play Voice</button>
-              <button type="button" onclick="speakTutorialStep(${tutorialStep})" class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-800 text-xs font-bold transition">↺ Replay</button>
-              <button type="button" onclick="goToTutorialStep(-1)" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">Language</button>
+            <div class="hidden sm:flex items-center gap-1 shrink-0 h-10">
+              <span class="w-1.5 h-6 rounded-full bg-sky-400 eq-bar" style="animation-delay:0ms"></span>
+              <span class="w-1.5 h-10 rounded-full bg-emerald-400 eq-bar" style="animation-delay:120ms"></span>
+              <span class="w-1.5 h-7 rounded-full bg-indigo-300 eq-bar" style="animation-delay:240ms"></span>
+              <span class="w-1.5 h-9 rounded-full bg-amber-300 eq-bar" style="animation-delay:150ms"></span>
             </div>
           </div>
 
-          <!-- Written Narration Card -->
-          <div class="rounded-2xl border border-slate-200 bg-white p-4">
-            <span class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-civic-50 text-civic-700 border border-civic-100">${escapeHtml(step.tag)}</span>
-            <h3 class="text-lg font-extrabold text-slate-900 mt-2 leading-snug">${escapeHtml(step.title)}</h3>
-            <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">${escapeHtml(step.text)}</p>
+          <div class="flex flex-col sm:flex-row gap-2.5 sm:items-center justify-between">
+            <input type="text" oninput="filterTutorialLangs(this.value)" placeholder="${escapeHtml(tUi('gate_search_ph'))}"
+              class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-civic-600/20 focus:border-civic-600" />
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="text-[11px] font-bold text-slate-500">${escapeHtml(tUi('gate_voice_lbl'))}</span>
+              ${['shubh', 'ritu'].map((s) => `
+                <button type="button" onclick="setTutorialSpeaker('${s}')"
+                  class="px-2.5 py-1.5 rounded-lg text-xs font-bold capitalize border transition ${
+                    selectedSpeaker === s ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }">${s}</button>
+              `).join('')}
+            </div>
           </div>
+
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 mb-2 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Full Bulbul v3 Voice + Text (11 languages)
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              ${ALL_LANGUAGES.filter((l) => l.bulbul).map(renderTile).join('')}
+            </div>
+          </div>
+
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-sky-700 mb-2 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span> Saaras STT + Draft (12 more scheduled languages)
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              ${ALL_LANGUAGES.filter((l) => !l.bulbul).map(renderTile).join('')}
+            </div>
+          </div>
+
+          ${!curMeta.bulbul ? `<p class="text-[11px] text-sky-800 bg-sky-50 border border-sky-200 rounded-xl px-3 py-2">Note: <strong>${escapeHtml(curMeta.name)}</strong> is supported for voice input (Saaras STT) &amp; UI captions. The Bulbul voice guide will speak in <strong>${escapeHtml(getLangMeta(curMeta.fallback).name)}</strong>.</p>` : ''}
         </div>
       `;
 
       footer.innerHTML = `
-        <div class="flex items-center gap-1.5">
-          ${steps.map((_, i) => `
-            <button type="button" onclick="goToTutorialStep(${i})" aria-label="Step ${i + 1}"
-              class="h-2 rounded-full transition-all ${i === tutorialStep ? 'w-6 bg-civic-600' : 'w-2 bg-slate-300 hover:bg-slate-400'}"></button>
-          `).join('')}
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="goToTutorialStep(${tutorialStep - 1})" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-xs font-bold text-slate-700 transition">← Back</button>
-          ${tutorialStep < steps.length - 1
-            ? `<button type="button" onclick="goToTutorialStep(${tutorialStep + 1})" class="px-4 py-2 rounded-xl bg-civic-600 hover:bg-civic-700 text-white text-xs font-bold shadow-sm transition">Next Step →</button>`
-            : `<button type="button" onclick="closeTutorial(true); document.getElementById('complaintText').focus();" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">Start Filing Complaint ✓</button>`
-          }
-        </div>
+        <button type="button" onclick="closeTutorial(true)" class="text-xs font-semibold text-slate-500 hover:text-slate-800 transition">${escapeHtml(tUi('gate_skip'))}</button>
+        <button type="button" onclick="startGuidedTour()" class="px-5 py-2.5 rounded-xl bg-civic-600 hover:bg-civic-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2">
+          <span>${escapeHtml(tUi('gate_cta'))} (${escapeHtml(curMeta.short)})</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </button>
       `;
-      updateTutorialVoiceUI();
+    }
+
+    function getBotTargetElement(stepIdx) {
+      const sel = BOT_TOUR_TARGETS[stepIdx] || '#heroSpreadCard';
+      let el = document.querySelector(sel);
+      if (stepIdx === 5 && (!el || el.getBoundingClientRect().height < 40)) {
+        el = document.getElementById('kpiStrip') || document.getElementById('panelTracker');
+      }
+      return el;
+    }
+
+    function positionAiBotAndSpotlight() {
+      if (!botTourActive) return;
+      const spot = document.getElementById('aiGuideSpotlight');
+      const bot = document.getElementById('aiGuideBot');
+      const dock = document.getElementById('aiGuideCaptionDock');
+      const target = getBotTargetElement(botStep);
+      if (!spot || !bot || !target) return;
+
+      const r = target.getBoundingClientRect();
+      if (r.width === 0 && r.height === 0) return;
+
+      const pad = 8;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const dockRect = dock && !dock.classList.contains('hidden') ? dock.getBoundingClientRect() : { top: vh - 190 };
+      const safeBottom = Math.max(180, dockRect.top - 16);
+
+      const spotTop = Math.max(8, Math.min(vh - 60, r.top - pad));
+      const spotLeft = Math.max(8, r.left - pad);
+      const spotWidth = Math.min(vw - 16, r.width + pad * 2);
+      const spotHeight = Math.max(44, Math.min(vh - spotTop - 16, r.height + pad * 2));
+
+      spot.style.top = `${Math.round(spotTop)}px`;
+      spot.style.left = `${Math.round(spotLeft)}px`;
+      spot.style.width = `${Math.round(spotWidth)}px`;
+      spot.style.height = `${Math.round(spotHeight)}px`;
+
+      // Place floating AI Bot beside or above the spotlighted element cleanly inside viewport
+      const botW = 112;
+      const botH = 122;
+      let botLeft;
+      if (r.right + botW + 24 <= vw) {
+        botLeft = r.right + 14;
+      } else if (r.left - botW - 18 >= 8) {
+        botLeft = r.left - botW - 10;
+      } else {
+        botLeft = Math.max(10, Math.min(vw - botW - 10, r.right - botW - 8));
+      }
+      let botTop = Math.max(68, Math.min(safeBottom - botH, r.top + Math.min(48, Math.max(0, r.height / 2 - botH / 2))));
+      bot.style.left = `${Math.round(botLeft)}px`;
+      bot.style.top = `${Math.round(botTop)}px`;
+    }
+
+    function clearBotTimers() {
+      if (botAutoTimer) { clearTimeout(botAutoTimer); botAutoTimer = null; }
+      if (botCaptionTimer) { clearInterval(botCaptionTimer); botCaptionTimer = null; }
+      botRepositionTimers.forEach((t) => clearTimeout(t));
+      botRepositionTimers = [];
+    }
+
+    function stopBotVoiceOnly() {
+      clearBotTimers();
+      if (botAudio) {
+        botAudio.pause();
+        botAudio.onended = null;
+        botAudio.onerror = null;
+        botAudio = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      botAudioState = 'idle';
+      updateAiBotControlsUI();
+    }
+
+    function updateAiBotControlsUI() {
+      const bot = document.getElementById('aiGuideBot');
+      const eq = document.getElementById('aiBotEq');
+      const status = document.getElementById('aiBotVoiceStatus');
+      const playBtn = document.getElementById('aiBotPlayBtn');
+      const autoBtn = document.getElementById('aiBotAutoBtn');
+      const nextBtn = document.getElementById('aiBotNextBtn');
+      const backBtn = document.getElementById('aiBotBackBtn');
+      const dockTitle = document.getElementById('aiBotDockTitle');
+
+      const speaking = botAudioState === 'playing';
+      if (bot) bot.classList.toggle('is-speaking', speaking);
+      if (eq) eq.classList.toggle('eq-paused', !speaking);
+      if (dockTitle) dockTitle.textContent = tUi('bot_name', 'Saathi AI Guide');
+
+      const cacheBadge = formatCacheSourceBadge(botCacheSource);
+      if (status) {
+        if (botAudioState === 'loading') status.textContent = 'Synthesizing...';
+        else if (botAudioState === 'playing') status.textContent = USE_LIVE_API ? `Bulbul v3 (${selectedSpeaker})${cacheBadge ? ' · ' + cacheBadge : ''}` : 'Voice + Captions';
+        else if (botAudioState === 'paused') status.textContent = 'Paused';
+        else status.textContent = getLangMeta(selectedLanguage).native;
+      }
+      if (playBtn) {
+        playBtn.textContent = botAudioState === 'playing'
+          ? tUi('bot_pause', '❚❚ Pause')
+          : botAudioState === 'paused'
+            ? tUi('bot_resume', '▶ Resume')
+            : tUi('bot_play', '▶ Play');
+      }
+      if (autoBtn) {
+        autoBtn.textContent = botAutoAdvance ? tUi('bot_auto_on', 'Auto-Tour: ON') : tUi('bot_auto_off', 'Auto-Tour: OFF');
+        autoBtn.className = botAutoAdvance
+          ? 'px-2 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-600 text-white text-[10px] font-bold transition'
+          : 'px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-[10px] font-bold transition';
+      }
+      if (backBtn) backBtn.disabled = botStep <= 0;
+      if (nextBtn) {
+        nextBtn.textContent = botStep >= 5 ? tUi('bot_finish', 'Start Filing Complaint ✓') : tUi('bot_next', 'Next Step →');
+      }
+    }
+
+    function renderAiBotCaptionStep(idx) {
+      const { steps } = getBotTourStepsForLang(selectedLanguage);
+      const step = steps[idx] || steps[0];
+      if (!step) return;
+
+      const stepBadge = document.getElementById('aiBotStepBadge');
+      const botBadge = document.getElementById('aiGuideBotBadge');
+      const titleEl = document.getElementById('aiGuideStepTitle');
+      const capEl = document.getElementById('aiGuideCaptionText');
+      const dotsEl = document.getElementById('aiBotStepDots');
+
+      if (stepBadge) stepBadge.textContent = `${idx + 1} / ${steps.length}`;
+      if (botBadge) botBadge.textContent = `${tUi('bot_name', 'Saathi AI')} · ${idx + 1}/${steps.length}`;
+      if (titleEl) titleEl.textContent = step.title;
+
+      if (capEl) {
+        const words = String(step.text || '').split(/\s+/).filter(Boolean);
+        capEl.innerHTML = words.map((w, wi) => `<span class="cap-word" data-cap-idx="${wi}">${escapeHtml(w)}</span>`).join(' ');
+      }
+      if (dotsEl) {
+        dotsEl.innerHTML = steps.map((_, i) => `
+          <button type="button" onclick="goToBotStep(${i})" aria-label="Step ${i + 1}"
+            class="h-2 rounded-full transition-all ${i === idx ? 'w-6 bg-civic-600' : 'w-2 bg-slate-300 hover:bg-slate-400'}"></button>
+        `).join('');
+      }
+      updateAiBotControlsUI();
+    }
+
+    function startCaptionSweep(durationMs, myGen) {
+      if (botCaptionTimer) { clearInterval(botCaptionTimer); botCaptionTimer = null; }
+      const words = Array.from(document.querySelectorAll('#aiGuideCaptionText .cap-word'));
+      if (!words.length) return;
+      const start = Date.now();
+      const safeDur = Math.max(2500, durationMs);
+      botCaptionTimer = setInterval(() => {
+        if (!botTourActive || myGen !== botGeneration) {
+          clearInterval(botCaptionTimer);
+          botCaptionTimer = null;
+          return;
+        }
+        const pct = Math.min(1, (Date.now() - start) / safeDur);
+        const activeCount = Math.max(1, Math.ceil(pct * words.length));
+        words.forEach((el, i) => el.classList.toggle('is-spoken', i < activeCount));
+        if (pct >= 1) {
+          clearInterval(botCaptionTimer);
+          botCaptionTimer = null;
+        }
+      }, 120);
+    }
+
+    function scheduleAutoAdvance(myGen, delayMs = 950) {
+      if (!botTourActive || !botAutoAdvance || myGen !== botGeneration) return;
+      if (botAutoTimer) clearTimeout(botAutoTimer);
+      botAutoTimer = setTimeout(() => {
+        if (!botTourActive || !botAutoAdvance || myGen !== botGeneration) return;
+        if (botStep < 5) {
+          goToBotStep(botStep + 1);
+        } else {
+          botAudioState = 'idle';
+          updateAiBotControlsUI();
+          showToast(tUi('bot_finish', 'Guided tour complete — ready to file!'));
+        }
+      }, delayMs);
+    }
+
+    async function speakBotStep(stepIdx) {
+      const myGen = ++botGeneration;
+      stopBotVoiceOnly();
+      if (!botTourActive || stepIdx < 0) return;
+
+      const { steps, voiceLang } = getBotTourStepsForLang(selectedLanguage);
+      const step = steps[stepIdx];
+      if (!step) return;
+      const spokenText = `${step.title}. ${step.text}`;
+      const words = spokenText.split(/\s+/).filter(Boolean);
+      const estMs = Math.max(5200, Math.min(15000, words.length * 360));
+      botCacheSource = null;
+
+      if (USE_LIVE_API) {
+        botAudioState = 'loading';
+        updateAiBotControlsUI();
+        try {
+          const cached = await fetchTtsWithCache(spokenText, voiceLang, selectedSpeaker);
+          if (!botTourActive || myGen !== botGeneration || botStep !== stepIdx) return;
+          if (cached?.audio_base64) {
+            botCacheSource = cached.source;
+            botAudio = new Audio(`data:${cached.audio_mime || 'audio/wav'};base64,${cached.audio_base64}`);
+            botAudio.onloadedmetadata = () => {
+              const dur = Number.isFinite(botAudio?.duration) && botAudio.duration > 0 ? botAudio.duration * 1000 : estMs;
+              startCaptionSweep(dur, myGen);
+            };
+            botAudio.onended = () => {
+              if (myGen !== botGeneration) return;
+              botAudioState = 'idle';
+              updateAiBotControlsUI();
+              scheduleAutoAdvance(myGen, 950);
+            };
+            botAudio.onerror = () => speakBotWebSpeechFallback(spokenText, voiceLang, estMs, myGen);
+            botAudioState = 'playing';
+            updateAiBotControlsUI();
+            startCaptionSweep(estMs, myGen);
+            prefetchTutorialVoices(selectedLanguage, stepIdx + 1);
+            try {
+              await botAudio.play();
+              return;
+            } catch {
+              botAudioState = 'paused';
+              updateAiBotControlsUI();
+              startCaptionSweep(estMs, myGen);
+              scheduleAutoAdvance(myGen, estMs);
+              return;
+            }
+          }
+        } catch {}
+      }
+
+      speakBotWebSpeechFallback(spokenText, voiceLang, estMs, myGen);
+    }
+
+    async function speakBotWebSpeechFallback(text, langCode, estMs, myGen) {
+      if (!botTourActive || myGen !== botGeneration) return;
+      startCaptionSweep(estMs, myGen);
+
+      if (!('speechSynthesis' in window)) {
+        botAudioState = 'playing';
+        updateAiBotControlsUI();
+        scheduleAutoAdvance(myGen, estMs);
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = langCode || 'hi-IN';
+      utter.rate = 0.96;
+      const voices = await ensureSpeechVoicesReady();
+      if (!botTourActive || myGen !== botGeneration) return;
+      const match = voices.find((v) => v.lang.toLowerCase() === utter.lang.toLowerCase())
+        || voices.find((v) => v.lang.toLowerCase().startsWith(utter.lang.split('-')[0].toLowerCase()));
+      if (match) utter.voice = match;
+
+      let settled = false;
+      const finishSpeech = () => {
+        if (settled || myGen !== botGeneration) return;
+        settled = true;
+        botAudioState = 'idle';
+        updateAiBotControlsUI();
+        scheduleAutoAdvance(myGen, 900);
+      };
+
+      utter.onstart = () => {
+        if (myGen !== botGeneration) return;
+        botAudioState = 'playing';
+        updateAiBotControlsUI();
+      };
+      utter.onend = finishSpeech;
+      utter.onerror = () => {
+        if (myGen !== botGeneration || settled) return;
+        // If browser blocked speech audio, keep caption progression and auto-advance smoothly
+        scheduleAutoAdvance(myGen, estMs);
+      };
+
+      botAudioState = 'playing';
+      updateAiBotControlsUI();
+      try {
+        window.speechSynthesis.speak(utter);
+      } catch {}
+
+      // Safety timer in case SpeechSynthesis neither fires onend nor onerror (headless/muted browser)
+      botAutoTimer = setTimeout(() => {
+        if (!settled && myGen === botGeneration && botTourActive) {
+          finishSpeech();
+        }
+      }, estMs + 3200);
+    }
+
+    function toggleAiBotPlayPause() {
+      if (botAudioState === 'playing') {
+        clearBotTimers();
+        if (botAudio) { botAudio.pause(); botAudioState = 'paused'; updateAiBotControlsUI(); }
+        else if ('speechSynthesis' in window) { window.speechSynthesis.cancel(); botAudioState = 'paused'; updateAiBotControlsUI(); }
+      } else if (botAudioState === 'paused' && botAudio) {
+        botAudio.play().then(() => { botAudioState = 'playing'; updateAiBotControlsUI(); }).catch(() => {});
+      } else {
+        speakBotStep(botStep);
+      }
+    }
+
+    function toggleAiBotAuto() {
+      botAutoAdvance = !botAutoAdvance;
+      if (!botAutoAdvance && botAutoTimer) {
+        clearTimeout(botAutoTimer);
+        botAutoTimer = null;
+      } else if (botAutoAdvance && botAudioState === 'idle' && botTourActive) {
+        scheduleAutoAdvance(botGeneration, 1400);
+      }
+      updateAiBotControlsUI();
+    }
+
+    function handleAiBotNext() {
+      if (botStep < 5) {
+        goToBotStep(botStep + 1);
+      } else {
+        stopAiBotTour();
+        switchTab('report');
+        document.getElementById('complaintText')?.focus();
+      }
+    }
+
+    function goToBotStep(idx) {
+      if (!botTourActive) return;
+      const clamped = Math.max(0, Math.min(5, idx));
+      botStep = clamped;
+      clearBotTimers();
+
+      if (clamped === 5) {
+        switchTab('tracker');
+        renderTracker();
+      } else {
+        switchTab('report');
+      }
+
+      renderAiBotCaptionStep(clamped);
+
+      const target = getBotTargetElement(clamped);
+      if (target) {
+        try {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } catch {}
+      }
+      positionAiBotAndSpotlight();
+      botRepositionTimers = [140, 320, 560, 820].map((ms) => setTimeout(positionAiBotAndSpotlight, ms));
+      speakBotStep(clamped);
+    }
+
+    function startAiBotTour(startIdx = 0) {
+      stopAllSpeech();
+      if (tutorialOpen) closeTutorial(true);
+
+      if (!document.body.classList.contains('in-workspace')) {
+        if (typeof window.scrollToWorkspace === 'function') {
+          window.scrollToWorkspace('report');
+        } else {
+          document.body.classList.add('in-workspace');
+          document.getElementById('workspaceShell')?.classList.remove('is-closed');
+        }
+      }
+
+      botTourActive = true;
+      botAutoAdvance = true;
+      document.getElementById('aiGuideSpotlight')?.classList.remove('hidden');
+      document.getElementById('aiGuideBot')?.classList.remove('hidden');
+      document.getElementById('aiGuideCaptionDock')?.classList.remove('hidden');
+
+      if (!botScrollHandler) {
+        botScrollHandler = () => positionAiBotAndSpotlight();
+        window.addEventListener('scroll', botScrollHandler, { passive: true });
+        window.addEventListener('resize', botScrollHandler, { passive: true });
+      }
+      goToBotStep(startIdx);
+    }
+
+    function stopAiBotTour() {
+      botGeneration += 1;
+      stopBotVoiceOnly();
+      botTourActive = false;
+      clearSpotlights();
+      document.getElementById('aiGuideSpotlight')?.classList.add('hidden');
+      document.getElementById('aiGuideBot')?.classList.add('hidden');
+      document.getElementById('aiGuideCaptionDock')?.classList.add('hidden');
+      if (botScrollHandler) {
+        window.removeEventListener('scroll', botScrollHandler);
+        window.removeEventListener('resize', botScrollHandler);
+        botScrollHandler = null;
+      }
     }
 
     // -----------------------------------------------------------------------
@@ -4909,12 +5479,13 @@ Concerned Citizen
     function renderRoutingMatrix() {
       document.getElementById('routingMatrixGrid').innerHTML = ROUTING_RULES.departments.map((d) => {
         const st = DEPT_STYLES[d.id];
+        const regName = (d.regional_names && d.regional_names[selectedLanguage]) || d.short_name;
         return `<div data-dept-id="${d.id}" class="sm-dept-card rounded-xl border ${st.border} ${st.bg}/60 p-3.5 flex flex-col gap-2">
           <div class="flex items-start justify-between gap-2">
             <div class="w-9 h-9 rounded-lg ${st.iconBg} flex items-center justify-center shrink-0">${st.svg}</div>
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/90 border ${st.border} ${st.text}">${d.sla_hours}h SLA</span>
           </div>
-          <div><h4 class="text-xs font-extrabold text-slate-900 leading-snug">${escapeHtml(d.short_name)}</h4><p class="text-[11px] text-slate-600 mt-1">${escapeHtml(d.scope)}</p></div>
+          <div><h4 class="text-xs font-extrabold text-slate-900 leading-snug">${escapeHtml(regName)}</h4><p class="text-[11px] text-slate-600 mt-1">${escapeHtml(d.scope)}</p></div>
           <div class="pt-2 mt-auto border-t border-slate-200/60 text-[10px] text-slate-500">Escalates to <strong class="text-slate-700">${escapeHtml(d.escalation_target)}</strong></div>
         </div>`;
       }).join('');
@@ -6153,6 +6724,7 @@ Concerned Citizen
         const langModal = document.getElementById('langModal');
         if (langModal && !langModal.classList.contains('hidden')) { closeLanguagePickerModal(); return; }
         if (aparichitLevel > 0) { setAparichitLevel(0); return; }
+        if (botTourActive) { stopAiBotTour(); return; }
         if (tutorialOpen) closeTutorial(true);
       });
       document.getElementById('langModal')?.addEventListener('click', (e) => {
@@ -6166,15 +6738,24 @@ Concerned Citizen
         if (e.target === e.currentTarget) closeAuthModal();
       });
 
-      // Keep initial cover clean & uncluttered; Voice Guide is 1-click away via "Guide" in the top bar / footer.
+      // Ask user to choose their preferred language on first open (all 23 Sarvam languages),
+      // then translate the entire site & launch the 6-step motion-graphics AI voice bot!
+      if (!localStorage.getItem(LANG_CHOSEN_KEY)) {
+        openTutorial(true);
+      }
     })();
 
     let currentUser = null;
     let authMode = 'login';
+    let authConfigState = null;
 
     function updateAuthHeaderUI() {
       const lbl = document.getElementById('authHeaderLabel');
       const btn = document.getElementById('authHeaderBtn');
+      const topBtn = document.getElementById('duetTopAuthBtn');
+      if (topBtn) {
+        topBtn.textContent = currentUser ? `${currentUser.name} (${currentUser.role})` : 'Sign In';
+      }
       if (!lbl || !btn) return;
       if (currentUser) {
         lbl.textContent = `${currentUser.name} (${currentUser.role})`;
@@ -6185,9 +6766,74 @@ Concerned Citizen
       }
     }
 
+    function renderSupabaseAuthBanner(cfg, sbStatus = null) {
+      const banner = document.getElementById('authSupabaseStatusBanner');
+      const googleBtn = document.getElementById('authGoogleBtn');
+      const demoBox = document.getElementById('authJudgeDemoBox');
+      if (!banner) return;
+
+      const authOn = Boolean(cfg?.supabase_auth_configured);
+      const sqlOn = Boolean(cfg?.supabase_configured);
+      const host = cfg?.supabase_host ? escapeHtml(cfg.supabase_host) : '';
+
+      if (sqlOn && sbStatus?.connected) {
+        banner.className = 'rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[11px] text-emerald-900';
+        banner.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-bold">✓ Supabase SQL + Auth Connected</span><span class="font-mono text-[10px]">${host}</span></div><p class="text-[10px] text-emerald-800 mt-0.5">${sbStatus.profiles_ready ? 'profiles &amp; cases tables active' : 'Run supabase/schema.sql in Supabase SQL Editor'}</p>`;
+      } else if (authOn || sqlOn) {
+        banner.className = 'rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-[11px] text-sky-900';
+        banner.innerHTML = `<div class="flex items-center justify-between gap-2"><span class="font-bold">Supabase Configured</span><span class="font-mono text-[10px]">${host}</span></div><p class="text-[10px] text-sky-800 mt-0.5">${sbStatus?.error ? escapeHtml(sbStatus.error) : 'Auth active; run supabase/schema.sql for full SQL sync.'}</p>`;
+      } else {
+        banner.className = 'rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] text-slate-600';
+        banner.innerHTML = '<span class="font-semibold text-slate-700">Local Mode (Supabase not set in .env)</span><span class="font-mono text-[10px] text-slate-500">Add SUPABASE_URL + keys to sync laptops</span>';
+      }
+
+      if (googleBtn) {
+        if (cfg?.google_oauth_available) {
+          googleBtn.href = '/api/auth/google';
+          googleBtn.className = 'block w-full text-center py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 transition';
+          googleBtn.textContent = 'Continue with Google (Supabase Auth)';
+          googleBtn.onclick = null;
+        } else {
+          googleBtn.href = '#';
+          googleBtn.className = 'block w-full text-center py-2 rounded-xl border border-slate-200 bg-slate-100 text-xs font-semibold text-slate-400 cursor-not-allowed';
+          googleBtn.textContent = 'Continue with Google (set SUPABASE_URL + ANON_KEY in .env)';
+          googleBtn.onclick = (ev) => { ev.preventDefault(); showToast('Set SUPABASE_URL and SUPABASE_ANON_KEY in .env for Google OAuth'); };
+        }
+      }
+
+      if (demoBox) {
+        const showDemo = cfg ? Boolean(cfg.judge_demo_available) : true;
+        demoBox.classList.toggle('hidden', !showDemo);
+        if (cfg?.judge_demo) {
+          const elMail = document.getElementById('judgeDemoEmailLabel');
+          const elPass = document.getElementById('judgeDemoPasswordLabel');
+          if (elMail) elMail.textContent = cfg.judge_demo.email;
+          if (elPass) elPass.textContent = cfg.judge_demo.password;
+        }
+      }
+    }
+
+    async function loadAuthConfig() {
+      if (!window.location.protocol.startsWith('http')) return;
+      try {
+        const cfgRes = await fetch(`${API_BASE}/api/auth/config`);
+        if (!cfgRes.ok) return;
+        authConfigState = await cfgRes.json();
+        let sbStatus = null;
+        if (authConfigState.supabase_configured) {
+          try {
+            const stRes = await fetch(`${API_BASE}/api/supabase/status`);
+            if (stRes.ok) sbStatus = await stRes.json();
+          } catch {}
+        }
+        renderSupabaseAuthBanner(authConfigState, sbStatus);
+      } catch {}
+    }
+
     function openAuthModal() {
       document.getElementById('authModal').classList.remove('hidden');
       document.getElementById('authErrorMsg').classList.add('hidden');
+      document.getElementById('authInfoMsg').classList.add('hidden');
       const signedIn = Boolean(currentUser);
       document.getElementById('authSignedInBox').classList.toggle('hidden', !signedIn);
       document.getElementById('authFieldsBox').classList.toggle('hidden', signedIn);
@@ -6195,9 +6841,15 @@ Concerned Citizen
         document.getElementById('authModalTitle').textContent = 'Account';
         document.getElementById('authUserName').textContent = currentUser.name;
         document.getElementById('authUserMeta').textContent = `${currentUser.email} · role: ${currentUser.role}`;
+        const badge = document.getElementById('authUserProviderBadge');
+        if (badge) {
+          const prov = String(currentUser.provider || 'email');
+          badge.textContent = prov.includes('supabase') || prov === 'google' ? 'Supabase SQL' : (currentUser.is_simulated ? 'Judge Demo' : 'Local');
+        }
       } else {
         document.getElementById('authModalTitle').textContent = authMode === 'register' ? 'Create Account' : 'Sign In';
       }
+      loadAuthConfig();
     }
 
     function closeAuthModal() {
@@ -6211,12 +6863,55 @@ Concerned Citizen
       document.getElementById('authSubmitBtn').textContent = authMode === 'register' ? 'Register (Citizen)' : 'Sign In';
       document.getElementById('authSwitchBtn').textContent = authMode === 'register' ? 'Already have an account? Sign In' : 'Need an account? Register';
       document.getElementById('authErrorMsg').classList.add('hidden');
+      document.getElementById('authInfoMsg').classList.add('hidden');
+    }
+
+    function fillJudgeDemoCredentials() {
+      if (authMode !== 'login') toggleAuthMode();
+      const demo = authConfigState?.judge_demo || { email: 'judge.demo@example.com', password: 'JudgeDemo!2026' };
+      document.getElementById('authEmailInput').value = demo.email;
+      document.getElementById('authPasswordInput').value = demo.password;
+      document.getElementById('authErrorMsg').classList.add('hidden');
+    }
+
+    async function loginAsJudgeDemo() {
+      fillJudgeDemoCredentials();
+      const btn = document.getElementById('judgeDemoLoginBtn');
+      const errEl = document.getElementById('authErrorMsg');
+      errEl.classList.add('hidden');
+      if (btn) { btn.disabled = true; btn.textContent = 'Signing in...'; }
+      try {
+        const demo = authConfigState?.judge_demo || { email: 'judge.demo@example.com', password: 'JudgeDemo!2026' };
+        const r = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: demo.email, password: demo.password })
+        });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || 'Demo login failed');
+        currentUser = d.user;
+        updateAuthHeaderUI();
+        closeAuthModal();
+        await loadServerCases();
+        if (!document.body.classList.contains('in-workspace') && typeof window.scrollToWorkspace === 'function') {
+          window.scrollToWorkspace('tracker');
+        }
+        showToast(`Signed in as ${currentUser.name} (${tickets.length} demo case${tickets.length === 1 ? '' : 's'} ready in Tracker)`);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'Demo Login for Judges'; }
+      }
     }
 
     async function submitAuthForm(e) {
       e.preventDefault();
       const errEl = document.getElementById('authErrorMsg');
+      const infoEl = document.getElementById('authInfoMsg');
       errEl.classList.add('hidden');
+      infoEl.classList.add('hidden');
       const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
       const payload = {
         email: document.getElementById('authEmailInput').value.trim(),
@@ -6232,6 +6927,12 @@ Concerned Citizen
         });
         const d = await r.json();
         if (!r.ok) throw new Error(d.error || 'Authentication failed');
+        if (d.requires_email_confirmation) {
+          if (authMode === 'register') toggleAuthMode();
+          infoEl.textContent = d.message || 'Check your email to confirm your Supabase account, then sign in.';
+          infoEl.classList.remove('hidden');
+          return;
+        }
         currentUser = d.user;
         updateAuthHeaderUI();
         closeAuthModal();
@@ -6256,7 +6957,38 @@ Concerned Citizen
 
     async function syncAuthSession() {
       if (!window.location.protocol.startsWith('http')) return;
+      loadAuthConfig();
       try {
+        // Handle Supabase OAuth redirect fragment (#access_token=... or #error_description=...)
+        if (window.location.hash && (window.location.hash.includes('access_token=') || window.location.hash.includes('error_description='))) {
+          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+          const sbErr = hashParams.get('error_description');
+          const sbAccessToken = hashParams.get('access_token');
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+          if (sbErr) {
+            openAuthModal();
+            const errEl = document.getElementById('authErrorMsg');
+            if (errEl) { errEl.textContent = sbErr; errEl.classList.remove('hidden'); }
+            return;
+          }
+          if (sbAccessToken) {
+            const ex = await fetch(`${API_BASE}/api/auth/supabase-session`, {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ access_token: sbAccessToken })
+            });
+            const exData = await ex.json().catch(() => ({}));
+            if (ex.ok && exData?.user) {
+              currentUser = exData.user;
+              updateAuthHeaderUI();
+              showToast(`Signed in via Supabase as ${currentUser.name} (${currentUser.role})`);
+              await loadServerCases();
+              return;
+            }
+          }
+        }
+
         const r = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
         if (!r.ok) return;
         const d = await r.json();

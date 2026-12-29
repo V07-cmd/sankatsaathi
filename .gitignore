@@ -8,6 +8,7 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 .tts-cache/
+.i18n-cache/
 data/
 storage/
 backups/

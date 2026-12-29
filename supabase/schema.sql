@@ -41,6 +41,19 @@ create trigger on_auth_user_created
   after insert on auth.users
   for each row execute function handle_new_auth_user();
 
+-- Helper role check for RLS policies (defined before triggers that call it)
+create or replace function current_user_role()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select role from public.profiles where id = (select auth.uid());
+$$;
+revoke execute on function public.current_user_role() from public, anon;
+grant execute on function public.current_user_role() to authenticated;
+
 -- Prevent authenticated users from changing their own role via PostgREST
 create or replace function prevent_self_role_change()
 returns trigger
@@ -64,18 +77,6 @@ create trigger trg_prevent_self_role_change
   before update on profiles
   for each row execute function prevent_self_role_change();
 
--- Helper role check for RLS policies
-create or replace function current_user_role()
-returns text
-language sql
-stable
-security definer
-set search_path = public
-as $$
-  select role from public.profiles where id = (select auth.uid());
-$$;
-revoke execute on function public.current_user_role() from public, anon;
-grant execute on function public.current_user_role() to authenticated;
 revoke execute on function public.handle_new_auth_user() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
@@ -377,7 +378,7 @@ create policy "fingerprints_public_read" on daily_fingerprints
 create or replace function compute_case_event_hash()
 returns trigger
 language plpgsql
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_prev_hash text;

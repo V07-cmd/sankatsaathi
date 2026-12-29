@@ -5,6 +5,7 @@ const express = require('express');
 const multer = require('multer');
 const clock = require('../lib/clock');
 const {
+  isSupabaseAuthConfigured,
   isSupabaseConfigured,
   withCategoryLock,
   loadStore,
@@ -25,12 +26,15 @@ const {
   generateTicketCode
 } = require('../lib/db');
 const {
+  isJudgeDemoEnabled,
+  getJudgeDemoConfig,
   setSessionCookie,
   clearSessionCookie,
   requireAuth,
   requireRole,
-  registerLocalUser,
-  loginLocalUser,
+  registerWithSupabaseOrLocal,
+  loginWithSupabaseOrLocal,
+  createSessionFromSupabaseToken,
   logoutSession,
   updateUserRole
 } = require('../lib/auth');
@@ -52,11 +56,18 @@ const {
   getSecuritySnapshot
 } = require('../lib/security_shield');
 const {
+  getSupabaseHost,
   verifySupabaseConnection,
+  syncProfileToSupabase,
   syncCaseToSupabase,
   syncReportToSupabase,
   syncReplyToSupabase,
-  uploadEvidenceToSupabase
+  syncCaseEventToSupabase,
+  uploadEvidenceToSupabase,
+  fetchCasesForUserFromSupabase,
+  fetchCaseByIdFromSupabase,
+  fetchEvidenceMetaFromSupabase,
+  downloadEvidenceFromSupabase
 } = require('../lib/supabase_sync');
 const { readOutbox, queueTestEmail } = require('../lib/email');
 const { runEscalationSweep } = require('../lib/scheduler');
@@ -181,33 +192,118 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   }
 
   // -------------------------------------------------------------------------
-  // Auth & Roles
+  // Auth & Roles (Local scrypt + Supabase Auth + Postgres SQL profiles)
   // -------------------------------------------------------------------------
+  function mergeRemoteBundleIntoStore(store, bundle) {
+    if (!bundle) return false;
+    const remoteCases = Array.isArray(bundle.cases)
+      ? bundle.cases
+      : (bundle.caseRow ? [bundle.caseRow] : []);
+    if (!remoteCases.length) return false;
+
+    const eventsByCase = new Map();
+    for (const ev of (bundle.events || [])) {
+      if (!eventsByCase.has(ev.case_id)) eventsByCase.set(ev.case_id, []);
+      eventsByCase.get(ev.case_id).push(ev);
+    }
+
+    let dirty = false;
+    for (const rc of remoteCases) {
+      const existing = store.cases.find((c) => c.id === rc.id);
+      const rEvents = eventsByCase.get(rc.id) || [];
+      if (!existing) {
+        store.cases.push({ ...rc, _remote_events: rEvents });
+        dirty = true;
+      } else {
+        const remoteTs = new Date(rc.updated_at || rc.created_at || 0).getTime();
+        const localTs = new Date(existing.updated_at || existing.created_at || 0).getTime();
+        if (remoteTs > localTs) {
+          existing.status = rc.status;
+          existing.due_at = rc.due_at || existing.due_at;
+          existing.auto_escalated_at = rc.auto_escalated_at || existing.auto_escalated_at;
+          existing.updated_at = rc.updated_at;
+          if (rc.english_letter) existing.english_letter = rc.english_letter;
+          if (rc.regional_summary) existing.regional_summary = rc.regional_summary;
+          dirty = true;
+        }
+        if (rEvents.length && !store.case_events.some((e) => e.case_id === rc.id)) {
+          existing._remote_events = rEvents;
+          dirty = true;
+        }
+      }
+    }
+
+    const reportIds = new Set(store.reports.map((r) => r.id));
+    for (const rr of (bundle.reports || [])) {
+      if (rr?.id && !reportIds.has(rr.id)) {
+        store.reports.push(rr);
+        reportIds.add(rr.id);
+        dirty = true;
+      }
+    }
+
+    const replyIds = new Set(store.department_replies.map((r) => r.id));
+    for (const rp of (bundle.replies || [])) {
+      if (rp?.id && !replyIds.has(rp.id)) {
+        store.department_replies.push(rp);
+        replyIds.add(rp.id);
+        dirty = true;
+      }
+    }
+
+    const evIds = new Set(store.evidence_photos.map((e) => e.id));
+    for (const ep of (bundle.evidence || [])) {
+      if (ep?.id && !evIds.has(ep.id)) {
+        store.evidence_photos.push(ep);
+        evIds.add(ep.id);
+        dirty = true;
+      }
+    }
+
+    if (dirty) saveStore(store);
+    return dirty;
+  }
+
   router.get('/auth/config', (_req, res) => {
+    const sbAuth = isSupabaseAuthConfigured();
+    const sbSql = isSupabaseConfigured();
+    const demoEnabled = isJudgeDemoEnabled();
+    const demo = demoEnabled ? getJudgeDemoConfig() : null;
     res.json({
-      supabase_configured: isSupabaseConfigured(),
-      // Direct Google OAuth is only active when Supabase Auth is configured
-      google_oauth_available: isSupabaseConfigured(),
-      storage_mode: 'local_json_store',
-      auth_mode: isSupabaseConfigured() ? 'local_and_supabase_auth' : 'local_auth',
+      supabase_configured: sbSql,
+      supabase_auth_configured: sbAuth,
+      supabase_host: getSupabaseHost(),
+      // Direct Google OAuth is active when Supabase Auth is configured
+      google_oauth_available: sbAuth,
+      storage_mode: sbSql ? 'supabase_sql_and_local_mirror' : 'local_json_store',
+      auth_mode: sbAuth ? 'supabase_and_local_auth' : 'local_auth',
       phone_otp_available: false,
+      judge_demo_available: demoEnabled,
+      judge_demo: demo
+        ? {
+            email: demo.email,
+            password: demo.password,
+            name: demo.name,
+            role: demo.role
+          }
+        : null,
       rule_version: ruleVersion
     });
   });
 
-  router.post('/auth/register', authLimiter, (req, res) => {
+  router.post('/auth/register', authLimiter, async (req, res) => {
     try {
       if (!isPlainObject(req.body)) return res.status(400).json({ error: 'Invalid JSON body.' });
       const { email, password, name } = req.body;
-      const { user, token } = registerLocalUser({ email, password, name });
-      setSessionCookie(res, token, req);
-      return res.status(201).json({ ok: true, user, token });
+      const result = await registerWithSupabaseOrLocal({ email, password, name });
+      if (result.token) setSessionCookie(res, result.token, req);
+      return res.status(201).json({ ok: true, ...result });
     } catch (err) {
       return handleRouteError(res, err, 'POST /api/auth/register');
     }
   });
 
-  router.post('/auth/login', authLimiter, (req, res) => {
+  router.post('/auth/login', authLimiter, async (req, res) => {
     const { email, password } = req.body || {};
     const lock = checkLoginLockout(req, email);
     if (lock.locked) {
@@ -218,13 +314,28 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     }
     try {
       if (!isPlainObject(req.body)) return res.status(400).json({ error: 'Invalid JSON body.' });
-      const { user, token } = loginLocalUser({ email, password });
+      const result = await loginWithSupabaseOrLocal({ email, password });
       clearLoginFailures(lock.key);
-      setSessionCookie(res, token, req);
-      return res.json({ ok: true, user, token });
+      setSessionCookie(res, result.token, req);
+      return res.json({ ok: true, ...result });
     } catch (err) {
       recordLoginFailure(req, lock.key);
       return handleRouteError(res, err, 'POST /api/auth/login');
+    }
+  });
+
+  router.post('/auth/supabase-session', authLimiter, async (req, res) => {
+    try {
+      const bodyToken = isPlainObject(req.body) ? asTrimmedString(req.body.access_token) : '';
+      const authHeader = String(req.headers.authorization || '');
+      const headerToken = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+      const accessToken = bodyToken || headerToken;
+      if (!accessToken) return res.status(400).json({ error: 'Supabase access_token is required.' });
+      const result = await createSessionFromSupabaseToken(accessToken);
+      setSessionCookie(res, result.token, req);
+      return res.json({ ok: true, ...result });
+    } catch (err) {
+      return handleRouteError(res, err, 'POST /api/auth/supabase-session');
     }
   });
 
@@ -239,9 +350,9 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   });
 
   router.get('/auth/google', authLimiter, (req, res) => {
-    if (!isSupabaseConfigured()) {
+    if (!isSupabaseAuthConfigured()) {
       return res.status(501).json({
-        error: 'Google login requires SUPABASE_URL + SUPABASE_ANON_KEY + SUPABASE_SERVICE_ROLE_KEY (with Google provider enabled in Supabase Auth).'
+        error: 'Google login requires SUPABASE_URL + SUPABASE_ANON_KEY (with Google provider enabled in Supabase Auth).'
       });
     }
     const configuredBase = (process.env.APP_BASE_URL || '').replace(/\/$/, '');
@@ -546,6 +657,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         }
 
         const now = clock.nowDate();
+        let caseCreatedEvent = null;
         if (!caseRow) {
           const slaHours = Number(dept.sla_hours) || 72;
           const dueAt = dueAtOverride || new Date(now.getTime() + slaHours * 3600 * 1000);
@@ -592,7 +704,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
             updated_at: now.toISOString()
           };
           store.cases.unshift(caseRow);
-          appendCaseEvent(store, {
+          caseCreatedEvent = appendCaseEvent(store, {
             caseId: caseRow.id,
             actorId: req.user.id,
             eventType: 'case_created',
@@ -635,7 +747,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
           store.pending_voice_notes.push(pendingVoice);
         }
 
-        appendCaseEvent(store, {
+        const reportEvent = appendCaseEvent(store, {
           caseId: caseRow.id,
           actorId: req.user.id,
           eventType: attachedToExisting ? 'report_attached' : 'report_created',
@@ -648,8 +760,11 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
 
         // Mirror to Supabase Postgres + Private Storage when configured (non-blocking)
         if (isSupabaseConfigured()) {
-          syncCaseToSupabase(caseRow)
+          syncProfileToSupabase(req.user)
+            .then(() => syncCaseToSupabase(caseRow))
             .then(() => syncReportToSupabase(report))
+            .then(() => (caseCreatedEvent ? syncCaseEventToSupabase(caseCreatedEvent) : null))
+            .then(() => syncCaseEventToSupabase(reportEvent))
             .then(() => (photoRecord && sanitizedPhoto ? uploadEvidenceToSupabase(photoRecord, sanitizedPhoto.buffer) : null))
             .catch(() => {});
         }
@@ -697,9 +812,14 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     }
   });
 
-  // List caller-visible cases with bounded pagination
-  router.get('/cases', requireAuth, (req, res) => {
+  // List caller-visible cases with bounded pagination (hydrates from Supabase SQL when configured)
+  router.get('/cases', requireAuth, async (req, res) => {
     const store = loadStore();
+    if (isSupabaseConfigured()) {
+      const remoteBundle = await fetchCasesForUserFromSupabase(req.user, { limit: 200 });
+      if (remoteBundle) mergeRemoteBundleIntoStore(store, remoteBundle);
+    }
+
     const statusFilter = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : null;
     if (statusFilter && statusFilter !== 'all' && !VALID_STATUSES.has(statusFilter)) {
       return res.status(400).json({ error: 'Invalid status filter.' });
@@ -721,9 +841,16 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
   });
 
   // Agreed API #2: GET /api/cases/:id
-  router.get('/cases/:id', requireAuth, (req, res) => {
+  router.get('/cases/:id', requireAuth, async (req, res) => {
     const store = loadStore();
-    const caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+    let caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+    if (!caseRow && isSupabaseConfigured()) {
+      const remoteBundle = await fetchCaseByIdFromSupabase(req.params.id);
+      if (remoteBundle) {
+        mergeRemoteBundleIntoStore(store, remoteBundle);
+        caseRow = store.cases.find((c) => c.id === req.params.id || c.ticket_code === req.params.id);
+      }
+    }
     if (!caseRow) return res.status(404).json({ error: 'Case not found.' });
     if (!isUserCaseParty(store, req.user, caseRow)) {
       return res.status(403).json({ error: 'Forbidden: you do not have access to this private case.' });
@@ -821,6 +948,11 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         caseRow, toStatus, actor: req.user, eventType: 'status_changed', details: { note, actor_role: req.user.role }
       });
       saveStore(store);
+      if (isSupabaseConfigured()) {
+        syncCaseToSupabase(caseRow)
+          .then(() => syncCaseEventToSupabase(event))
+          .catch(() => {});
+      }
       return res.json({ ok: true, event, case: sanitizeCaseForResponse(store, caseRow) });
     } catch (err) {
       return handleRouteError(res, err, 'POST /api/cases/:id/transition');
@@ -890,16 +1022,17 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       // Also never let an 'acknowledged' reply downgrade escalated/reopened cases.
       const shouldTransition = !analysis.injection_detected && targetStatus && caseRow.status !== targetStatus &&
         !(targetStatus === 'acknowledged' && (caseRow.status === 'escalated' || caseRow.status === 'reopened'));
+      let replyEvent;
       if (shouldTransition) {
-        transitionCaseStatus(store, {
+        ({ event: replyEvent } = transitionCaseStatus(store, {
           caseRow,
           toStatus: targetStatus,
           actor: req.user,
           eventType: 'department_reply',
           details: { reply_id: reply.id, reply_label: analysis.label, is_simulated: isSimulated }
-        });
+        }));
       } else {
-        appendCaseEvent(store, {
+        replyEvent = appendCaseEvent(store, {
           caseId: caseRow.id,
           actorId: req.user.id,
           eventType: analysis.injection_detected ? 'prompt_injection_blocked' : 'department_reply',
@@ -913,6 +1046,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       if (isSupabaseConfigured()) {
         syncCaseToSupabase(caseRow)
           .then(() => syncReplyToSupabase(reply))
+          .then(() => syncCaseEventToSupabase(replyEvent))
           .catch(() => {});
       }
       const { actor_id: _a, approved_by: _b, actor_role: _r, ...safeReply } = reply;
@@ -977,7 +1111,7 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       };
       store.evidence_photos.push(photoRecord);
 
-      appendCaseEvent(store, {
+      const evUploadEvent = appendCaseEvent(store, {
         caseId: caseRow.id,
         actorId: req.user.id,
         eventType: isReused ? 'reused_photo_flagged' : 'evidence_uploaded',
@@ -993,14 +1127,15 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       });
 
       let reopened = false;
+      let reopenEvent = null;
       if (stillUnresolved && caseRow.status === 'claimed_fixed') {
-        transitionCaseStatus(store, {
+        ({ event: reopenEvent } = transitionCaseStatus(store, {
           caseRow,
           toStatus: 'reopened',
           actor: req.user,
           eventType: 'reopened_with_evidence',
           details: { evidence_id: photoRecord.id, note: asTrimmedString(body.note, 'Problem remains').slice(0, 300) }
-        });
+        }));
         reopened = true;
       }
 
@@ -1008,6 +1143,8 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
       if (isSupabaseConfigured()) {
         syncCaseToSupabase(caseRow)
           .then(() => uploadEvidenceToSupabase(photoRecord, sanitized.buffer))
+          .then(() => syncCaseEventToSupabase(evUploadEvent))
+          .then(() => (reopenEvent ? syncCaseEventToSupabase(reopenEvent) : null))
           .catch(() => {});
       }
       return res.status(201).json({
@@ -1027,16 +1164,27 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
     }
   });
 
-  // Private authenticated photo download
-  router.get('/evidence/:id', requireAuth, (req, res) => {
+  // Private authenticated photo download (falls back to Supabase Private Storage if uploaded on another laptop)
+  router.get('/evidence/:id', requireAuth, async (req, res) => {
     const store = loadStore();
-    const photo = store.evidence_photos.find((e) => e.id === req.params.id);
+    let photo = store.evidence_photos.find((e) => e.id === req.params.id);
+    if (!photo && isSupabaseConfigured()) {
+      const remoteMeta = await fetchEvidenceMetaFromSupabase(req.params.id);
+      if (remoteMeta) {
+        const remoteBundle = await fetchCaseByIdFromSupabase(remoteMeta.case_id);
+        if (remoteBundle) mergeRemoteBundleIntoStore(store, remoteBundle);
+        photo = store.evidence_photos.find((e) => e.id === req.params.id) || remoteMeta;
+      }
+    }
     if (!photo) return res.status(404).json({ error: 'Evidence photo not found.' });
     const caseRow = store.cases.find((c) => c.id === photo.case_id);
     if (!caseRow || !isUserCaseParty(store, req.user, caseRow)) {
       return res.status(403).json({ error: 'Forbidden: private evidence photo.' });
     }
-    const bytes = readPrivatePhoto(photo.storage_path);
+    let bytes = readPrivatePhoto(photo.storage_path);
+    if (!bytes && isSupabaseConfigured() && photo.storage_path) {
+      bytes = await downloadEvidenceFromSupabase(photo.storage_path);
+    }
     if (!bytes) return res.status(404).json({ error: 'Stored image file missing.' });
     res.set('Content-Type', photo.mime_type);
     res.set('Cache-Control', 'private, no-store');
@@ -1061,6 +1209,11 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
         details: { reason }
       });
       saveStore(store);
+      if (isSupabaseConfigured()) {
+        syncCaseToSupabase(caseRow)
+          .then(() => syncCaseEventToSupabase(event))
+          .catch(() => {});
+      }
 
       const emailRecord = queueTestEmail({
         caseId: caseRow.id,
@@ -1082,16 +1235,26 @@ function createTeammateBRouter({ routingRules, departmentById, classifyByKeyword
 
   // Supabase health/connectivity status (safe metadata only — never leaks keys)
   router.get('/supabase/status', async (_req, res) => {
+    const authConfigured = isSupabaseAuthConfigured();
     if (!isSupabaseConfigured()) {
-      return res.json({ configured: false, connected: false, mode: 'local_json_store' });
+      return res.json({
+        configured: false,
+        auth_configured: authConfigured,
+        connected: false,
+        project_host: getSupabaseHost(),
+        mode: authConfigured ? 'supabase_auth_only' : 'local_json_store'
+      });
     }
     const status = await verifySupabaseConnection();
     return res.json({
       configured: true,
+      auth_configured: status.auth_configured,
       connected: status.connected,
       schema_ready: status.schema_ready,
+      profiles_ready: status.profiles_ready,
       bucket_exists: status.bucket_exists,
       bucket_is_private: status.bucket_is_private,
+      project_host: status.project_host,
       mode: status.mode
     });
   });
